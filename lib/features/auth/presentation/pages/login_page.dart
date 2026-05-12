@@ -3,6 +3,7 @@ import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_validators.dart';
 import 'package:finalproject/features/auth/presentation/controller/login_controller.dart';
+import 'package:finalproject/features/auth/presentation/pages/intro_page.dart';
 import 'package:finalproject/features/auth/presentation/pages/register_screen.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_form.dart';
@@ -48,7 +49,7 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
 
     if (success) {
-      _openHome();
+      _openIntro();
       return;
     }
 
@@ -64,10 +65,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  void _openHome() {
+  void _openIntro() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const _HomePlaceholder()),
+      MaterialPageRoute(builder: (_) => const IntroPage()),
     );
   }
 
@@ -82,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
           emailController: _emailController,
           passwordController: _passwordController,
           onSubmit: _submit,
-          onGuest: _openHome,
+          onGuest: _openIntro,
           onSignup: _openSignup,
         );
       },
@@ -182,11 +183,4 @@ class _LoginView extends AuthPage {
   }
 }
 
-class _HomePlaceholder extends StatelessWidget {
-  const _HomePlaceholder();
 
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Home Page')));
-  }
-}

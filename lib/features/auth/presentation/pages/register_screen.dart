@@ -1,5 +1,6 @@
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
+import 'package:finalproject/features/auth/presentation/pages/intro_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
@@ -39,7 +40,12 @@ class _SignupPageState extends State<SignupPage> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final success = await _controller.register();
-    if (success && mounted) Navigator.pop(context);
+    if (success && mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const IntroPage()),
+      );
+    }
   }
 
   @override
