@@ -1,42 +1,111 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
+import 'app_raduis.dart';
 
-class AppShadows {
-  // 1. ظل التوهج الأساسي (مطابق للصورة تماماً)
-  static List<BoxShadow> get buttonGlow => [
-    BoxShadow(
-      // التوهج من جهة اليسار (اللون السماوي)
-      color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
-      blurRadius: 25,
-      spreadRadius: 1,
-      offset: const Offset(-4, 6),
-    ),
-    BoxShadow(
-      // التوهج من جهة اليمين (اللون البنفسجي)
-      color: const Color(0xFF7C4DFF).withValues(alpha: 0.25),
-      blurRadius: 25,
-      spreadRadius: 1,
-      offset: const Offset(4, 6),
-    ),
-  ];
+abstract class ShadowTokens {
+  List<BoxShadow> get card;
+  List<BoxShadow> get elevated;
+  List<BoxShadow> get buttonGlow;
+  List<BoxShadow> get input;
 
-  // 2. الظل الناعم الذي كان عندك (جميل للحقول أو البطاقات)
-  static List<BoxShadow> get softShadow => [
-    BoxShadow(
-      color: AppColors.buttonGradientStart.withValues(alpha: 0.22),
-      blurRadius: 50,
-      offset: const Offset(0, 9),
-    ),
-    BoxShadow(
-      color: AppColors.primaryBlue.withValues(alpha: 0.23),
-      blurRadius: 20,
-      offset: const Offset(0, 10),
-    ),
-  ];
+  BoxDecoration get glassOverlay;
+}
 
-  // 3. تأثير الـ Glass (جيد جداً للبطاقة الكبيرة خلف الحقول)
-  static BoxDecoration get blurOverlay => BoxDecoration(
-    color: Colors.white.withValues(alpha: 0.06),
-    backgroundBlendMode: BlendMode.overlay,
-  );
+
+class AppShadows implements ShadowTokens {
+
+  AppShadows._();
+
+
+  static final AppShadows instance = AppShadows._();
+
+
+  @override
+  List<BoxShadow> get card => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.08),
+          blurRadius: 20,
+          offset: const Offset(0, 8),
+        ),
+      ];
+
+  @override
+  List<BoxShadow> get elevated => [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.12),
+          blurRadius: 30,
+          offset: const Offset(0, 12),
+        ),
+      ];
+
+
+  @override
+  List<BoxShadow> get buttonGlow => [
+        BoxShadow(
+          color: AppColors.neonCyan.withValues(alpha: 0.35),
+          blurRadius: 25,
+          spreadRadius: 1,
+          offset: const Offset(-4, 6),
+        ),
+        BoxShadow(
+          color: AppColors.neonPurple.withValues(alpha: 0.25),
+          blurRadius: 25,
+          spreadRadius: 1,
+          offset: const Offset(4, 6),
+        ),
+      ];
+
+
+  @override
+  List<BoxShadow> get input => [
+        BoxShadow(
+          color: AppColors.primaryBlue.withValues(alpha: 0.10),
+          blurRadius: 15,
+          offset: const Offset(0, 5),
+        ),
+      ];
+
+
+  @override
+  BoxDecoration get glassOverlay => BoxDecoration(
+        color: AppColors.glassOverlayStart,
+        backgroundBlendMode: BlendMode.overlay,
+        borderRadius: AppRadius.instance.card,
+      );
+
+
+
+  BoxDecoration get primaryCard => BoxDecoration(
+        color: AppColors.white,
+        borderRadius: AppRadius.instance.card,
+        boxShadow: card,
+      );
+
+
+  BoxDecoration get elevatedCard => BoxDecoration(
+        color: AppColors.white,
+        borderRadius: AppRadius.instance.card,
+        boxShadow: elevated,
+      );
+
+
+  BoxDecoration get glassCard => BoxDecoration(
+        color: AppColors.glassOverlayStart,
+        borderRadius: AppRadius.instance.card,
+        boxShadow: card,
+        backgroundBlendMode: BlendMode.overlay,
+      );
+
+
+  BoxDecoration get glowButton => BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppColors.buttonGradientStart,
+            AppColors.buttonGradientEnd,
+          ],
+        ),
+        borderRadius: AppRadius.instance.button,
+        boxShadow: buttonGlow,
+      );
 }

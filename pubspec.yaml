@@ -65,7 +65,7 @@ flutter:
   assets:
     # - assets/avaters/
     - assets/Backgrounds/
-    - assets/icons/
+    # - assets/icons/
     - assets/RiveAssets/
     - assets/images/sticker.png
     - assets/images/body_image2.png

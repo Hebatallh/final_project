@@ -1,55 +1,124 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 
-class AppTextStyles {
+abstract class TextTokens {
+  TextStyle get displayLarge;
+  TextStyle get headlineMedium;
+  TextStyle get headlineSmall;
+  TextStyle get titleLarge;
+
+  TextStyle get bodyLarge;
+  TextStyle get bodyMedium;
+  TextStyle get bodySmall;
+
+  TextStyle get labelLarge;
+
+  TextStyle get inputText;
+  TextStyle get hintText;
+}
+
+/// ==========================================================
+/// App Text Styles System
+/// ==========================================================
+
+class AppTextStyles implements TextTokens {
   AppTextStyles._();
 
-  // 🔥 Title كبير (Login Page)
-  static TextStyle title = GoogleFonts.urbanist(
-    fontSize: 42,
-    fontWeight: FontWeight.bold,
-    letterSpacing: 2,
-  );
+  static final AppTextStyles instance = AppTextStyles._();
 
-  // 🔥 Subtitle (Welcome Back)
-  static TextStyle subtitle = GoogleFonts.urbanist(
-    fontSize: 18,
-    fontWeight: FontWeight.w500,
-  );
+  // ==========================================================
+  // Display & Headlines
+  // ==========================================================
 
-  // 🔥 input text داخل TextField
-  static TextStyle inputText = GoogleFonts.urbanist(
-    fontSize: 14,
-    fontWeight: FontWeight.w500,
-  );
+  @override
+  TextStyle get displayLarge => GoogleFonts.urbanist(
+        fontSize: 34,
+        fontWeight: FontWeight.bold,
+        letterSpacing: 1.2,
+        height: 1.2,
+        color: AppColors.darkText,
+      );
 
-  // 🔥 hint text
-  static TextStyle hintText = GoogleFonts.urbanist(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    color: AppColors.inputFill,
-  );
+  @override
+  TextStyle get headlineMedium => GoogleFonts.urbanist(
+        fontSize: 22,
+        fontWeight: FontWeight.bold,
+        height: 1.3,
+        color: AppColors.darkText,
+      );
 
-  // 🔥 small text (Forgot password / footer)
-  static TextStyle small = GoogleFonts.urbanist(
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-  );
-  static TextStyle authInputText() {
-    return const TextStyle(
-      color: AppColors.darkText,
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-    );
-  }
+  @override
+  TextStyle get headlineSmall => GoogleFonts.urbanist(
+        fontSize: 18,
+        fontWeight: FontWeight.w700,
+        height: 1.3,
+        color: AppColors.darkText,
+      );
 
-  // تنسيق نص التلميح (Hint)
-  static TextStyle authHintText() {
-    return TextStyle(
-      color: AppColors.darkText.withValues(alpha: 0.4), // لون باهت قليلاً
-      fontSize: 14,
-      fontWeight: FontWeight.w400,
-    );
+  @override
+  TextStyle get titleLarge => GoogleFonts.urbanist(
+        fontSize: 16,
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+        color: AppColors.darkText,
+      );
+
+
+  @override
+  TextStyle get bodyLarge => GoogleFonts.urbanist(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+        height: 1.4,
+        color: AppColors.darkText,
+      );
+
+  @override
+  TextStyle get bodyMedium => GoogleFonts.urbanist(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.4,
+        color: AppColors.mediumGray,
+      );
+
+  @override
+  TextStyle get bodySmall => GoogleFonts.urbanist(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        height: 1.3,
+        color: AppColors.mediumGray,
+      );
+
+
+  @override
+  TextStyle get labelLarge => GoogleFonts.urbanist(
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+        color: AppColors.darkText,
+      );
+
+
+  @override
+  TextStyle get inputText => GoogleFonts.urbanist(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        height: 1.4,
+        color: AppColors.darkText,
+      );
+
+  @override
+  TextStyle get hintText => GoogleFonts.urbanist(
+        fontSize: 14,
+        fontWeight: FontWeight.w400,
+        height: 1.4,
+        color: AppColors.mediumGray.withValues(alpha: 0.6),
+      );
+}
+
+extension TextStyleX on TextStyle {
+  TextStyle withColor(Color color) {
+    return copyWith(color: color);
   }
 }
