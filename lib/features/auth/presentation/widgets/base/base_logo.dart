@@ -23,6 +23,7 @@ abstract class BaseLogo extends StatelessWidget {
 
   /// استدارة الحواف (الافتراضي بدون استدارة)
   BorderRadius get borderRadius => BorderRadius.zero;
+double get shadowIntensity => 0.3;
 
   /// قائمة الظلال (الافتراضي بدون ظلال)
   List<BoxShadow>? get shadows => null;
@@ -31,6 +32,15 @@ abstract class BaseLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveHeight = height ?? defaultSize;
     final effectiveWidth = width ?? defaultSize;
+    final appliedShadows = shadows
+      ?.map((s) => s.copyWith(
+            blurRadius: s.blurRadius * shadowIntensity,
+            spreadRadius: s.spreadRadius * shadowIntensity,
+            color: s.color.withOpacity(
+              (s.color.opacity * shadowIntensity).clamp(0.0, 1.0),
+            ),
+          ))
+      .toList();
 
     return Container(
       height: effectiveHeight,

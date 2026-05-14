@@ -4,7 +4,7 @@ import 'package:finalproject/core/theme/text_styles.dart';
 
 /// ==========================================================
 /// Auth Footer
-/// تذييل صفحات المصادقة: نص + زر إجراء (تسجيل دخول / إنشاء حساب)
+/// تذييل صفحات المصادقة: نص + رابط إجراء بدون أي تأثير خلفي.
 /// مبني على نظام التصميم (OOP)
 /// ==========================================================
 class AuthFooter extends StatelessWidget {
@@ -28,21 +28,18 @@ class AuthFooter extends StatelessWidget {
         Text(
           '$text ',
           style: AppTextStyles.instance.bodySmall.copyWith(
-            color: AppColors.darkText, // لون من نظام الألوان
+            color: AppColors.darkText,
           ),
         ),
-        TextButton(
-          style: TextButton.styleFrom(
-            minimumSize: Size.zero,
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          onPressed: onTap,
+        GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
           child: Text(
             actionText,
             style: AppTextStyles.instance.labelLarge.copyWith(
               color: AppColors.primaryBlue,
               fontWeight: FontWeight.bold,
+              // decoration: TextDecoration.underline,
             ),
           ),
         ),
