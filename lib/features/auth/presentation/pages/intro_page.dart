@@ -56,6 +56,13 @@ class _IntroView extends BasePage {
 
   @override
   bool get useAnimationBackground => true;
+// ========================================
+    @override
+  double get blurSigmaX => 20; 
+
+  @override
+  bool get showRive => false;
+
 
   @override
   Widget buildBody(BuildContext context) {
@@ -146,7 +153,3 @@ class _IntroView extends BasePage {
 
 
 
-
-
-// =========================
-// =========================
