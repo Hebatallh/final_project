@@ -37,11 +37,7 @@ class _IntroPageState extends State<IntroPage>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFEEF5FF),
-              Color(0xFFF8FBFF),
-              Color(0xFFEFF5FF),
-            ],
+            colors: [Color(0xFFEEF5FF), Color(0xFFF8FBFF), Color(0xFFEFF5FF)],
           ),
         ),
         child: SafeArea(
@@ -114,10 +110,7 @@ class _IntroPageState extends State<IntroPage>
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF3A8DFF),
-                          Color(0xFF5DA6FF),
-                        ],
+                        colors: [Color(0xFF3A8DFF), Color(0xFF5DA6FF)],
                       ),
                       boxShadow: [
                         BoxShadow(
