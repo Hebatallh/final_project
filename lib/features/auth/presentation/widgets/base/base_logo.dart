@@ -1,29 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
 
+/// ==========================================================
+/// Base Logo
+/// قالب أساسي لعرض شعارات التطبيق (صور) مع إطار مرن.
+/// يُورث منه لعمل شعارات مخصصة مع الالتزام بنظام التصميم.
+/// ==========================================================
 abstract class BaseLogo extends StatelessWidget {
-  static const double defaultSize = 120;
-  final double? height; // جعلناها اختيارية لتسمح بمرونة أكبر
+  final double? height;
   final double? width;
 
   const BaseLogo({super.key, this.height, this.width});
 
+  /// الحجم الافتراضي للشعار (يمكن تجاوزه)
+  double get defaultSize => 120;
+
+  /// مسار الصورة (يجب تحديده في الكلاس الوارث)
   String get imagePath;
 
-  // قيم افتراضية يمكن تغييرها في الكلاسات الوارثة
+  /// طريقة ملء الصورة داخل الإطار
   BoxFit get fit => BoxFit.contain;
+
+  /// استدارة الحواف (الافتراضي بدون استدارة)
   BorderRadius get borderRadius => BorderRadius.zero;
+
+  /// قائمة الظلال (الافتراضي بدون ظلال)
   List<BoxShadow>? get shadows => null;
 
   @override
   Widget build(BuildContext context) {
+    final effectiveHeight = height ?? defaultSize;
+    final effectiveWidth = width ?? defaultSize;
+
     return Container(
-      height:
-          height ?? defaultSize, // استخدام القيمة الممررة أو القيمة الافتراضية
-      width: width ?? defaultSize,
-      decoration: BoxDecoration(borderRadius: borderRadius, boxShadow: shadows),
+      height: effectiveHeight,
+      width: effectiveWidth,
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: shadows,
+      ),
       child: ClipRRect(
         borderRadius: borderRadius,
-        child: Image.asset(imagePath, fit: fit),
+        child: Image.asset(
+          imagePath,
+          fit: fit,
+          width: effectiveWidth,
+          height: effectiveHeight,
+        ),
       ),
     );
   }
