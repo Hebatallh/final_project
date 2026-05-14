@@ -1,29 +1,72 @@
-import 'package:flutter/material.dart';
-import '../../../core/theme/app_shadows.dart';
+ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_gradients.dart';
+import '../../../core/theme/app_icon_styles.dart';
+import '../../../core/theme/app_raduis.dart';
+import '../../../core/theme/app_shadows.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/text_styles.dart';
 
+/// ==========================================================
+/// Button Size Variants
+/// ==========================================================
+enum AppButtonSize {
+  small,
+  medium,
+  large,
+}
+
+/// ==========================================================
+/// App Button Tokens (عقد الزر الموحد)
+/// ==========================================================
+// abstract class AppButtonTokens {
+//   double? get width;
+//   double get height;
+//   bool get isLoading;
+//   bool get isDisabled;
+//   IconData? get icon;
+//   bool get iconBefore;
+//   VoidCallback? get onTap;
+//   String get text;
+//   LinearGradient? get gradient;
+//   List<BoxShadow>? get boxShadow;
+//   BorderRadius get borderRadius;
+//   TextStyle? get textStyle;
+//   double get iconSize;
+// }
+
+/// ==========================================================
+/// App Button
+/// زر رئيسي بتدرج، ظلال نيون، تأثير لمعان، ودعم الأحجام
+/// ==========================================================
 class AppButton extends StatefulWidget {
+
   final String text;
   final VoidCallback? onTap;
-
   final double? width;
-  final double height;
-
+  final double? height ;
   final bool isLoading;
   final bool isDisabled;
   final IconData? icon;
   final bool iconBefore;
+
+  final AppButtonSize size;
+  final LinearGradient? gradientOverride;
+  final List<BoxShadow>? shadowOverride;
 
   const AppButton({
     super.key,
     required this.text,
     this.onTap,
     this.width,
-    this.height = 55,
+    this.height,
+    this.size = AppButtonSize.medium,
     this.isLoading = false,
     this.isDisabled = false,
     this.icon,
     this.iconBefore = false,
+    this.gradientOverride,
+    this.shadowOverride,
   });
 
   @override
@@ -32,159 +75,180 @@ class AppButton extends StatefulWidget {
 
 class _AppButtonState extends State<AppButton>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Alignment> _shineAnimation;
+  late AnimationController _shineController;
 
   @override
   void initState() {
     super.initState();
-
-    _controller = AnimationController(
+    _shineController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 650),
     );
-
-    _shineAnimation = Tween<Alignment>(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _shineController.dispose();
     super.dispose();
   }
 
-  void _play() {
-    _controller.forward(from: 0);
+  bool get _isInteractive =>
+      !widget.isDisabled && !widget.isLoading && widget.onTap != null;
+
+  double get _effectiveHeight {
+    if (widget.height != null) return widget.height!;
+    switch (widget.size) {
+      case AppButtonSize.small:
+        return 46;
+      case AppButtonSize.medium:
+        return 55; // يتوافق مع القيمة الافتراضية الأصلية
+      case AppButtonSize.large:
+        return 64;
+    }
   }
 
-  @override
+
+  double get height => _effectiveHeight;
+
+
+  LinearGradient? get gradient {
+    if (!_isInteractive) {
+      return const LinearGradient(
+        colors: [AppColors.mediumGray, AppColors.border],
+      );
+    }
+    return widget.gradientOverride ?? AppGradients.buttonGradient;
+  }
+
+
+  List<BoxShadow>? get boxShadow {
+    if (!_isInteractive) return [];
+    return widget.shadowOverride ?? AppShadows.instance.buttonGlow;
+  }
+
+ 
+  BorderRadius get borderRadius => AppRadius.instance.button;
+
+
+  TextStyle? get textStyle => AppTextStyles.instance.labelLarge.copyWith(
+        color: AppColors.white,
+        fontWeight: FontWeight.w700,
+      );
+
+  double get iconSize => AppIconStyles.instance.active;
+
+  void _triggerShine() {
+    _shineController.forward(from: 0);
+  }
+
+
   Widget build(BuildContext context) {
-    final isClickable = !widget.isDisabled && !widget.isLoading;
-
-    return GestureDetector(
-      onTapDown: (_) => _play(),
-      onTap: isClickable ? widget.onTap : null,
-
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: widget.width ?? double.infinity,
-        height: widget.height,
-        decoration: BoxDecoration(
-          // تأكد أن AppGradients.buttonGradient معرف بشكل صحيح كـ LinearGradient
-          gradient: const LinearGradient(
-            colors: [
-              AppColors.buttonGradientStart,
-              AppColors.buttonGradientEnd,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 200),
+      opacity: _isInteractive ? 1.0 : 0.7,
+      child: GestureDetector(
+         onTapDown: _isInteractive ? (_) => _triggerShine() : null,
+        onTap: _isInteractive ? widget.onTap : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          width: widget.width ?? double.infinity,
+          height: _effectiveHeight,
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: borderRadius,
+            boxShadow: boxShadow,
           ),
-          borderRadius: BorderRadius.circular(30),
-          boxShadow: [
-            BoxShadow(
-              color: AppShadows.buttonGlow.first.color,
-              blurRadius: 15,
-              offset: const Offset(0, 5),
+          child: ClipRRect(
+            borderRadius: borderRadius,
+            child: Stack(
+              children: [
+                Center(
+                  child: widget.isLoading ? _buildLoader() : _buildContent(),
+                ),
+                _buildShineEffect(),
+              ],
             ),
-          ],
-        ),
-        child: ClipRRect(
-          // نضع الكليب هنا لضمان أن اللمعان لا يخرج عن حدود الزر
-          borderRadius: BorderRadius.circular(30),
-          child: Stack(
-            children: [
-              // 1. المحتوى (النص والأيقونة)
-              Center(
-                child: widget.isLoading
-                    ? Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(3, (index) {
-                          return TweenAnimationBuilder<double>(
-                            duration: Duration(
-                              milliseconds: 300 + (index * 200),
-                            ),
-                            tween: Tween(begin: 0, end: 1),
-                            curve: Curves.easeInOut,
-                            builder: (context, value, child) {
-                              return Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 3,
-                                ),
-                                height: 8,
-                                width: 8,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(
-                                    alpha: 0.5 + (value * 0.5),
-                                  ),
-                                  shape: BoxShape.circle,
-                                ),
-                              );
-                            },
-                          );
-                        }),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // --- 1. الأيقونة قبل النص (تظهر فقط إذا كان iconBefore = true) ---
-                          if (widget.icon != null && widget.iconBefore) ...[
-                            Icon(widget.icon, color: Colors.white, size: 20),
-                            const SizedBox(width: 8),
-                          ],
-
-                          // --- 2. النص الأساسي للزر ---
-                          Text(
-                            widget.text,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
-                          ),
-
-                          // --- 3. الأيقونة بعد النص (تظهر فقط إذا كان iconBefore = false) ---
-                          if (widget.icon != null && !widget.iconBefore) ...[
-                            const SizedBox(width: 8),
-                            Icon(widget.icon, color: Colors.white, size: 20),
-                          ],
-                        ],
-                      ),
-              ),
-
-              // 2. طبقة اللمعان (Shine) - تم تعديلها لتكون "فوق" المحتوى لكن شفافة جداً
-              AnimatedBuilder(
-                animation: _shineAnimation,
-                builder: (context, _) {
-                  return Positioned.fill(
-                    child: FractionalTranslation(
-                      translation: Offset(
-                        _controller.value * 2 - 1,
-                        0,
-                      ), // تحريك اللمعان من اليسار لليمين
-                      child: Container(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.white.withValues(alpha: 0.0),
-                              Colors.white.withValues(
-                                alpha: 0.2,
-                              ), // لمعان أبيض خفيف عابر
-                              Colors.white.withValues(alpha: 0.0),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildContent() {
+    final iconWidget = widget.icon != null
+        ? Icon(widget.icon, color: AppColors.white, size: iconSize)
+        : null;
+
+    final textWidget = Text(widget.text, style: textStyle);
+
+    final gap = AppSpacing.instance.horizontalSM;
+
+    final children = <Widget>[];
+    if (iconWidget != null && widget.iconBefore) {
+      children.addAll([iconWidget, gap]);
+    }
+    children.add(textWidget);
+    if (iconWidget != null && !widget.iconBefore) {
+      children.addAll([gap, iconWidget]);
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    );
+  }
+
+  Widget _buildLoader() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(
+        3,
+        (index) => TweenAnimationBuilder<double>(
+          duration: Duration(milliseconds: 300 + (index * 180)),
+          tween: Tween(begin: 0.3, end: 1.0),
+          curve: Curves.easeInOut,
+          builder: (context, value, _) => Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: AppColors.white.withValues(alpha: value),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShineEffect() {
+    return AnimatedBuilder(
+      animation: _shineController,
+      builder: (context, _) {
+        if (_shineController.value < 0.01) {
+          return const SizedBox.shrink();
+        }
+
+        return Positioned.fill(
+          child: IgnorePointer(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment(-1 + _shineController.value * 2, 0),
+                  end: Alignment(1 + _shineController.value * 2, 0),
+                  colors: [
+                    Colors.transparent,
+                    Colors.white.withValues(alpha: 0.14),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.35, 0.5, 0.65],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

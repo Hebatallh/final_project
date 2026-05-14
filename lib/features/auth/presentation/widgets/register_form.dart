@@ -1,9 +1,14 @@
+import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_validators.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
 import 'package:finalproject/features/auth/presentation/widgets/authtextfield.dart';
-import 'package:flutter/material.dart';
 
+/// ==========================================================
+/// Register Form
+/// نموذج التسجيل: اسم + بريد + كلمة مرور + تأكيد كلمة المرور
+/// مبني على نظام التصميم (OOP)
+/// ==========================================================
 class RegisterForm extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final RegisterController controller;
@@ -28,6 +33,7 @@ class RegisterForm extends StatelessWidget {
       key: formKey,
       child: Column(
         children: [
+          // حقل الاسم
           AuthTextField(
             controller: nameController,
             hint: 'Full Name',
@@ -35,7 +41,9 @@ class RegisterForm extends StatelessWidget {
             textInputAction: TextInputAction.next,
             validator: AuthValidators.name,
           ),
-          SizedBox(height: AppSpacing.sm),
+          // مسافة من النظام (16dp لتتناسق مع AuthForm)
+          AppSpacing.instance.verticalMD,
+          // حقل البريد
           AuthTextField(
             controller: emailController,
             hint: 'Email Address',
@@ -44,7 +52,8 @@ class RegisterForm extends StatelessWidget {
             textInputAction: TextInputAction.next,
             validator: AuthValidators.email,
           ),
-          SizedBox(height: AppSpacing.sm),
+          AppSpacing.instance.verticalMD,
+          // حقل كلمة المرور
           AuthTextField(
             controller: passwordController,
             hint: 'Password',
@@ -55,7 +64,8 @@ class RegisterForm extends StatelessWidget {
             textInputAction: TextInputAction.next,
             validator: AuthValidators.password,
           ),
-          SizedBox(height: AppSpacing.sm),
+          AppSpacing.instance.verticalMD,
+          // حقل تأكيد كلمة المرور
           AuthTextField(
             controller: confirmPasswordController,
             hint: 'Confirm Password',

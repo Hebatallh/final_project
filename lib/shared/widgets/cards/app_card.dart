@@ -1,60 +1,88 @@
-// lib/shared/widgets/app_card.dart
-
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_raduis.dart';
 import '../../../core/theme/app_shadows.dart';
+import '../../../core/theme/app_spacing.dart';
 
+/// ==========================================================
+/// App Card
+/// بطاقة موحدة تعتمد على نظام التصميم (Design System)
+/// ==========================================================
 class AppCard extends StatelessWidget {
-  final Widget child;
-
-  // 🔥 إضافات
-  final EdgeInsetsGeometry? padding;
-  final double borderRadius;
-  final Color? backgroundColor;
-
-  final VoidCallback? onTap;
-
-  final Gradient? gradient;
-  final Border? border;
-
   const AppCard({
     super.key,
     required this.child,
     this.padding,
-    this.borderRadius = 20,
+    this.borderRadius,
     this.backgroundColor,
     this.onTap,
     this.gradient,
     this.border,
+    this.boxShadow,
+    this.clipContent = true,
   });
 
+  final Widget child;
+
+  final EdgeInsetsGeometry? padding;
+  final BorderRadius? borderRadius;
+
+  final Color? backgroundColor;
+  final VoidCallback? onTap;
+
+  final Gradient? gradient;
+  final Border? border;
+  final List<BoxShadow>? boxShadow;
+
+  final bool clipContent;
+
+  // ==========================================================
+  // Effective Values (System + Overrides)
+  // ==========================================================
+
+  BorderRadius get _borderRadius => borderRadius ?? AppRadius.instance.card;
+
+  EdgeInsetsGeometry get _padding => padding ?? AppSpacing.instance.cardPadding;
+
+  List<BoxShadow> get _shadows => boxShadow ?? AppShadows.instance.card;
+
+  Color get _backgroundColor =>
+      backgroundColor ??
+      (gradient == null ? AppColors.white : Colors.transparent);
+
+  // ==========================================================
+  // UI BUILD
+  // ==========================================================
   @override
   Widget build(BuildContext context) {
     final card = Container(
       width: double.infinity,
-      padding: padding ?? const EdgeInsets.all(16),
+      padding: _padding,
       decoration: BoxDecoration(
-        color: gradient == null ? (backgroundColor ?? AppColors.white) : null,
+        color: gradient == null ? _backgroundColor : null,
         gradient: gradient,
-        borderRadius: BorderRadius.circular(borderRadius),
+        borderRadius: _borderRadius,
         border: border,
-        boxShadow: AppShadows.softShadow,
+        boxShadow: _shadows,
       ),
       child: child,
     );
 
-    // 🔥 دعم الضغط
+    final decoratedCard = clipContent
+        ? ClipRRect(borderRadius: _borderRadius, child: card)
+        : card;
+
     if (onTap != null) {
       return Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(borderRadius),
+          borderRadius: _borderRadius,
           onTap: onTap,
-          child: card,
+          child: decoratedCard,
         ),
       );
     }
 
-    return card;
+    return decoratedCard;
   }
 }

@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
 
+/// ==========================================================
+/// Auth Footer
+/// تذييل صفحات المصادقة: نص + زر إجراء (تسجيل دخول / إنشاء حساب)
+/// مبني على نظام التصميم (OOP)
+/// ==========================================================
 class AuthFooter extends StatelessWidget {
   final String text;
   final String actionText;
@@ -21,7 +27,9 @@ class AuthFooter extends StatelessWidget {
       children: [
         Text(
           '$text ',
-          style: const TextStyle(color: Colors.black, fontSize: 13),
+          style: AppTextStyles.instance.bodySmall.copyWith(
+            color: AppColors.darkText, // لون من نظام الألوان
+          ),
         ),
         TextButton(
           style: TextButton.styleFrom(
@@ -32,7 +40,7 @@ class AuthFooter extends StatelessWidget {
           onPressed: onTap,
           child: Text(
             actionText,
-            style: const TextStyle(
+            style: AppTextStyles.instance.labelLarge.copyWith(
               color: AppColors.primaryBlue,
               fontWeight: FontWeight.bold,
             ),

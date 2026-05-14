@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 import 'authtextfield.dart';
 
+/// ==========================================================
+/// Auth Form
+/// نموذج موحد لحقول المصادقة الأساسية (بريد، كلمة مرور)
+/// مبني على نظام التصميم (OOP)
+/// ==========================================================
 class AuthForm extends StatelessWidget {
   final bool isObscured;
   final VoidCallback onTogglePassword;
-  // أضفنا الـ Controllers والـ FormKey للتحقق من البيانات
   final GlobalKey<FormState> formKey;
   final TextEditingController emailController;
   final TextEditingController passwordController;
@@ -25,7 +30,7 @@ class AuthForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Form(
-      key: formKey, // لتمكين الـ Validation لاحقاً
+      key: formKey,
       child: Column(
         children: [
           AuthTextField(
@@ -33,12 +38,11 @@ class AuthForm extends StatelessWidget {
             hint: 'Email Address',
             icon: Icons.email_outlined,
             keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next, // للانتقال التلقائي
+            textInputAction: TextInputAction.next,
             validator: emailValidator,
           ),
-
-          SizedBox(height: 16),
-
+          // استخدام مسافة من نظام التصميم
+          AppSpacing.instance.verticalMD,
           AuthTextField(
             controller: passwordController,
             hint: 'Password',
@@ -46,8 +50,7 @@ class AuthForm extends StatelessWidget {
             isPassword: true,
             obscure: isObscured,
             onToggle: onTogglePassword,
-            textInputAction:
-                TextInputAction.done, // لإغلاق الكيبورد عند الانتهاء
+            textInputAction: TextInputAction.done,
             validator: passwordValidator,
           ),
         ],

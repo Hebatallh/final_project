@@ -19,22 +19,14 @@ abstract class TextTokens {
   TextStyle get hintText;
 }
 
-/// ==========================================================
-/// App Text Styles System
-/// ==========================================================
-
 class AppTextStyles implements TextTokens {
   AppTextStyles._();
 
   static final AppTextStyles instance = AppTextStyles._();
 
-  // ==========================================================
-  // Display & Headlines
-  // ==========================================================
-
   @override
   TextStyle get displayLarge => GoogleFonts.urbanist(
-        fontSize: 34,
+        fontSize: 48,
         fontWeight: FontWeight.bold,
         letterSpacing: 1.2,
         height: 1.2,
