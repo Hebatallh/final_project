@@ -1,4 +1,4 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
@@ -39,54 +39,50 @@ class _IntroPageState extends State<IntroPage>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFEEF5FF),
-              Color(0xFFF8FBFF),
-              Color(0xFFEFF5FF),
-            ],
-          ),
+    return _IntroView(pulseAnimation: _pulseAnimation);
+  }
+}
+
+class _IntroView extends BasePage {
+  final Animation<double> pulseAnimation;
+
+  const _IntroView({required this.pulseAnimation});
+
+  @override
+  String get screenTitle => '';
+
+  @override
+  bool get hasAppBar => false;
+
+  @override
+  bool get useAnimationBackground => true;
+
+  @override
+  Widget buildBody(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.instance.lg,
         ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28),
-            child: Column(
-              children: [
-                const SizedBox(height: 40),
+        child: Column(
+          children: [
+            // استخدام AuthPageHeader بدلاً من العنوان والنص الفرعي القديمين
+            const AuthPageHeader(
+              subtitle: 'Improve Your\nPosture with AI',
+              logoSize: 80, // شعار أصغر مناسب لصفحة التعريف
+            ),
+            AppSpacing.instance.verticalMD, // مسافة أصغر قليلاً
 
-                /// TITLE
-                Text(
-                  'Improve Your\nPosture with AI',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w800,
-                    height: 1.15,
-                    color: const Color(0xFF0B0B0B),
-                    letterSpacing: -1.3,
-                  ),
-                ),
-
-                const SizedBox(height: 16),
-
-                /// SUBTITLE
-                Text(
-                  'Unlock a healthier,\nmore aligned you\nwith advanced body scanning.',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 17,
-                    height: 1.5,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF6E7787),
-                  ),
-                ),
+            // النص الفرعي الإضافي (الشرح)
+            Text(
+              'Unlock a healthier,\nmore aligned you\nwith advanced body scanning.',
+              textAlign: TextAlign.center,
+              style: AppTextStyles.instance.headlineSmall.copyWith(
+                height: 1.5,
+                fontWeight: FontWeight.w500,
+                color: AppColors.mediumGray,
+              ),
+            ),
 
             AppSpacing.instance.verticalLG,
 
@@ -122,48 +118,10 @@ class _IntroPageState extends State<IntroPage>
                     ),
                   ),
                 ),
+              ),
+            ),
 
-                /// BUTTON
-                GestureDetector(
-                  onTap: () {},
-                  child: Container(
-                    height: 76,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(100),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Color(0xFF3A8DFF),
-                          Color(0xFF5DA6FF),
-                        ],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF5DA6FF).withOpacity(0.4),
-                          blurRadius: 28,
-                          offset: const Offset(0, 14),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Start My Journey',
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-
-            AppSpacing.instance.verticalLG,
-
-            AppButton(
+            AppSpacing.instance.verticalLG,AppButton(
               text: 'Start My Journey',
  size: AppButtonSize.large,
               onTap: () {
@@ -178,15 +136,3 @@ class _IntroPageState extends State<IntroPage>
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-// =========================
-// =========================
