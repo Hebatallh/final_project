@@ -1,22 +1,23 @@
+ import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
-import 'package:finalproject/features/auth/presentation/pages/intro_page.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import 'package:finalproject/features/auth/presentation/widgets/register_form.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
-import 'package:flutter/material.dart';
 
-class SignupPage extends StatefulWidget {
-  const SignupPage({super.key});
+class RegisterPage extends StatefulWidget {
+  const RegisterPage({super.key});
 
   @override
-  State<SignupPage> createState() => _SignupPageState();
+  State<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _SignupPageState extends State<SignupPage> {
+class _RegisterPageState extends State<RegisterPage> {
   final _controller = RegisterController();
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -36,24 +37,44 @@ class _SignupPageState extends State<SignupPage> {
 
   Future<void> _register() async {
     FocusScope.of(context).unfocus();
-
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final success = await _controller.register();
-    if (success && mounted) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const IntroPage()),
+    // final success = await _controller.register(
+    //   name: _nameController.text,
+    //   email: _emailController.text,
+    //   password: _passwordController.text,
+    //   confirmPassword: _confirmPasswordController.text,
+    // );
+    final success = true; // استبدل بالاستدعاء الفعلي لاحقًا
+
+    if (!mounted) return;
+
+    if (success) {
+      // انتقل إلى الصفحة التالية
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Registration failed. Please try again.',
+            style: AppTextStyles.instance.bodyMedium.copyWith(
+              color: AppColors.white,
+            ),
+          ),
+        ),
       );
     }
   }
 
+  void _goToLogin() {
+    Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
+    return ListenableBuilder(
+      listenable: _controller,
       builder: (context, _) {
-        return _SignupView(
+        return _RegisterView(
           controller: _controller,
           formKey: _formKey,
           nameController: _nameController,
@@ -61,14 +82,14 @@ class _SignupPageState extends State<SignupPage> {
           passwordController: _passwordController,
           confirmPasswordController: _confirmPasswordController,
           onRegister: _register,
-          onLogin: () => Navigator.pop(context),
+          onLogin: _goToLogin,
         );
       },
     );
   }
 }
 
-class _SignupView extends AuthPage {
+class _RegisterView extends AuthPage {
   final RegisterController controller;
   final GlobalKey<FormState> formKey;
   final TextEditingController nameController;
@@ -78,7 +99,7 @@ class _SignupView extends AuthPage {
   final VoidCallback onRegister;
   final VoidCallback onLogin;
 
-  const _SignupView({
+  const _RegisterView({
     required this.controller,
     required this.formKey,
     required this.nameController,
@@ -90,11 +111,17 @@ class _SignupView extends AuthPage {
   });
 
   @override
+  bool get useAnimationBackground => true; // تفعيل الخلفية المتحركة
+
+  @override
   Widget buildAuthBody(BuildContext context) {
     return Column(
       children: [
-        const AuthPageHeader(subtitle: 'Create New Account', logoSize: 110),
-        const SizedBox(height: 30),
+        const AuthPageHeader(
+          subtitle: 'Create New Account',
+          logoSize: 110,
+        ),
+        AppSpacing.instance.verticalLG,
         GlassCard(
           child: Column(
             children: [
@@ -106,7 +133,7 @@ class _SignupView extends AuthPage {
                 passwordController: passwordController,
                 confirmPasswordController: confirmPasswordController,
               ),
-              const SizedBox(height: 30),
+              AppSpacing.instance.verticalLG,
               AppButton(
                 text: 'Sign Up',
                 icon: Icons.person_add_alt_1,
@@ -117,7 +144,7 @@ class _SignupView extends AuthPage {
             ],
           ),
         ),
-        SizedBox(height: AppSpacing.lg),
+        AppSpacing.instance.verticalLG,
         AuthFooter(
           text: 'Already have an account?',
           actionText: 'Login',

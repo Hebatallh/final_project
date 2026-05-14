@@ -2,54 +2,113 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 
+/// ==========================================================
+/// Glass Card
+/// بطاقة زجاجية بتأثير ضبابي وشفافية عالية، مبنية على نظام التصميم
+/// ==========================================================
 class GlassCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-
   const GlassCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(20, 30, 20, 20),
+    this.padding,
+    this.borderRadius,
+    this.backgroundColor,
+    this.borderColor,
+    this.borderWidth,
+    this.blurSigmaX = 10,
+    this.blurSigmaY = 10,
+    this.boxShadow,
+    this.enableBackdropFilter = true,
   });
+
+  final Widget child;
+
+  /// يمكن تجاوز الحشوة الافتراضية (الآتية من النظام)
+  final EdgeInsetsGeometry? padding;
+
+  /// يمكن تجاوز نصف القطر (الافتراضي من AppRadius.instance.card)
+  final BorderRadius? borderRadius;
+
+  /// لون خلفية البطاقة الزجاجية (الافتراضي mildBlue شفاف)
+  final Color? backgroundColor;
+
+  /// لون الحدود (الافتراضي أبيض شفاف)
+  final Color? borderColor;
+
+  /// سمك الحدود (الافتراضي 1.2)
+  final double? borderWidth;
+
+  /// شدة الضباب الأفقي (sigmaX)
+  final double blurSigmaX;
+
+  /// شدة الضباب العمودي (sigmaY)
+  final double blurSigmaY;
+
+  /// قائمة الظلال المخصصة (الافتراضي ظلال زجاجية ناعمة)
+  final List<BoxShadow>? boxShadow;
+
+  /// لتعطيل تأثير الـ BackdropFilter (في حال أردت بطاقة عادية)
+  final bool enableBackdropFilter;
+
+  // ==========================================================
+  // Effective Values (من النظام أو من التجاوزات)
+  // ==========================================================
+
+  BorderRadius get _borderRadius => borderRadius ?? AppRadius.instance.card;
+
+  EdgeInsetsGeometry get _padding => padding ?? AppSpacing.instance.cardPadding;
+
+  Color get _backgroundColor =>
+      backgroundColor ?? AppColors.mildBlue.withValues(alpha: 0.2);
+
+  Border get _border {
+    final color = borderColor ?? Colors.white.withValues(alpha: 0.15);
+    final width = borderWidth ?? 1.2;
+    return Border.all(color: color, width: width);
+  }
+
+  List<BoxShadow> get _shadows =>
+      boxShadow ??
+      [
+        BoxShadow(
+          color: AppColors.spineGlow.withValues(alpha: 0.08),
+          blurRadius: 40,
+          spreadRadius: 2,
+          offset: const Offset(0, 10),
+        ),
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.1),
+          blurRadius: 60,
+          spreadRadius: -5,
+          offset: const Offset(0, 20),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: AppColors.mildBlue.withValues(alpha: 0.2),
-
-            borderRadius: BorderRadius.circular(AppRadius.card),
-
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.15),
-              width: 1.2,
-            ),
-
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.spineGlow.withValues(alpha: 0.08),
-                blurRadius: 40,
-                spreadRadius: 2,
-                offset: const Offset(0, 10),
-              ),
-
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 60,
-                spreadRadius: -5,
-                offset: const Offset(0, 20),
-              ),
-            ],
-          ),
-          child: child,
-        ),
+    Widget card = Container(
+      padding: _padding,
+      decoration: BoxDecoration(
+        color: _backgroundColor,
+        borderRadius: _borderRadius,
+        border: _border,
+        boxShadow: _shadows,
       ),
+      child: child,
     );
+
+    if (enableBackdropFilter) {
+      card = ClipRRect(
+        borderRadius: _borderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurSigmaX, sigmaY: blurSigmaY),
+          child: card,
+        ),
+      );
+    }
+
+    return card;
   }
 }

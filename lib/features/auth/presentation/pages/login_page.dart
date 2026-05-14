@@ -9,11 +9,12 @@ import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart
 import 'package:finalproject/features/auth/presentation/widgets/auth_form.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
-import 'package:finalproject/features/auth/presentation/widgets/fingerprint_button.dart';
+import 'package:finalproject/shared/widgets/buttons/fingerprint_button.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
 import 'package:finalproject/shared/widgets/dividers/or_divider.dart';
 import 'package:flutter/material.dart';
+import 'package:finalproject/shared/widgets/Links/fogot_password.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -54,14 +55,21 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Login failed. Please try again.')),
+      SnackBar(
+        content: Text(
+          'Login failed. Please try again.',
+          style: AppTextStyles.instance.bodyMedium.copyWith(
+            color: AppColors.white,
+          ),
+        ),
+      ),
     );
   }
 
   void _openSignup() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const SignupPage()),
+      MaterialPageRoute(builder: (_) => const RegisterPage()),
     );
   }
 
@@ -74,8 +82,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
+    return ListenableBuilder(
+      listenable: _controller,
       builder: (context, _) {
         return _LoginView(
           controller: _controller,
@@ -111,13 +119,25 @@ class _LoginView extends AuthPage {
   });
 
   @override
+  bool get useAnimationBackground => true;
+
+  @override
+  double get blurSigmaX => 20; //ضباب اخف
+
+  @override
+  bool get showRive => false; // اخفاء الطبقه متع rive
+
+  @override
   Widget buildAuthBody(BuildContext context) {
     return Column(
       children: [
         const AuthPageHeader(subtitle: 'Welcome Back'),
-        SizedBox(height: AppSpacing.xs),
+        AppSpacing.instance.verticalXS,
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 40),
+          padding: AppSpacing.instance.only(
+            top: AppSpacing.instance.xl,
+            bottom: AppSpacing.instance.xl,
+          ), // 32dp
           child: GlassCard(
             child: Column(
               children: [
@@ -130,20 +150,14 @@ class _LoginView extends AuthPage {
                   emailValidator: AuthValidators.email,
                   passwordValidator: AuthValidators.password,
                 ),
-                SizedBox(height: AppSpacing.sm),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {},
-                    child: Text(
-                      'Forgot password?',
-                      style: AppTextStyles.small.copyWith(
-                        color: AppColors.darkText.withValues(alpha: 0.4),
-                      ),
-                    ),
-                  ),
+                AppSpacing.instance.verticalSM,
+                ForgotPassword(
+                  onTap: () {
+                    // هنا يمكنك الانتقال إلى صفحة استعادة كلمة المرور لاحقًا
+                    // مثال: Navigator.push(context, MaterialPageRoute(builder: (_) => ForgotPasswordPage()));
+                  },
                 ),
-                SizedBox(height: AppSpacing.xs),
+                AppSpacing.instance.verticalXS,
                 AppButton(
                   text: 'Sign In',
                   icon: Icons.arrow_forward,
@@ -151,13 +165,13 @@ class _LoginView extends AuthPage {
                   isDisabled: controller.isLoading,
                   onTap: onSubmit,
                 ),
-                SizedBox(height: AppSpacing.xs),
+                AppSpacing.instance.verticalXS,
                 const OrDivider(),
-                SizedBox(height: AppSpacing.xs),
+                AppSpacing.instance.verticalXS,
                 Row(
                   children: [
                     const FingerprintButton(),
-                    SizedBox(width: AppSpacing.xs),
+                    AppSpacing.instance.horizontalXS,
                     Expanded(
                       child: AppButton(
                         text: 'Continue as Guest',
@@ -172,7 +186,7 @@ class _LoginView extends AuthPage {
             ),
           ),
         ),
-        SizedBox(height: AppSpacing.xs),
+        AppSpacing.instance.verticalXS,
         AuthFooter(
           text: "Don't have an account?",
           actionText: 'Create account',
@@ -182,5 +196,3 @@ class _LoginView extends AuthPage {
     );
   }
 }
-
-

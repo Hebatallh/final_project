@@ -1,30 +1,30 @@
-// lib/shared/widgets/base_page.dart
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:rive/rive.dart' show RiveAnimation;
 import '../../../core/theme/app_colors.dart';
+import '../backgrounds/animated_background.dart';
 
 abstract class BasePage extends StatelessWidget {
   const BasePage({super.key});
 
   String get screenTitle;
-
   Widget buildBody(BuildContext context);
-
   PreferredSizeWidget? buildAppBar(BuildContext context) => null;
-
   bool get hasAppBar => true;
-
   Color get backgroundColor => AppColors.iceBackground;
 
-  /// 🔥 تحكم هل نبي animation ولا لا
+  /// تفعيل الخلفية المتحركة
   bool get useAnimationBackground => false;
 
-  /// 🔥 تقدر تغيّر ملف الريف لو حبيت
+  // معاملات الخلفية (قابلة للتجاوز)
   String get riveAsset => "assets/RiveAssets/shapes.riv";
-
-  /// 🔥 تقدر تغيّر الصورة
   String get backgroundImage => "assets/Backgrounds/Spline.png";
+  double get blurSigmaX => 40;
+  double get blurSigmaY => 40;
+  double? get backgroundBottomOffset => null;
+  double? get backgroundLeftOffset => null;
+  double get backgroundWidthFactor => 1.8;
+  bool get showRive => true;
+  bool get showBackgroundImage => true;
+  bool get showBlur => true;
 
   void showSnackBar(BuildContext context, String message, {Color? color}) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -38,13 +38,11 @@ abstract class BasePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     final appBar = hasAppBar ? buildAppBar(context) : null;
 
     return Scaffold(
       backgroundColor: backgroundColor,
-      appBar:
-          appBar ??
+      appBar: appBar ??
           (hasAppBar
               ? AppBar(
                   title: Text(
@@ -59,26 +57,19 @@ abstract class BasePage extends StatelessWidget {
               : null),
       body: Stack(
         children: [
-          /// 🎬 الخلفية (تشتغل بس لو فعلتها)
-          if (useAnimationBackground) ...[
-            Positioned(
-              bottom: 200,
-              left: 80,
-              width: size.width * 1.8,
-              child: Image.asset(backgroundImage, fit: BoxFit.cover),
+          if (useAnimationBackground)
+            AnimatedBackground(
+              riveAsset: riveAsset,
+              backgroundImage: backgroundImage,
+              blurSigmaX: blurSigmaX,
+              blurSigmaY: blurSigmaY,
+              backgroundBottomOffset: backgroundBottomOffset,
+              backgroundLeftOffset: backgroundLeftOffset,
+              backgroundWidthFactor: backgroundWidthFactor,
+              showRive: showRive,
+              showBackgroundImage: showBackgroundImage,
+              showBlur: showBlur,
             ),
-
-            RiveAnimation.asset(riveAsset, fit: BoxFit.cover),
-
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-                child: const SizedBox.expand(),
-              ),
-            ),
-          ],
-
-          /// 📱 محتوى الصفحة
           SafeArea(child: buildBody(context)),
         ],
       ),

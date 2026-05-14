@@ -1,7 +1,8 @@
+import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_logo.dart';
-import 'package:flutter/material.dart';
 
 class AuthPageHeader extends StatelessWidget {
   final String title;
@@ -20,10 +21,20 @@ class AuthPageHeader extends StatelessWidget {
     return Column(
       children: [
         AuthLogo(height: logoSize, width: logoSize),
-        SizedBox(height: AppSpacing.xs),
-        Text(title, style: AppTextStyles.title),
-        SizedBox(height: AppSpacing.sm),
-        Text(subtitle, style: AppTextStyles.subtitle),
+        AppSpacing.instance.verticalXS,
+        Text(
+          title,
+          style: AppTextStyles.instance.displayLarge.copyWith(
+            fontSize: 34,
+          ),
+        ),
+        AppSpacing.instance.verticalSM,
+        Text(
+          subtitle,
+          style: AppTextStyles.instance.headlineSmall.copyWith(
+            color: AppColors.mediumGray,
+          ),
+        ),
       ],
     );
   }

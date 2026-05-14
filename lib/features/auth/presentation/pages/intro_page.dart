@@ -1,5 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+ import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/shared/widgets/buttons/app_button.dart';
+import 'package:finalproject/shared/widgets/buttons/base_page.dart';
+import 'package:finalproject/shared/widgets/cards/glass_card.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart'; // استيراد AuthPageHeader
 
 class IntroPage extends StatefulWidget {
   const IntroPage({super.key});
@@ -10,20 +16,24 @@ class IntroPage extends StatefulWidget {
 
 class _IntroPageState extends State<IntroPage>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _glowController;
+  late final AnimationController _pulseController;
+  late final Animation<double> _pulseAnimation;
 
   @override
   void initState() {
     super.initState();
-    _glowController = AnimationController(
+    _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 3),
+      duration: const Duration(seconds: 2),
     )..repeat(reverse: true);
+    _pulseAnimation = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
   }
 
   @override
   void dispose() {
-    _glowController.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
@@ -37,7 +47,11 @@ class _IntroPageState extends State<IntroPage>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFEEF5FF), Color(0xFFF8FBFF), Color(0xFFEFF5FF)],
+            colors: [
+              Color(0xFFEEF5FF),
+              Color(0xFFF8FBFF),
+              Color(0xFFEFF5FF),
+            ],
           ),
         ),
         child: SafeArea(
@@ -74,13 +88,23 @@ class _IntroPageState extends State<IntroPage>
                   ),
                 ),
 
-                const SizedBox(height: 24),
+            AppSpacing.instance.verticalLG,
 
-                /// BODY IMAGE
-                Expanded(
+            // صورة مع تأثير نبض خفيف داخل GlassCard
+            Expanded(
+              child: GlassCard(
+                padding: EdgeInsets.zero,
+                child: AnimatedBuilder(
+                  animation: pulseAnimation,
+                  builder: (context, child) {
+                    return Transform.scale(
+                      scale: pulseAnimation.value,
+                      child: child,
+                    );
+                  },
                   child: ShaderMask(
                     shaderCallback: (bounds) {
-                      return const LinearGradient(
+                      return LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
@@ -88,7 +112,7 @@ class _IntroPageState extends State<IntroPage>
                           Colors.white,
                           Colors.transparent,
                         ],
-                        stops: [0.0, 0.78, 1.0],
+                        stops: const [0.0, 0.78, 1.0],
                       ).createShader(bounds);
                     },
                     blendMode: BlendMode.dstIn,
@@ -110,7 +134,10 @@ class _IntroPageState extends State<IntroPage>
                       gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF3A8DFF), Color(0xFF5DA6FF)],
+                        colors: [
+                          Color(0xFF3A8DFF),
+                          Color(0xFF5DA6FF),
+                        ],
                       ),
                       boxShadow: [
                         BoxShadow(
@@ -134,10 +161,18 @@ class _IntroPageState extends State<IntroPage>
                   ),
                 ),
 
-                const SizedBox(height: 20),
-              ],
+            AppSpacing.instance.verticalLG,
+
+            AppButton(
+              text: 'Start My Journey',
+ size: AppButtonSize.large,
+              onTap: () {
+                // الانتقال للصفحة التالية
+              },
             ),
-          ),
+
+            AppSpacing.instance.verticalLG,
+          ],
         ),
       ),
     );
