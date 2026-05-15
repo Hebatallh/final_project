@@ -112,3 +112,37 @@ class GlassCard extends StatelessWidget {
     return card;
   }
 }
+
+class PremiumGlassCard extends GlassCard {
+  PremiumGlassCard({super.key, required Widget child})
+    : super(
+        blurSigmaX: 44,
+        blurSigmaY: 44,
+        backgroundColor: Colors.white.withValues(alpha: 0.26),
+        borderColor: Colors.white.withValues(alpha: 0.68),
+        borderWidth: 1,
+        borderRadius: BorderRadius.circular(38),
+        padding: EdgeInsets.zero,
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF151A42).withValues(alpha: 0.18),
+            blurRadius: 72,
+            spreadRadius: -12,
+            offset: const Offset(0, 34),
+          ),
+          BoxShadow(
+            color: const Color(0xFF8F5BFF).withValues(alpha: 0.16),
+            blurRadius: 46,
+            spreadRadius: -10,
+            offset: const Offset(-18, -10),
+          ),
+          BoxShadow(
+            color: const Color(0xFF43C6FF).withValues(alpha: 0.16),
+            blurRadius: 46,
+            spreadRadius: -10,
+            offset: const Offset(18, 10),
+          ),
+        ],
+        child: child,
+      );
+}

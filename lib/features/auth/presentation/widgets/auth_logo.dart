@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_raduis.dart';
-import 'package:finalproject/core/theme/app_shadows.dart';
 import 'base/base_logo.dart';
 
 /// ==========================================================
@@ -15,8 +13,17 @@ class AuthLogo extends BaseLogo {
   String get imagePath => "assets/images/sticker.png";
 
   @override
-  BorderRadius get borderRadius => AppRadius.instance.card; // استخدام نصف قطر البطاقة (24) من النظام
+  BoxShape get shape => BoxShape.circle;
 
   @override
-  List<BoxShadow>? get shadows => AppShadows.instance.buttonGlow; // ظلال النيون الموحّدة
+  double get shadowIntensity => 1;
+
+  @override
+  List<BoxShadow>? get shadows => [
+    BoxShadow(
+      color: Colors.white.withValues(alpha: 0.85),
+      blurRadius: 42,
+      spreadRadius: 8,
+    ),
+  ];
 }
