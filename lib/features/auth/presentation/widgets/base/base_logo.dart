@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_raduis.dart';
 
 /// ==========================================================
 /// Base Logo
@@ -47,8 +46,8 @@ abstract class BaseLogo extends StatelessWidget {
           (s) => s.copyWith(
             blurRadius: s.blurRadius * shadowIntensity,
             spreadRadius: s.spreadRadius * shadowIntensity,
-            color: s.color.withOpacity(
-              (s.color.opacity * shadowIntensity).clamp(0.0, 1.0),
+            color: s.color.withValues(
+              alpha: (s.color.a * shadowIntensity).clamp(0.0, 1.0),
             ),
           ),
         )

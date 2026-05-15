@@ -2,11 +2,13 @@ import 'dart:ui';
 
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_gradients.dart';
+import 'package:finalproject/core/theme/app_shadows.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/shared/widgets/buttons/base_page.dart';
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class IntroPage extends BasePage {
   const IntroPage({super.key});
@@ -18,7 +20,7 @@ class IntroPage extends BasePage {
   bool get hasAppBar => false;
 
   @override
-  Color get backgroundColor => const Color(0xFFFFD7E8);
+  Color get backgroundColor => AppColors.introBackground;
 
   @override
   Widget buildBody(BuildContext context) {
@@ -78,7 +80,7 @@ class _IntroGlassCardContent extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: IntroTokens.subtitleStyle,
               ),
-              const SizedBox(height: 24),
+              AppSpacing.instance.verticalLG,
               _SpineImage(height: imageHeight),
               const SizedBox(height: 25),
               AppButton(
@@ -115,24 +117,13 @@ class _SpineImage extends StatelessWidget {
             height: 242,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  AppColors.spineGlow.withValues(alpha: 0.22),
-                  AppColors.primaryBlue.withValues(alpha: 0.08),
-                  Colors.white.withValues(alpha: 0),
-                ],
-              ),
+              gradient: AppGradients.introSpineGlow,
               boxShadow: IntroTokens.spineGlowShadows,
             ),
           ),
           ShaderMask(
             shaderCallback: (bounds) {
-              return const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.white, Colors.white, Colors.transparent],
-                stops: [0, 0.9, 1],
-              ).createShader(bounds);
+              return AppGradients.introSpineFade.createShader(bounds);
             },
             blendMode: BlendMode.dstIn,
             child: Image.asset(
@@ -156,16 +147,7 @@ class _GlassReflection extends StatelessWidget {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white.withValues(alpha: 0.58),
-                Colors.white.withValues(alpha: 0.18),
-                Colors.white.withValues(alpha: 0.07),
-              ],
-              stops: const [0, 0.48, 1],
-            ),
+            gradient: AppGradients.introGlassReflectionGradient,
           ),
           child: const SizedBox.expand(),
         ),
@@ -174,14 +156,7 @@ class _GlassReflection extends StatelessWidget {
           child: Container(
             height: 130,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white.withValues(alpha: 0.64),
-                  Colors.white.withValues(alpha: 0),
-                ],
-              ),
+              gradient: AppGradients.introGlassReflectionTop,
             ),
           ),
         ),
@@ -192,13 +167,7 @@ class _GlassReflection extends StatelessWidget {
           child: Container(
             height: 1,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0),
-                  Colors.white.withValues(alpha: 0.9),
-                  Colors.white.withValues(alpha: 0),
-                ],
-              ),
+              gradient: AppGradients.introGlassShimmer,
             ),
           ),
         ),
@@ -216,17 +185,7 @@ class _IntroBackground extends StatelessWidget {
       children: [
         const DecoratedBox(
           decoration: BoxDecoration(
-            gradient: SweepGradient(
-              center: Alignment.center,
-              colors: [
-                Color(0xFFFF3FB7),
-                Color(0xFFFF9A45),
-                Color(0xFFFFD3B4),
-                Color(0xFF8C4DFF),
-                Color(0xFF20B9FF),
-                Color(0xFFFF3FB7),
-              ],
-            ),
+            gradient: AppGradients.introBackgroundSweep,
           ),
           child: SizedBox.expand(),
         ),
@@ -237,39 +196,29 @@ class _IntroBackground extends StatelessWidget {
               _GradientLight(
                 alignment: Alignment(-0.9, -0.72),
                 size: 270,
-                color: Color(0x8CFF4FC8),
+                color: AppColors.introGlowPink,
               ),
               _GradientLight(
                 alignment: Alignment(0.88, -0.46),
                 size: 310,
-                color: Color(0x85FFA24E),
+                color: AppColors.introGlowOrange,
               ),
               _GradientLight(
                 alignment: Alignment(-0.55, 0.42),
                 size: 330,
-                color: Color(0x808A5CFF),
+                color: AppColors.introGlowPurple,
               ),
               _GradientLight(
                 alignment: Alignment(0.8, 0.74),
                 size: 320,
-                color: Color(0x8F28BCFF),
+                color: AppColors.introGlowCyan,
               ),
             ],
           ),
         ),
         DecoratedBox(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [
-                Colors.white.withValues(alpha: 0.38),
-                Colors.white.withValues(alpha: 0.08),
-                const Color(0xFF7B61FF).withValues(alpha: 0.18),
-                const Color(0xFFEAF7FF).withValues(alpha: 0.3),
-              ],
-              stops: const [0, 0.34, 0.68, 1],
-            ),
+            gradient: AppGradients.introBackgroundOverlay,
           ),
           child: const SizedBox.expand(),
         ),
@@ -316,51 +265,16 @@ class IntroTokens {
   );
   static const cardPadding = EdgeInsets.fromLTRB(24, 31, 24, 24);
 
-  static TextStyle get titleStyle => GoogleFonts.poppins(
-    color: Colors.black,
-    fontSize: 34,
-    height: 1.05,
-    letterSpacing: 0,
-    fontWeight: FontWeight.w700,
-  );
+  static TextStyle get titleStyle => AppTextStyles.instance.introTitle;
 
-  static TextStyle get subtitleStyle => GoogleFonts.poppins(
-    color: Colors.black.withValues(alpha: 0.56),
-    fontSize: 14.8,
-    height: 1.52,
-    letterSpacing: 0,
-    fontWeight: FontWeight.w400,
-  );
+  static TextStyle get subtitleStyle => AppTextStyles.instance.introSubtitle;
 
   static double imageHeight(BuildContext context) {
     final screenHeight = MediaQuery.sizeOf(context).height;
     return (screenHeight * 0.34).clamp(235.0, 360.0).toDouble();
   }
 
-  static List<BoxShadow> get spineGlowShadows => [
-    BoxShadow(
-      color: AppColors.spineGlow.withValues(alpha: 0.42),
-      blurRadius: 104,
-      spreadRadius: 22,
-    ),
-    BoxShadow(
-      color: Colors.white.withValues(alpha: 0.34),
-      blurRadius: 46,
-      spreadRadius: -4,
-    ),
-  ];
+  static List<BoxShadow> get spineGlowShadows => AppShadows.instance.spineGlow;
 
-  static List<BoxShadow> get buttonShadows => [
-    BoxShadow(
-      color: AppColors.primaryBlue.withValues(alpha: 0.36),
-      blurRadius: 30,
-      spreadRadius: -2,
-      offset: const Offset(0, 14),
-    ),
-    BoxShadow(
-      color: Colors.white.withValues(alpha: 0.28),
-      blurRadius: 14,
-      offset: const Offset(0, -4),
-    ),
-  ];
+  static List<BoxShadow> get buttonShadows => AppShadows.instance.introButton;
 }

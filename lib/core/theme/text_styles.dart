@@ -107,6 +107,26 @@ class AppTextStyles implements TextTokens {
         height: 1.4,
         color: AppColors.mediumGray.withValues(alpha: 0.6),
       );
+
+  // =========================================================
+  // 🎯 Intro Page Styles (Poppins)
+  // =========================================================
+
+  TextStyle get introTitle => GoogleFonts.poppins(
+        color: AppColors.black,
+        fontSize: 34,
+        height: 1.05,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w700,
+      );
+
+  TextStyle get introSubtitle => GoogleFonts.poppins(
+        color: AppColors.black.withValues(alpha: 0.56),
+        fontSize: 14.8,
+        height: 1.52,
+        letterSpacing: 0,
+        fontWeight: FontWeight.w400,
+      );
 }
 
 extension TextStyleX on TextStyle {

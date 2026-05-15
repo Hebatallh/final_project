@@ -98,6 +98,54 @@ class AppShadows implements ShadowTokens {
       );
 
 
+  List<BoxShadow> get spineGlow => [
+    BoxShadow(
+      color: AppColors.spineGlow.withValues(alpha: 0.42),
+      blurRadius: 104,
+      spreadRadius: 22,
+    ),
+    BoxShadow(
+      color: AppColors.white.withValues(alpha: 0.34),
+      blurRadius: 46,
+      spreadRadius: -4,
+    ),
+  ];
+
+  List<BoxShadow> get introButton => [
+    BoxShadow(
+      color: AppColors.primaryBlue.withValues(alpha: 0.36),
+      blurRadius: 30,
+      spreadRadius: -2,
+      offset: const Offset(0, 14),
+    ),
+    BoxShadow(
+      color: AppColors.white.withValues(alpha: 0.28),
+      blurRadius: 14,
+      offset: const Offset(0, -4),
+    ),
+  ];
+
+  List<BoxShadow> get premiumGlass => [
+    BoxShadow(
+      color: AppColors.premiumShadowDark.withValues(alpha: 0.18),
+      blurRadius: 72,
+      spreadRadius: -12,
+      offset: const Offset(0, 34),
+    ),
+    BoxShadow(
+      color: AppColors.premiumShadowPurple.withValues(alpha: 0.16),
+      blurRadius: 46,
+      spreadRadius: -10,
+      offset: const Offset(-18, -10),
+    ),
+    BoxShadow(
+      color: AppColors.premiumShadowCyan.withValues(alpha: 0.16),
+      blurRadius: 46,
+      spreadRadius: -10,
+      offset: const Offset(18, 10),
+    ),
+  ];
+
   BoxDecoration get glowButton => BoxDecoration(
         gradient: LinearGradient(
           colors: [

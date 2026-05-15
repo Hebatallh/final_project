@@ -46,4 +46,75 @@ class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+
+  // =========================================================
+  // 🌈 Intro Page Gradients
+  // =========================================================
+
+  static const SweepGradient introBackgroundSweep = SweepGradient(
+    center: Alignment.center,
+    colors: [
+      AppColors.introSweepStart,
+      AppColors.introSweepOrange,
+      AppColors.introSweepPeach,
+      AppColors.introSweepPurple,
+      AppColors.introSweepCyan,
+      AppColors.introSweepStart,
+    ],
+  );
+
+  static const LinearGradient introSpineFade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [AppColors.white, AppColors.white, Colors.transparent],
+    stops: [0, 0.9, 1],
+  );
+
+  static RadialGradient get introSpineGlow => RadialGradient(
+    colors: [
+      AppColors.spineGlow.withValues(alpha: 0.22),
+      AppColors.primaryBlue.withValues(alpha: 0.08),
+      Colors.transparent,
+    ],
+  );
+
+  static LinearGradient get introBackgroundOverlay => LinearGradient(
+    begin: Alignment.topRight,
+    end: Alignment.bottomLeft,
+    colors: [
+      AppColors.white.withValues(alpha: 0.38),
+      AppColors.white.withValues(alpha: 0.08),
+      AppColors.introOverlayPurple.withValues(alpha: 0.18),
+      AppColors.introOverlayBlue.withValues(alpha: 0.3),
+    ],
+    stops: [0, 0.34, 0.68, 1],
+  );
+
+  static LinearGradient get introGlassReflectionGradient => LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      AppColors.white.withValues(alpha: 0.58),
+      AppColors.white.withValues(alpha: 0.18),
+      AppColors.white.withValues(alpha: 0.07),
+    ],
+    stops: [0, 0.48, 1],
+  );
+
+  static LinearGradient get introGlassReflectionTop => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      AppColors.white.withValues(alpha: 0.64),
+      AppColors.white.withValues(alpha: 0),
+    ],
+  );
+
+  static LinearGradient get introGlassShimmer => LinearGradient(
+    colors: [
+      AppColors.white.withValues(alpha: 0),
+      AppColors.white.withValues(alpha: 0.9),
+      AppColors.white.withValues(alpha: 0),
+    ],
+  );
 }

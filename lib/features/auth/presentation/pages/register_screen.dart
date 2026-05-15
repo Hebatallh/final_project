@@ -1,7 +1,5 @@
- import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
-import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
@@ -39,30 +37,15 @@ class _RegisterPageState extends State<RegisterPage> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    // TODO: implement actual registration
     // final success = await _controller.register(
     //   name: _nameController.text,
     //   email: _emailController.text,
     //   password: _passwordController.text,
     //   confirmPassword: _confirmPasswordController.text,
     // );
-    final success = true; // استبدل بالاستدعاء الفعلي لاحقًا
 
     if (!mounted) return;
-
-    if (success) {
-      // انتقل إلى الصفحة التالية
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Registration failed. Please try again.',
-            style: AppTextStyles.instance.bodyMedium.copyWith(
-              color: AppColors.white,
-            ),
-          ),
-        ),
-      );
-    }
   }
 
   void _goToLogin() {

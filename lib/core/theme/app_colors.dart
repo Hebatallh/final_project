@@ -18,6 +18,29 @@ class AppColors {
   static const Color spineGlow = Color(0xFF00E5FF);
 
   // =========================================================
+  // ⚫ Black
+  // =========================================================
+
+  static const Color black = Color(0xFF000000);
+
+  // =========================================================
+  // 🌈 Intro Page
+  // =========================================================
+
+  static const Color introBackground = Color(0xFFFFD7E8);
+  static const Color introSweepStart = Color(0xFFFF3FB7);
+  static const Color introSweepOrange = Color(0xFFFF9A45);
+  static const Color introSweepPeach = Color(0xFFFFD3B4);
+  static const Color introSweepPurple = Color(0xFF8C4DFF);
+  static const Color introSweepCyan = Color(0xFF20B9FF);
+  static const Color introGlowPink = Color(0x8CFF4FC8);
+  static const Color introGlowOrange = Color(0x85FFA24E);
+  static const Color introGlowPurple = Color(0x808A5CFF);
+  static const Color introGlowCyan = Color(0x8F28BCFF);
+  static const Color introOverlayPurple = Color(0xFF7B61FF);
+  static const Color introOverlayBlue = Color(0xFFEAF7FF);
+
+  // =========================================================
   // 🤍 Neutral Colors
   // =========================================================
 
@@ -55,4 +78,21 @@ class AppColors {
 
   static const Color neonCyan = Color(0xFF00E5FF);
   static const Color neonPurple = Color(0xFF7C4DFF);
+
+  // =========================================================
+  // 🪟 Glass Card Defaults
+  // =========================================================
+
+  static const Color glassDefaultBg = Color(0x33BFDBFE);
+  static const Color glassDefaultBorder = Color(0x26FFFFFF);
+
+  // =========================================================
+  // 💎 Premium Glass Card
+  // =========================================================
+
+  static const Color premiumGlassBg = Color(0x42FFFFFF);
+  static const Color premiumGlassBorder = Color(0xADFFFFFF);
+  static const Color premiumShadowDark = Color(0xFF151A42);
+  static const Color premiumShadowPurple = Color(0xFF8F5BFF);
+  static const Color premiumShadowCyan = Color(0xFF43C6FF);
 }

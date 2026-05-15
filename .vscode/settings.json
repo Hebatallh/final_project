@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "C:/div/flutter_projects/finalproject/linux/runner"
+    "cmake.sourceDirectory": "C:/div/flutter_projects/finalproject/linux/runner",
+    "cmake.ignoreCMakeListsMissing": true
 }
