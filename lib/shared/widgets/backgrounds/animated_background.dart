@@ -1,14 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:rive/rive.dart' hide Image;
+import 'package:rive/rive.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 
-/// ==========================================================
-/// Animated Background
-/// خلفية متحركة قابلة لإعادة الاستخدام في أي شاشة.
-/// تجمع صورة + Rive + تأثير ضبابي.
-/// ==========================================================
-class AnimatedBackground extends StatelessWidget {
+class AnimatedBackground extends StatefulWidget {
   const AnimatedBackground({
     super.key,
     this.riveAsset = 'assets/RiveAssets/shapes.riv',
@@ -35,43 +30,97 @@ class AnimatedBackground extends StatelessWidget {
   final bool showBlur;
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final bottomOffset = backgroundBottomOffset ?? AppSpacing.instance.xxl * 4;
-        final leftOffset = backgroundLeftOffset ?? 80.0;
+  State<AnimatedBackground> createState() => _AnimatedBackgroundState();
+}
 
-        return Stack(
-          children: [
-            if (showBackgroundImage)
-              Positioned(
-                bottom: bottomOffset,
-                left: leftOffset,
-                width: width * backgroundWidthFactor,
-                child: Image.asset(
-                  backgroundImage,
-                  fit: BoxFit.cover,
-                ),
-              ),
-            if (showRive)
-              RiveAnimation.asset(
-                riveAsset,
-                fit: BoxFit.cover,
-              ),
-            if (showBlur)
-              Positioned.fill(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(
-                    sigmaX: blurSigmaX,
-                    sigmaY: blurSigmaY,
+class _AnimatedBackgroundState extends State<AnimatedBackground> {
+  FileLoader? _fileLoader;
+
+  @override
+  void initState() {
+    super.initState();
+    _initFileLoader();
+  }
+
+  void _initFileLoader() {
+    _fileLoader?.dispose();
+    if (widget.showRive) {
+      _fileLoader = FileLoader.fromAsset(
+        widget.riveAsset,
+        riveFactory: Factory.rive,
+      );
+    }
+  }
+
+  @override
+  void didUpdateWidget(AnimatedBackground oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.riveAsset != widget.riveAsset ||
+        oldWidget.showRive != widget.showRive) {
+      _initFileLoader();
+    }
+  }
+
+  @override
+  void dispose() {
+    _fileLoader?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final bottomOffset = widget.backgroundBottomOffset ??
+              AppSpacing.instance.xxl * 4;
+          final leftOffset = widget.backgroundLeftOffset ?? 80.0;
+
+          return Stack(
+            children: [
+              if (widget.showBackgroundImage)
+                RepaintBoundary(
+                  child: Positioned(
+                    bottom: bottomOffset,
+                    left: leftOffset,
+                    width: width * widget.backgroundWidthFactor,
+                    child: Image.asset(
+                      widget.backgroundImage,
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  child: const SizedBox.expand(),
                 ),
-              ),
-          ],
-        );
-      },
+              if (widget.showRive && _fileLoader != null)
+                RepaintBoundary(
+                  child: Positioned.fill(
+                    child: RiveWidgetBuilder(
+                      fileLoader: _fileLoader!,
+                      builder: (context, state) => switch (state) {
+                        RiveLoading() => const SizedBox(),
+                        RiveFailed() => const SizedBox(),
+                        RiveLoaded() => RiveWidget(
+                            controller: state.controller,
+                            fit: Fit.cover,
+                          ),
+                      },
+                    ),
+                  ),
+                ),
+              if (widget.showBlur)
+                Positioned.fill(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(
+                      sigmaX: widget.blurSigmaX,
+                      sigmaY: widget.blurSigmaY,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

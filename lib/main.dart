@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:rive/rive.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await RiveNative.init();
   runApp(const SpineAIApp());
 }
 
