@@ -142,6 +142,7 @@ class _AppButtonState extends State<AppButton>
   }
 
 
+  @override
   Widget build(BuildContext context) {
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 200),

@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_shadows.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 
 /// ==========================================================
@@ -61,10 +62,10 @@ class GlassCard extends StatelessWidget {
   EdgeInsetsGeometry get _padding => padding ?? AppSpacing.instance.cardPadding;
 
   Color get _backgroundColor =>
-      backgroundColor ?? AppColors.mildBlue.withValues(alpha: 0.2);
+      backgroundColor ?? AppColors.glassDefaultBg;
 
   Border get _border {
-    final color = borderColor ?? Colors.white.withValues(alpha: 0.15);
+    final color = borderColor ?? AppColors.glassDefaultBorder;
     final width = borderWidth ?? 1.2;
     return Border.all(color: color, width: width);
   }
@@ -79,7 +80,7 @@ class GlassCard extends StatelessWidget {
           offset: const Offset(0, 10),
         ),
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.1),
+          color: AppColors.black.withValues(alpha: 0.1),
           blurRadius: 60,
           spreadRadius: -5,
           offset: const Offset(0, 20),
@@ -111,4 +112,18 @@ class GlassCard extends StatelessWidget {
 
     return card;
   }
+}
+
+class PremiumGlassCard extends GlassCard {
+  PremiumGlassCard({super.key, required super.child})
+    : super(
+        blurSigmaX: 44,
+        blurSigmaY: 44,
+        backgroundColor: AppColors.premiumGlassBg,
+        borderColor: AppColors.premiumGlassBorder,
+        borderWidth: 1,
+        borderRadius: BorderRadius.circular(38),
+        padding: EdgeInsets.zero,
+        boxShadow: AppShadows.instance.premiumGlass,
+      );
 }

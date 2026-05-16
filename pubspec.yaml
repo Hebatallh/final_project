@@ -34,15 +34,17 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
-  # rive: ^0.13.20
-  rive: ^0.14.4
+  rive: ^0.14.6
   flutter_svg: ^1.1.6
   google_fonts: ^6.2.1
   firebase_core: ^4.9.0
   cloud_firestore: ^6.4.1
+<<<<<<< HEAD
   firebase_messaging: ^16.2.2
   firebase_auth: ^6.5.1
   google_sign_in: ^7.2.0
+=======
+>>>>>>> 5f1aaea4a7f8bc28b60493c70dd8ddcb877de278
 
 
 dev_dependencies:
@@ -74,7 +76,7 @@ flutter:
     # - assets/icons/
     - assets/RiveAssets/
     - assets/images/sticker.png
-    - assets/images/body1.png
+    - assets/images/photo.png
 
     
 

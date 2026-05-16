@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_raduis.dart';
 
 /// ==========================================================
 /// Base Logo
@@ -24,6 +23,11 @@ abstract class BaseLogo extends StatelessWidget {
   /// استدارة الحواف (الافتراضي بدون استدارة)
   BorderRadius get borderRadius => BorderRadius.zero;
 
+  /// شكل إطار الشعار والظل
+  BoxShape get shape => BoxShape.rectangle;
+
+  double get shadowIntensity => 0.3;
+
   /// قائمة الظلال (الافتراضي بدون ظلال)
   List<BoxShadow>? get shadows => null;
 
@@ -31,23 +35,35 @@ abstract class BaseLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveHeight = height ?? defaultSize;
     final effectiveWidth = width ?? defaultSize;
+    final image = Image.asset(
+      imagePath,
+      fit: fit,
+      width: effectiveWidth,
+      height: effectiveHeight,
+    );
+    final appliedShadows = shadows
+        ?.map(
+          (s) => s.copyWith(
+            blurRadius: s.blurRadius * shadowIntensity,
+            spreadRadius: s.spreadRadius * shadowIntensity,
+            color: s.color.withValues(
+              alpha: (s.color.a * shadowIntensity).clamp(0.0, 1.0),
+            ),
+          ),
+        )
+        .toList();
 
     return Container(
       height: effectiveHeight,
       width: effectiveWidth,
       decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        boxShadow: shadows,
+        shape: shape,
+        borderRadius: shape == BoxShape.rectangle ? borderRadius : null,
+        boxShadow: appliedShadows,
       ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: Image.asset(
-          imagePath,
-          fit: fit,
-          width: effectiveWidth,
-          height: effectiveHeight,
-        ),
-      ),
+      child: shape == BoxShape.circle
+          ? ClipOval(child: image)
+          : ClipRRect(borderRadius: borderRadius, child: image),
     );
   }
 }
