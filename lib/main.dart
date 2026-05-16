@@ -1,10 +1,14 @@
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+// import 'firebase_options';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+<<<<<<< HEAD
   try {
     await Firebase.initializeApp()(
     options:platform.isAndroid
@@ -13,6 +17,16 @@ void main() async {
     // Firebase not available on this platform (e.g., Web, Windows)
   }
   await RiveNative.init();
+=======
+  await Firebase.initializeApp(
+    options: Platform.isAndroid
+    ? const FirebaseOptions(apiKey: "AIzaSyApIlwnnsmjdI9w2Yd4GX7OF__Vr0ZTuQ0",
+     appId: "1:868062695786:android:6ca52b2da6e1d5eb71d513",
+      messagingSenderId:  "868062695786",
+       projectId: "finalproject-952b8")
+       : null,
+  );
+>>>>>>> d5db049e8a08b81699cd64ebe387ad9d0125fe2a
   runApp(const SpineAIApp());
 }
 
