@@ -4,10 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   cloud_firestore
-<<<<<<< HEAD
   firebase_auth
-=======
->>>>>>> 5f1aaea4a7f8bc28b60493c70dd8ddcb877de278
   firebase_core
   rive_native
 )

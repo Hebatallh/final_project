@@ -1,11 +1,21 @@
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
-
+import 'package:firebase_core/firebase_core.dart';
+// import 'firebase_options';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Firebase.initializeApp();
+  await Firebase.initializeApp(
+    options: Platform.isAndroid
+    ? const FirebaseOptions(apiKey: "AIzaSyApIlwnnsmjdI9w2Yd4GX7OF__Vr0ZTuQ0",
+     appId: "1:868062695786:android:6ca52b2da6e1d5eb71d513",
+      messagingSenderId:  "868062695786",
+       projectId: "finalproject-952b8")
+       : null,
+  );
   runApp(const SpineAIApp());
 }
 
