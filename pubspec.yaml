@@ -39,12 +39,9 @@ dependencies:
   google_fonts: ^6.2.1
   firebase_core: ^4.9.0
   cloud_firestore: ^6.4.1
-<<<<<<< HEAD
   firebase_messaging: ^16.2.2
   firebase_auth: ^6.5.1
   google_sign_in: ^7.2.0
-=======
->>>>>>> 5f1aaea4a7f8bc28b60493c70dd8ddcb877de278
 
 
 dev_dependencies:
