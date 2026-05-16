@@ -5,7 +5,14 @@ import 'package:finalproject/features/auth/presentation/pages/loading_page.dart'
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Firebase.initializeApp();
+  try {
+    await Firebase.initializeApp()(
+    options:platform.isAndroid
+
+  } catch (_) {
+    // Firebase not available on this platform (e.g., Web, Windows)
+  }
+  await RiveNative.init();
   runApp(const SpineAIApp());
 }
 
