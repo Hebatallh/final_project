@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // =========================================================
-  // 🔥 Primary Brand Colors
-  // =========================================================
+  //  Primary Brand Colors
 
   static const Color primaryBlue = Color(0xFF4A8DF4);
 
@@ -17,9 +15,7 @@ class AppColors {
 
   static const Color spineGlow = Color(0xFF00E5FF);
 
-  // =========================================================
-  // 🤍 Neutral Colors
-  // =========================================================
+  //  Neutral Colors
 
   static const Color white = Color(0xFFFFFFFF);
 
@@ -37,17 +33,13 @@ class AppColors {
 
   static const Color divider = Color(0xFFE2E8F0);
 
-  // =========================================================
-  // 🚨 Status Colors
-  // =========================================================
+  //  Status Colors
 
   static const Color heatRed = Color(0xFFEF4444);
 
   static const Color warningOrange = Color(0xFFF59E0B);
 
-  // =========================================================
-  // 🌌 Glass / Frosted UI
-  // =========================================================
+  //  Glass / Frosted UI
 
   static const Color mildBlue = Color(0xFFBFDBFE);
   static const Color glassOverlayStart = Color(0x1AFFFFFF);
