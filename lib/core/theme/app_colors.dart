@@ -15,9 +15,12 @@ class AppColors {
 
   static const Color spineGlow = Color(0xFF00E5FF);
 
+<<<<<<< HEAD
+=======
 
   //  Neutral Colors
 
+>>>>>>> d5db049e8a08b81699cd64ebe387ad9d0125fe2a
   // =========================================================
   // ⚫ Black
   // =========================================================

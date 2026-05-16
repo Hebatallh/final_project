@@ -38,12 +38,15 @@ dependencies:
   flutter_svg: ^1.1.6
   google_fonts: ^6.2.1
   firebase_core: ^4.9.0
+<<<<<<< HEAD
+=======
   cloud_firestore: ^6.4.1
 
   firebase_messaging: ^16.2.2
   firebase_auth: ^6.5.1
   google_sign_in: ^7.2.0
 
+>>>>>>> d5db049e8a08b81699cd64ebe387ad9d0125fe2a
 
 
 dev_dependencies:

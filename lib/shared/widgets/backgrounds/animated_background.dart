@@ -67,6 +67,29 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
     super.dispose();
   }
 
+  void _onRiveLoaded(RiveLoaded loaded) {
+    final artboard = loaded.controller.artboard;
+    final sm = loaded.controller.stateMachine;
+    debugPrint('[Rive] Loaded: ${widget.riveAsset} '
+        '| artboard: ${artboard?.name ?? "none"}'
+        '${sm != null ? ' | stateMachine: ${sm.name}' : ''}');
+  }
+
+  void _onRiveFailed(RiveFailed failed) {
+    debugPrint('[Rive] Failed to load: ${widget.riveAsset} — ${failed.error}');
+  }
+
+  Widget _riveBuilder(BuildContext context, RiveWidgetState state) {
+    return switch (state) {
+      RiveLoading() => const SizedBox(),
+      RiveFailed() => const SizedBox(),
+      RiveLoaded() => RiveWidget(
+          controller: state.controller,
+          fit: Fit.cover,
+        ),
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
@@ -96,14 +119,11 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
                   child: Positioned.fill(
                     child: RiveWidgetBuilder(
                       fileLoader: _fileLoader!,
-                      builder: (context, state) => switch (state) {
-                        RiveLoading() => const SizedBox(),
-                        RiveFailed() => const SizedBox(),
-                        RiveLoaded() => RiveWidget(
-                            controller: state.controller,
-                            fit: Fit.cover,
-                          ),
-                      },
+                      artboardSelector: ArtboardDefault(),
+                      stateMachineSelector: StateMachineDefault(),
+                      onLoaded: _onRiveLoaded,
+                      onFailed: _onRiveFailed,
+                      builder: _riveBuilder,
                     ),
                   ),
                 ),
