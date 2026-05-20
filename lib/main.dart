@@ -8,16 +8,15 @@ import 'package:firebase_core/firebase_core.dart';
 // import 'firebase_options';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-<<<<<<< HEAD
-  try {
-    await Firebase.initializeApp()(
-    options:platform.isAndroid
+  // try {
+  //   await Firebase.initializeApp()(
+  //   options:platform.isAndroid
 
-  } catch (_) {
-    // Firebase not available on this platform (e.g., Web, Windows)
-  }
+  // } catch (_) {
+  //   // Firebase not available on this platform (e.g., Web, Windows)
+  // }
   await RiveNative.init();
-=======
+
   await Firebase.initializeApp(
     options: Platform.isAndroid
     ? const FirebaseOptions(apiKey: "AIzaSyApIlwnnsmjdI9w2Yd4GX7OF__Vr0ZTuQ0",
@@ -26,7 +25,6 @@ void main() async {
        projectId: "finalproject-952b8")
        : null,
   );
->>>>>>> d5db049e8a08b81699cd64ebe387ad9d0125fe2a
   runApp(const SpineAIApp());
 }
 
