@@ -20,15 +20,27 @@ class AuthPageHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        AuthLogo(height: logoSize, width: logoSize),
+        // 2. الصورة (اللوجو)
+        Image.asset(
+          'assets/sticker.png',
+          width: logoSize, // تم إضافة الحجم لكي لا تأخذ الصورة حجماً عشوائياً
+          height: logoSize,
+        ),
+
+        // ملاحظة: قمت بإيقاف AuthLogo مؤقتاً لأنك تستخدم الصورة الآن بدلاً منه.
+        // إذا كنت تحتاجه يمكنك مسح علامتي //
+        // AuthLogo(height: logoSize, width: logoSize),
         AppSpacing.instance.verticalXS,
+
+        // 3. النص الرئيسي
         Text(
           title,
-          style: AppTextStyles.instance.displayLarge.copyWith(
-            fontSize: 34,
-          ),
+          style: AppTextStyles.instance.displayLarge.copyWith(fontSize: 34),
         ),
+
         AppSpacing.instance.verticalSM,
+
+        // 4. النص الفرعي
         Text(
           subtitle,
           style: AppTextStyles.instance.headlineSmall.copyWith(
@@ -39,4 +51,3 @@ class AuthPageHeader extends StatelessWidget {
     );
   }
 }
-//زر الرجوع

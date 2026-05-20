@@ -1,14 +1,15 @@
 import 'dart:ui';
 
+import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_gradients.dart';
 import 'package:finalproject/core/theme/app_shadows.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/features/auth/presentation/pages/onboding_screen.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/shared/widgets/buttons/base_page.dart';
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
-import 'package:flutter/material.dart';
 
 class IntroPage extends BasePage {
   const IntroPage({super.key});
@@ -89,7 +90,12 @@ class _IntroGlassCardContent extends StatelessWidget {
                 height: 58,
                 gradientOverride: AppGradients.buttonGradient,
                 shadowOverride: IntroTokens.buttonShadows,
-                onTap: () {},
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const OnboardingScreen(),
+                  ),
+                ),
               ),
             ],
           ),

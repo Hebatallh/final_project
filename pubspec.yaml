@@ -15,6 +15,12 @@ dependencies:
   google_fonts: ^6.2.1
   firebase_core: ^4.9.0
   firebase_auth: ^6.5.1
+  shared_preferences: ^2.2.3
+  confetti: ^0.8.0
+  audioplayers: ^6.0.0
+  vibration: ^1.9.0
+
+
 
 dev_dependencies:
   flutter_test:
@@ -27,4 +33,13 @@ flutter:
     - assets/Backgrounds/
     - assets/RiveAssets/
     - assets/images/sticker.png
-    - assets/images/photo.png
+    - assets/images/p1.png
+    - assets/images/p2.png
+    - assets/images/p3.png
+    - assets/images/p4.png
+    - assets/images/p5.png
+    - assets/images/p6.png
+    - assets/images/p7.png
+    - assets/images/p8.png
+    - assets/sounds/level_up.mp3
+
