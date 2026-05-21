@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_logo.dart';
 
 class AuthPageHeader extends StatelessWidget {
   final String title;
