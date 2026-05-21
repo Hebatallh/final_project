@@ -9,6 +9,7 @@ class AppColors {
   static const Color buttonGradientEnd = Color(0xFF4A8DF4);
   static const Color spineGlow = Color(0xFF00E5FF);
 
+
   static const Color black = Color(0xFF000000);
 
   static const Color introBackground = Color(0xFFFFD7E8);

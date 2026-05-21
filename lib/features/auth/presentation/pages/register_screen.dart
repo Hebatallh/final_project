@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
@@ -37,15 +39,41 @@ class _RegisterPageState extends State<RegisterPage> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    // TODO: implement actual registration
-    // final success = await _controller.register(
-    //   name: _nameController.text,
-    //   email: _emailController.text,
-    //   password: _passwordController.text,
-    //   confirmPassword: _confirmPasswordController.text,
-    // );
+    final error = await _controller.register(
+      name: _nameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
 
     if (!mounted) return;
+
+    if (error != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error,
+            style: AppTextStyles.instance.bodyMedium.copyWith(
+              color: AppColors.white,
+            ),
+          ),
+          backgroundColor: AppColors.heatRed,
+        ),
+      );
+    } else {
+      // Success – navigate back to login
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Account created! Please verify your email.',
+            style: AppTextStyles.instance.bodyMedium.copyWith(
+              color: AppColors.white,
+            ),
+          ),
+          backgroundColor: AppColors.primaryBlue,
+        ),
+      );
+      Navigator.pop(context); // return to LoginPage
+    }
   }
 
   void _goToLogin() {
@@ -94,13 +122,13 @@ class _RegisterView extends AuthPage {
   });
 
   @override
-  bool get useAnimationBackground => true; // تفعيل الخلفية المتحركة
+  bool get useAnimationBackground => true;
 
   @override
   Widget buildAuthBody(BuildContext context) {
     return Column(
       children: [
-        const AuthPageHeader(
+ const AuthPageHeader(
           subtitle: 'Create New Account',
           logoSize: 110,
         ),

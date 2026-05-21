@@ -5,6 +5,24 @@ import 'package:finalproject/features/auth/presentation/pages/loading_page.dart'
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // try {
+  //   await Firebase.initializeApp()(
+  //   options:platform.isAndroid
+
+  // } catch (_) {
+  //   // Firebase not available on this platform (e.g., Web, Windows)
+  // }
+  await RiveNative.init();
+
+  await Firebase.initializeApp(
+    options: Platform.isAndroid
+    ? const FirebaseOptions(apiKey: "AIzaSyApIlwnnsmjdI9w2Yd4GX7OF__Vr0ZTuQ0",
+     appId: "1:868062695786:android:6ca52b2da6e1d5eb71d513",
+      messagingSenderId:  "868062695786",
+       projectId: "finalproject-952b8")
+       : null,
+  );
   try {
     await Firebase.initializeApp();
   } catch (_) {
