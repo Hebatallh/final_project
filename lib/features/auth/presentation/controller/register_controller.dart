@@ -1,10 +1,9 @@
 // lib/features/auth/presentation/controller/register_controller.dart
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // ← لاستيراد FirebaseAuthException
-import 'package:cloud_firestore/cloud_firestore.dart'; // ← لاستيراد FirebaseException
+import 'package:firebase_auth/firebase_auth.dart'; // ← لاستيراد FirebaseAuthException // ← لاستيراد FirebaseException
 import 'package:finalproject/core/theme/mixins/loading_guard.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
-import 'package:finalproject/features/auth/presentation/controller/services/Firestore_services.dart';
+import 'package:finalproject/features/auth/presentation/controller/services/firestore_services.dart';
 
 class RegisterController extends ChangeNotifier with LoadingGuard {
   final IAuthService _authService;
@@ -80,8 +79,5 @@ class RegisterController extends ChangeNotifier with LoadingGuard {
     return 'Failed to save user data. Please try again.';
   }
 
-  @override
-  void dispose() {
-    super.dispose();
-  }
+
 }

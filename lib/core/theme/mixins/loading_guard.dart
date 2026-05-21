@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 ///
 /// ## طريقة الاستخدام:
 ///
+/// ```dart
 /// class MyController extends ChangeNotifier with LoadingGuard {
 ///   Future<void> doSomething() {
 ///     return runWithLoading(
@@ -18,6 +19,7 @@ import 'package:flutter/material.dart';
 ///     );
 ///   }
 /// }
+/// ```
 /// 
 mixin LoadingGuard on ChangeNotifier {
   bool _isLoading = false;
