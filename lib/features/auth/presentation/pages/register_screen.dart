@@ -35,14 +35,16 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  Future<void> _register() async {
+Future<void> _register() async {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    // 🔥 التعديل هنا: تمرير confirmPassword إلى الـ controller
     final error = await _controller.register(
       name: _nameController.text,
       email: _emailController.text,
       password: _passwordController.text,
+      confirmPassword: _confirmPasswordController.text, // الحقل الجديد المضاف
     );
 
     if (!mounted) return;

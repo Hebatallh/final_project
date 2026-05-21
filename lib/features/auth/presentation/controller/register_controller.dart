@@ -33,25 +33,31 @@ class RegisterController extends ChangeNotifier with LoadingGuard {
 
   /// Register a new account + store name in Firestore
   /// Returns an error message string if failed, or null on success
-  Future<String?> register({
+Future<String?> register({
     required String name,
     required String email,
     required String password,
+    required String confirmPassword, // أضفنا المعامل الجديد هنا 🔥
   }) {
     return runWithLoading(
       whenBusy: null,
       action: () async {
         try {
-          // 1. Create account in Firebase Auth (sends verification link)
-          final credential = await _authService.signUpWithEmail(email, password);
-          // 2. Save name & email in Firestore
-          await _firestoreService.saveUserProfile(
-            uid: credential.user!.uid,
-            name: name,
-            email: email,
+          // استدعاء الخدمة وتمرير المعاملات الأربعة لها
+          // الـ AuthService الآن يتكفل بإنشاء الحساب، فحص الـ Admin التلقائي، وحفظ البيانات في خطوة واحدة
+          await _authService.signUpWithEmail(
+            name, // يمثل الـ username
+            email,
+            password,
+            confirmPassword,
           );
-          return null; // Success
+          
+          return null; // نجاح العملية (Success)
         } on FirebaseAuthException catch (e) {
+          // هنا يتم فحص الأكواد المخصصة التي أضفتِها في الـ AuthService (مثل password-mismatch أو username-already-exists)
+          if (e.code == 'password-mismatch' || e.code == 'username-already-exists') {
+            return e.message; // إرجاع الرسالة النصية الواضحة مباشرة للمستخدم
+          }
           return _mapAuthError(e.code);
         } on FirebaseException catch (e) {
           return _mapFirestoreError(e.code);
