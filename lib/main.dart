@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:rive/rive.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
 import 'dart:io';
+// import 'firebase_options.dart';
+import 'package:flutter/foundation.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
