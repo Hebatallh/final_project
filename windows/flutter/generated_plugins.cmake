@@ -3,11 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-<<<<<<< HEAD
-=======
-  cloud_firestore
+  audioplayers_windows
   firebase_auth
->>>>>>> d5db049e8a08b81699cd64ebe387ad9d0125fe2a
   firebase_core
   rive_native
 )

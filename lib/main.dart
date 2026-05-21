@@ -1,13 +1,11 @@
-import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
-import 'package:firebase_core/firebase_core.dart';
-// import 'firebase_options';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   // try {
   //   await Firebase.initializeApp()(
   //   options:platform.isAndroid
@@ -25,6 +23,12 @@ void main() async {
        projectId: "finalproject-952b8")
        : null,
   );
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // Firebase not available on this platform
+  }
+  await RiveNative.init();
   runApp(const SpineAIApp());
 }
 

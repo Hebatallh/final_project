@@ -31,11 +31,10 @@ class FirebaseAuthService implements IAuthService {
       password: password,
     );
 
-
-
     // أمان إضافي: تحقق من تأكيد البريد الإلكتروني
-    if (!credential.user!.emailVerified) {
-      await _auth.signOut(); // نمنع جلسته تماماً
+    final user = credential.user;
+    if (user == null || !user.emailVerified) {
+      await _auth.signOut();
       throw FirebaseAuthException(
         code: 'email-not-verified',
         message: 'Please verify your email before logging in.',
