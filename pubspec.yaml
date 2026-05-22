@@ -11,15 +11,15 @@ dependencies:
     sdk: flutter
   cupertino_icons: ^1.0.8
   rive: ^0.14.6
-  flutter_svg: ^1.1.6
-  google_fonts: ^6.2.1
+  flutter_svg: ^2.3.0
+  google_fonts: ^8.1.0
   firebase_core: ^4.9.0
   firebase_auth: ^6.5.1
   shared_preferences: ^2.2.3
   cloud_firestore: ^6.4.1
   confetti: ^0.8.0
   audioplayers: ^6.0.0
-  vibration: ^1.9.0
+  vibration: ^3.1.8
   cloud_firestore: ^6.4.1
   
 

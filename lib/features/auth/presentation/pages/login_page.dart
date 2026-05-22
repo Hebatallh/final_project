@@ -21,7 +21,7 @@ import 'package:finalproject/shared/widgets/buttons/fingerprint_button.dart';
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
 import 'package:finalproject/shared/widgets/dividers/or_divider.dart';
 
-import 'package:finalproject/shared/widgets/Links/fogot_password.dart';
+import l;
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -31,22 +31,35 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final LoginController _controller = LoginController();
+  late final LoginController _controller;
+  late final GlobalKey<FormState> _formKey;
+  late final TextEditingController _emailController;
+  late final TextEditingController _passwordController;
+  
+  // Focus nodes to manage keyboard navigation
+  late final FocusNode _emailFocus;
+  late final FocusNode _passwordFocus;
 
-  final GlobalKey<FormState> _formKey =
-      GlobalKey<FormState>();
+  bool _isRememberMe = false;
 
-  final TextEditingController _emailController =
-      TextEditingController();
-
-  final TextEditingController _passwordController =
-      TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    _controller = LoginController();
+    _formKey = GlobalKey<FormState>();
+    _emailController = TextEditingController();
+    _passwordController = TextEditingController();
+    _emailFocus = FocusNode();
+    _passwordFocus = FocusNode();
+  }
 
   @override
   void dispose() {
     _controller.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _emailFocus.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -65,39 +78,49 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
 
     if (success) {
-      _openIntro();
+      _navigateToOnboarding();
       return;
     }
 
+    // Show Snackbar with custom styling
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          'Login failed. Please try again.',
-          style:
-              AppTextStyles.instance.bodyMedium.copyWith(
-            color: AppColors.white,
-          ),
+        backgroundColor: AppColors.red, // Fixed: Use red instead of error
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: AppColors.white),
+            AppSpacing.instance.horizontalSM,
+            Expanded(
+              child: Text(
+                'Invalid email or password. Please try again.',
+                style: AppTextStyles.instance.bodySmall.copyWith(color: AppColors.white),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  void _openSignup() {
-    Navigator.push(
+  void _navigateToOnboarding() {
+    Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => const RegisterPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const OnboardingScreen()),
     );
   }
 
-  void _openIntro() {
-    Navigator.pushReplacement(
+  void _navigateToRegister() {
+    Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const OnboardingScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const RegisterPage()),
     );
+  }
+
+  void _navigateToForgotPassword() {
+    // TODO: Implement navigation to Forgot Password screen
   }
 
   @override
@@ -110,11 +133,188 @@ class _LoginPageState extends State<LoginPage> {
           formKey: _formKey,
           emailController: _emailController,
           passwordController: _passwordController,
+          isRememberMe: _isRememberMe,
+          onRememberMeChanged: (val) => setState(() => _isRememberMe = val ?? false),
           onSubmit: _submit,
-          onGuest: _openIntro,
-          onSignup: _openSignup,
+          onGuest: _navigateToOnboarding,
+          onSignup: _navigateToRegister,
+          onForgotPassword: _navigateToForgotPassword,
         );
       },
+    );
+  }
+}
+
+// ----------------------------------------
+// Professional Widget Layout
+// ----------------------------------------
+
+class _LoginView extends AuthPage {
+  final LoginController controller;
+  final GlobalKey<FormState> formKey;
+  final TextEditingController emailController;
+  final TextEditingController passwordController;
+  final bool isRememberMe;
+  final ValueChanged<bool?> onRememberMeChanged;
+  final VoidCallback onSubmit;
+  final VoidCallback onGuest;
+  final VoidCallback onSignup;
+  final VoidCallback onForgotPassword;
+
+  const _LoginView({
+    required this.controller,
+    required this.formKey,
+    required this.emailController,
+    required this.passwordController,
+    required this.isRememberMe,
+    required this.onRememberMeChanged,
+    required this.onSubmit,
+    required this.onGuest,
+    required this.onSignup,
+    required this.onForgotPassword,
+  });
+
+  @override
+  bool get useAnimationBackground => true;
+
+  @override
+  double get blurSigmaX => 20;
+
+  @override
+  bool get showRive => false;
+
+  @override
+  Widget buildAuthBody(BuildContext context) {
+    return Column(
+      children: [
+        const AuthPageHeader(subtitle: 'Welcome Back'),
+        
+        AppSpacing.instance.verticalXL,
+
+        Expanded(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Form Fields
+                  AuthForm(
+                    formKey: formKey,
+                    emailController: emailController,
+                    passwordController: passwordController,
+                    isObscured: controller.isObscured,
+                    onTogglePassword: controller.togglePassword,
+                    emailValidator: AuthValidators.email,
+                    passwordValidator: AuthValidators.password,
+                  ),
+
+                  AppSpacing.instance.verticalMD,
+
+                  // Remember Me & Forgot Password Row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          SizedBox(
+                            height: 24,
+                            width: 24,
+                            child: Checkbox(
+                              value: isRememberMe,
+                              onChanged: onRememberMeChanged,
+                              activeColor: AppColors.primary,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                          ),
+                          AppSpacing.instance.horizontalXS,
+                          Text(
+                            'Remember me',
+                            style: AppTextStyles.instance.bodySmall.copyWith(
+                              color: AppColors.grey,
+                            ),
+                          ),
+                        ],
+                      ),
+                      ForgotPassword(
+                        onTap: onForgotPassword,
+                      ),
+                    ],
+                  ),
+
+                  AppSpacing.instance.verticalXL,
+
+                  // Main Action Button
+                  AppButton(
+                    text: 'Sign In',
+                    icon: Icons.arrow_forward,
+                    isLoading: controller.isLoading,
+                    isDisabled: controller.isLoading,
+                    onTap: onSubmit,
+                  ),
+
+                  AppSpacing.instance.verticalXL,
+
+                  const OrDivider(),
+
+                  AppSpacing.instance.verticalMD,
+
+                  // Secondary Actions (Fingerprint & Guest)
+                  Row(
+                    children: [
+                      const FingerprintButton(),
+                      AppSpacing.instance.horizontalXS,
+                      Expanded(
+                        child: AppButton(
+                          text: 'Continue as Guest',
+                          icon: Icons.person_outline,
+                          iconBefore: true,
+                          onTap: onGuest,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  AppSpacing.instance.verticalXL,
+
+                  // Social Login Buttons
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _SocialCircle(
+                        icon: Icons.g_mobiledata,
+                        color: const Color(0xFFDB4437),
+                      ),
+                      AppSpacing.instance.horizontalMD,
+                      _SocialCircle(
+                        icon: Icons.facebook_rounded,
+                        color: const Color(0xFF1877F2),
+                      ),
+                      AppSpacing.instance.horizontalMD,
+                      _SocialCircle(
+                        icon: Icons.apple,
+                        color: Colors.black,
+                      ),
+                    ],
+                  ),
+
+                  AppSpacing.instance.verticalXS,
+
+                  AuthFooter(
+                    text: "Don't have an account?",
+                    actionText: 'Create account',
+                    onTap: onSignup,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        AppSpacing.instance.verticalXS,
+      ],
     );
   }
 }
@@ -150,158 +350,6 @@ class _SocialCircle extends StatelessWidget {
           child: Icon(icon, color: color, size: 22),
         ),
       ),
-    );
-  }
-}
-
-class _LoginView extends AuthPage {
-  final LoginController controller;
-
-  final GlobalKey<FormState> formKey;
-
-  final TextEditingController emailController;
-  final TextEditingController passwordController;
-
-  final VoidCallback onSubmit;
-  final VoidCallback onGuest;
-  final VoidCallback onSignup;
-
-  const _LoginView({
-    required this.controller,
-    required this.formKey,
-    required this.emailController,
-    required this.passwordController,
-    required this.onSubmit,
-    required this.onGuest,
-    required this.onSignup,
-  });
-
-  @override
-  bool get useAnimationBackground => true;
-
-  @override
-  double get blurSigmaX => 20;
-
-  @override
-  bool get showRive => false;
-
-  @override
-  Widget buildAuthBody(BuildContext context) {
-    return Column(
-      children: [
-        const AuthPageHeader(
-          subtitle: 'Welcome Back',
-        ),
-
-        AppSpacing.instance.verticalXS,
-
-        Padding(
-          padding: AppSpacing.instance.only(
-            top: AppSpacing.instance.xl,
-            bottom: AppSpacing.instance.xl,
-          ),
-
-          child: GlassCard(
-            child: Column(
-              children: [
-                AuthForm(
-                  formKey: formKey,
-                  emailController: emailController,
-                  passwordController:
-                      passwordController,
-                  isObscured:
-                      controller.isObscured,
-                  onTogglePassword:
-                      controller.togglePassword,
-                  emailValidator:
-                      AuthValidators.email,
-                  passwordValidator:
-                      AuthValidators.password,
-                ),
-
-                AppSpacing.instance.verticalSM,
-
-                ForgotPassword(
-                  onTap: () {},
-                ),
-
-                AppSpacing.instance.verticalXS,
-
-                AppButton(
-                  text: 'Sign In',
-                  icon: Icons.arrow_forward,
-                  isLoading:
-                      controller.isLoading,
-                  isDisabled:
-                      controller.isLoading,
-                  onTap: onSubmit,
-                ),
-
-                AppSpacing.instance.verticalXS,
-
-                const OrDivider(),
-
-                AppSpacing.instance.verticalXS,
-
-                Row(
-                  children: [
-                    const FingerprintButton(),
-
-                    AppSpacing
-                        .instance.horizontalXS,
-
-                    Expanded(
-                      child: AppButton(
-                        text:
-                            'Continue as Guest',
-                        icon:
-                            Icons.person_outline,
-                        iconBefore: true,
-                        onTap: onGuest,
-                      ),
-                    ),
-                  ],
-                ),
-
-                AppSpacing.instance.verticalSM,
-
-                Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.center,
-                  children: [
-                    _SocialCircle(
-                      icon: Icons.g_mobiledata,
-                      color: const Color(0xFFDB4437),
-                    ),
-                    AppSpacing
-                        .instance.horizontalMD,
-                    _SocialCircle(
-                      icon: Icons.facebook_rounded,
-                      color: const Color(0xFF1877F2),
-                    ),
-                    AppSpacing
-                        .instance.horizontalMD,
-                    _SocialCircle(
-                      icon: Icons.code_rounded,
-                      color: Colors.black,
-                    ),
-                  ],
-                ),
-
-                AppSpacing.instance.verticalXS,
-
-                AuthFooter(
-                  text: "Don't have an account?",
-                  actionText: 'Create account',
-                  onTap: onSignup,
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        AppSpacing.instance.verticalXS,
-      ],
     );
   }
 }
