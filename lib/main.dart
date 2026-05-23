@@ -11,7 +11,7 @@ void main() async {
 
   // try {
   //   await Firebase.initializeApp()(
-  //   options:platform.isAndroid
+  //   options:platform.isAndroid;
 
   // } catch (_) {
   //   // Firebase not available on this platform (e.g., Web, Windows)
