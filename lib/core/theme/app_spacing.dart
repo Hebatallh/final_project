@@ -135,4 +135,7 @@ class AppSpacing implements SpacingTokens {
       right: right,
     );
   }
+
+  SizedBox get verticalXXS => const SizedBox(height: 4);
+SizedBox get verticalXXXL => const SizedBox(height: 80);
 }

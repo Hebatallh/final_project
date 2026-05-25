@@ -11,10 +11,11 @@ abstract class BasePage extends StatelessWidget {
   bool get hasAppBar => true;
   Color get backgroundColor => AppColors.iceBackground;
 
-  /// تفعيل الخلفية المتحركة
-  bool get useAnimationBackground => false;
+  // خيارات الخلفية
+  bool get useAnimationBackground => true;
+  bool get extendBodyBehindSafeArea => false;
+  bool get useSafeArea => false; // 🔥 جديد: التحكم في استخدام SafeArea
 
-  // معاملات الخلفية (قابلة للتجاوز)
   String get riveAsset => "assets/RiveAssets/shapes.riv";
   String get backgroundImage => "assets/Backgrounds/Spline.png";
   double get blurSigmaX => 40;
@@ -42,21 +43,18 @@ abstract class BasePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: backgroundColor,
-      appBar: appBar ??
-          (hasAppBar
-              ? AppBar(
-                  title: Text(
-                    screenTitle,
-                    style: const TextStyle(color: AppColors.darkText),
-                  ),
-                  backgroundColor: Colors.transparent,
-                  elevation: 0,
-                  centerTitle: true,
-                  iconTheme: const IconThemeData(color: AppColors.primaryBlue),
-                )
-              : null),
+      extendBodyBehindAppBar: true, // يسمح للخلفية بالتمدد خلف AppBar
+      appBar: appBar ?? (hasAppBar
+          ? AppBar(
+              title: Text(screenTitle, style: const TextStyle(color: AppColors.darkText)),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+            )
+          : null),
       body: Stack(
         children: [
+          // الخلفية المتحركة
           if (useAnimationBackground)
             AnimatedBackground(
               riveAsset: riveAsset,
@@ -70,7 +68,12 @@ abstract class BasePage extends StatelessWidget {
               showBackgroundImage: showBackgroundImage,
               showBlur: showBlur,
             ),
-          SafeArea(child: buildBody(context)),
+          
+          // 🔥 التحكم في SafeArea
+          if (useSafeArea)
+            SafeArea(child: buildBody(context))
+          else
+            buildBody(context),
         ],
       ),
     );

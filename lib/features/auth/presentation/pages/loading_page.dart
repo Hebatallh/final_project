@@ -1,11 +1,14 @@
-import 'dart:async';
+import'dart:async';
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
-import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_gradients.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/shared/widgets/buttons/base_page.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
+import 'package:finalproject/features/auth/presentation/pages/login_page.dart';
+// import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
+// import 'package:finalproject/features/auth/presentation/pages/admin_dashboard.dart';
+import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
 
 class LoadingPage extends StatefulWidget {
   const LoadingPage({super.key});
@@ -15,224 +18,146 @@ class LoadingPage extends StatefulWidget {
 }
 
 class _LoadingPageState extends State<LoadingPage> with TickerProviderStateMixin {
-  late final AnimationController _pulseController;
   late final AnimationController _progressController;
-  
   late final Animation<double> _progressAnimation;
-  late final Animation<double> _fadeAnimation;
-  late final Animation<double> _glowAnimation;
+  final IAuthService _authService = FirebaseAuthService();
 
   @override
   void initState() {
     super.initState();
 
-    // متحكم التحميل
     _progressController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 3000),
     );
-
-    // متحكم النبض (Pulse/Glow)
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    );
-
+    
     _progressAnimation = CurvedAnimation(
       parent: _progressController,
-      curve: Curves.easeOutCubic, // منحنى يعطي إحساساً أكثر واقعية للتحميل
+      curve: Curves.easeInOut,
     );
+    
+    _progressController.forward();
 
-    _fadeAnimation = Tween<double>(begin: 0.7, end: 1.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    _glowAnimation = Tween<double>(begin: 12.0, end: 28.0).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
-    );
-
-    // تشغيل الحركات
-    _pulseController.repeat(reverse: true);
-    _progressController.forward().then((_) => _openLogin());
+    _progressController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _checkAuthState();
+      }
+    });
   }
 
-  void _openLogin() {
-    if (!mounted) return;
+  @override
+  void dispose() {
+    _progressController.dispose();
+    super.dispose();
+  }
 
+  Future<void> _checkAuthState() async {
+    final user = _authService.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+      _navigateTo(const LoginPage());
+      return;
+    }
+
+    final isAdmin = await _authService.isAdmin();
+    if (!mounted) return; // تحقق من وجود الصفحة بعد عملية الـ await
+
+    if (isAdmin) {
+      // _navigateTo(const AdminDashboard());
+      _navigateTo(const LoginPage());
+
+    } else {
+      // _navigateTo(const HomePage());
+       _navigateTo(const LoginPage());
+
+    }
+  }
+
+  // إضافة الانتقال الناعم (PageRouteBuilder)
+  void _navigateTo(Widget page) {
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        transitionDuration: const Duration(milliseconds: 600),
-        pageBuilder: (_, animation, __) => FadeTransition(
-          opacity: animation,
-          child: const LoginPage(),
-        ),
+        pageBuilder: (context, animation, secondaryAnimation) => page,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 9800),
       ),
     );
   }
 
   @override
-  void dispose() {
-    _pulseController.dispose();
-    _progressController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return _LoadingView(
-      progressAnimation: _progressAnimation,
-      fadeAnimation: _fadeAnimation,
-      glowAnimation: _glowAnimation,
-    );
+    return _LoadingView(progressAnimation: _progressAnimation);
   }
 }
 
 class _LoadingView extends BasePage {
   final Animation<double> progressAnimation;
-  final Animation<double> fadeAnimation;
-  final Animation<double> glowAnimation;
 
-  const _LoadingView({
-    required this.progressAnimation,
-    required this.fadeAnimation,
-    required this.glowAnimation,
-  });
+  const _LoadingView({required this.progressAnimation});
 
   @override
-  String get screenTitle => 'SpineAI';
-
+  String get screenTitle => '';
   @override
   bool get hasAppBar => false;
-
   @override
-  bool get useAnimationBackground => true;
-
+  bool get useAnimationBackground => false;
+  @override
+  Color get backgroundColor => Colors.transparent;
+  @override 
+  bool get extendBodyBehindSafeArea => false;
   @override
   Widget buildBody(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedBuilder(
-              animation: Listenable.merge([fadeAnimation, glowAnimation]),
-              builder: (context, _) {
-                return Opacity(
-                  opacity: fadeAnimation.value,
-                  child: Container(
-                    padding: const EdgeInsets.all(28),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.spineGlow.withValues(alpha: 0.35),
-                          blurRadius: glowAnimation.value,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                    child: const AuthPageHeader(
-                      subtitle: 'Smart Spine Health',
-                      logoSize: 105,
-                    ),
-                  ),
-                );
-              },
-            ),
-
-            AppSpacing.instance.verticalXXL,
-
-            Text(
-              'Preparing your experience...',
-              style: AppTextStyles.instance.bodyMedium.copyWith(
-                color: const Color.fromARGB(255, 8, 0, 0),
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.3,
-              ),
-            ),
-
-            AppSpacing.instance.verticalMD,
-
-            Text(
-              'Analyzing posture system & loading AI modules',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.instance.bodySmall.copyWith(
-                color: const Color.fromARGB(179, 5, 0, 0),
-                height: 1.5,
-              ),
-            ),
-
-            AppSpacing.instance.verticalXL,
-
-            _AnimatedCenterProgress(progressAnimation: progressAnimation),
-
-            AppSpacing.instance.verticalMD,
-
-            AnimatedBuilder(
-              animation: progressAnimation,
-              builder: (context, _) {
-                final percent = (progressAnimation.value * 100).toInt();
-                return Semantics( // إضافة Semantics لسهولة الوصول (Accessibility)
-                  label: 'Loading progress $percent percent',
-                  child: Text(
-                    '$percent%',
-                    style: AppTextStyles.instance.bodySmall.copyWith(
-                      color: AppColors.spineGlow,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ],
+    return Container(
+      decoration: BoxDecoration(
+        gradient: AppGradients.loadingBackgroundGradient,
+        image: const DecorationImage(
+          image: AssetImage('assets/backgrounds/backgroundLoading.jpg'),
+          fit: BoxFit.cover,
+          opacity: 0.3,
         ),
       ),
-    );
-  }
-}
-
-class _AnimatedCenterProgress extends StatelessWidget {
-  final Animation<double> progressAnimation;
-
-  const _AnimatedCenterProgress({required this.progressAnimation});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 240,
-      height: 8, // تم تحديد الارتفاع هنا لتوحيده
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(100),
-        child: Stack(
-          alignment: Alignment.centerLeft, // مهم جداً لضمان بدء التحميل من اليسار
-          children: [
-            // الخلفية الرمادية (خارج الـ AnimatedBuilder لأنها ثابتة)
-            Container(
-              color: Colors.white.withValues(alpha: 0.08),
-            ),
-            
-            // شريط التحميل الملون (هو فقط ما يتم إعادة بنائه)
-            AnimatedBuilder(
-              animation: progressAnimation,
-              builder: (context, _) {
-                return FractionallySizedBox(
-                  widthFactor: progressAnimation.value, // التمدد بناءً على الأنيميشن
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primaryBlue,
-                          AppColors.spineGlow,
-                        ],
-                      ), // تم إصلاح خطأ القوس الزائد هنا
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Spacer(),
+              Image.asset('assets/logos/spine_shield.png', height: 120, width: 120),
+              AppSpacing.instance.verticalLG,
+              Text('Posture & Spine\nDiagnosis', textAlign: TextAlign.center, style: AppTextStyles.instance.loadingTitle),
+              AppSpacing.instance.verticalSM,
+              Text('Powered by LiDAR & AI', style: AppTextStyles.instance.loadingSubtitle),
+              const Spacer(flex: 2),
+    // استخدام AnimatedBuilder لتحديث قيمة الدائرة
+              AnimatedBuilder(
+                animation: progressAnimation,
+                builder: (context, child) {
+                  return SizedBox(
+                    width: 80,
+                    height: 80,
+                    child: CircularProgressIndicator(
+                      value: progressAnimation.value,
+                      strokeWidth: 6,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: AppColors.loadingProgressTrack,
+                      valueColor: const AlwaysStoppedAnimation<Color>(AppColors.loadingProgressValue),
                     ),
-                  ),
-                );
-              },
-            ),
-          ],
+                  );
+                },
+              ),
+              
+              AppSpacing.instance.verticalXL,
+              Text('Please wait...', style: AppTextStyles.instance.loadingStatus),
+              AppSpacing.instance.verticalLG,
+              Text('v 0.9 BETA', style: AppTextStyles.instance.loadingVersion),
+              const Spacer(),
+            ],
+          ),
         ),
       ),
     );

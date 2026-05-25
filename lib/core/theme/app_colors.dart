@@ -51,4 +51,13 @@ class AppColors {
   static const Color premiumShadowDark = Color(0xFF151A42);
   static const Color premiumShadowPurple = Color(0xFF8F5BFF);
   static const Color premiumShadowCyan = Color(0xFF43C6FF);
+
+static const Color loadingDarkBlue = Color(0xFF003366);
+static const Color loadingMediumBlue = Color(0xFF005B96);
+static const Color loadingTextWhite = Color(0xFFFFFFFF);
+static const Color loadingTextLight = Color(0xCCFFFFFF);
+static const Color loadingTextFaint = Color(0x66FFFFFF);
+static const Color loadingProgressTrack = Color(0x3DFFFFFF); // حلقة التحميل الخلفية
+static const Color loadingProgressValue = Color(0xFFFFFFFF); // قيمة التحميل
+
 }

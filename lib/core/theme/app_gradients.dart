@@ -117,4 +117,13 @@ class AppGradients {
       AppColors.white.withValues(alpha: 0),
     ],
   );
+
+  static const LinearGradient loadingBackgroundGradient = LinearGradient(
+  begin: Alignment.topCenter,
+  end: Alignment.bottomCenter,
+  colors: [
+    AppColors.loadingMediumBlue,
+    AppColors.loadingDarkBlue,
+  ],
+);
 }
