@@ -8,8 +8,8 @@ abstract class BasePage extends StatelessWidget {
   /// [screenTitle] لعنوان الصفحة (في حال استخدام AppBar)
   String get screenTitle => '';
 
-  /// [isLoader] لتحديد ما إذا كانت الصفحة هي شاشة التحميل
-  /// إذا كانت true، سيتم إلغاء SafeArea وتخصيص التعامل مع الحواف
+  /// [isLoader] لتحديد ما إذا كانت الصفحة هي شاشة التحميل.
+  /// إذا كانت true، سيتم إلغاء SafeArea وتخصيص التعامل مع الحواف.
   bool get isLoader => false;
 
   bool get useBackgroundGradient => true;
@@ -21,20 +21,23 @@ abstract class BasePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      // نترك المساحة لـ Scaffold ليمتد خلف الأجزاء العلوية والسفلية
       extendBodyBehindAppBar: true,
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: AppGradients.loadingBackgroundGradient,
-          image: DecorationImage(
-            image: AssetImage('assets/backgrounds/spine_bg.png'),
-            fit: BoxFit.cover,
-            opacity: 0.3,
-          ),
+        decoration: BoxDecoration(
+          // ─── التدرج الجديد: أعمق وأكثر تطابقاً مع التصميم ───
+          gradient: isLoader
+              ? AppGradients.loadingBackgroundGradientDark
+              : AppGradients.loadingBackgroundGradient,
+          image: isLoader
+              ? null // شاشة التحميل نظيفة بدون صورة خلفية مشتتة
+              : const DecorationImage(
+                  image: AssetImage('assets/backgrounds/spine_bg.png'),
+                  fit: BoxFit.cover,
+                  opacity: 0.3,
+                ),
         ),
-        // منطق احترافي: شاشة التحميل تأخذ كامل المساحة، الصفحات الأخرى تستخدم SafeArea
         child: isLoader
             ? buildBody(context)
             : SafeArea(child: buildBody(context)),

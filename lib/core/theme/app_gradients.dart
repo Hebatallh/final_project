@@ -119,11 +119,27 @@ class AppGradients {
   );
 
   static const LinearGradient loadingBackgroundGradient = LinearGradient(
-  begin: Alignment.topCenter,
-  end: Alignment.bottomCenter,
-  colors: [
-    AppColors.loadingMediumBlue,
-    AppColors.loadingDarkBlue,
-  ],
-);
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      AppColors.loadingMediumBlue,
+      AppColors.loadingDarkBlue,
+    ],
+  );
+
+  // =========================================================
+  // 🌑 Loading Screen Dark Gradient (SpineAI Splash)
+  // =========================================================
+
+  static const LinearGradient loadingBackgroundGradientDark = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF04070F), // أسود مزرق عميق
+      Color(0xFF0A1628), // navy داكن
+      Color(0xFF110A2E), // indigo/violet داكن
+      Color(0xFF04070F), // أسود مزرق عميق
+    ],
+    stops: [0.0, 0.35, 0.65, 1.0],
+  );
 }
