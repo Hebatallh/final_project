@@ -7,13 +7,11 @@ import 'package:finalproject/features/auth/presentation/controller/services/fire
 
 class RegisterController extends ChangeNotifier with LoadingGuard {
   final IAuthService _authService;
-  final IFirestoreService _firestoreService;
 
   RegisterController({
     IAuthService? authService,
     IFirestoreService? firestoreService,
-  })  : _authService = authService ?? FirebaseAuthService(),
-        _firestoreService = firestoreService ?? FirebaseFirestoreService();
+  }) : _authService = authService ?? FirebaseAuthService();
 
   bool _passwordObscured = true;
   bool _confirmPasswordObscured = true;

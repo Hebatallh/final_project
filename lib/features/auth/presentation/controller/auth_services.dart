@@ -1,5 +1,6 @@
 // lib/core/services/auth_service.dart
 
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -120,7 +121,7 @@ try {
     'created_at': FieldValue.serverTimestamp(),
   });
 } catch (e) {
-  print('🔥 Firestore write error: $e');
+  debugPrint('Firestore write error: $e');
   // يمكنك إعادة رمي الخطأ إذا أردت
 }
 

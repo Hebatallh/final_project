@@ -20,8 +20,7 @@ import 'package:finalproject/shared/widgets/buttons/fingerprint_button.dart';
 
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
 import 'package:finalproject/shared/widgets/dividers/or_divider.dart';
-
-import l;
+import 'package:finalproject/shared/widgets/Links/fogot_password.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -86,7 +85,7 @@ class _LoginPageState extends State<LoginPage> {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: AppColors.red, // Fixed: Use red instead of error
+        backgroundColor: AppColors.heatRed,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         content: Row(
@@ -233,7 +232,7 @@ class _LoginView extends AuthPage {
                           Text(
                             'Remember me',
                             style: AppTextStyles.instance.bodySmall.copyWith(
-                              color: AppColors.grey,
+                              color: AppColors.mediumGray,
                             ),
                           ),
                         ],

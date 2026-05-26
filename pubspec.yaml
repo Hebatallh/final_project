@@ -20,8 +20,8 @@ dependencies:
   confetti: ^0.8.0
   audioplayers: ^6.0.0
   vibration: ^3.1.8
-  cloud_firestore: ^6.4.1
   
+
 
 
 
