@@ -1,25 +1,24 @@
-// lib/core/services/auth_service.dart
+// lib/features/auth/data/auth_service.dart
 
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'auth_results.dart'; // تأكد من المسار الصحيح
 
 abstract class IAuthService {
-  Future<UserCredential> signInWithEmail(String email, String password);
-
-  Future<UserCredential> signUpWithEmail(
+  Future<AuthResult<User>> signInWithEmail(String email, String password);
+  Future<AuthResult<User>> signUpWithEmail(
     String username,
     String email,
     String password,
     String confirmPassword,
   );
-
   Future<void> signOut();
-  Future<void> sendPasswordResetEmail(String email);
-  Future<void> sendEmailVerification();
-
+  Future<AuthResult<void>> sendPasswordResetEmail(String email);
+  Future<AuthResult<void>> sendEmailVerification();
+  Future<bool> isAdmin(); // دالة للتحقق من الأدمن
   User? get currentUser;
-  Stream<User?> get authStateChanges;
+  Stream<AuthResult<User>> get authStateChanges;
 }
 
 class FirebaseAuthService implements IAuthService {
@@ -30,123 +29,131 @@ class FirebaseAuthService implements IAuthService {
   User? get currentUser => _auth.currentUser;
 
   @override
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-
-  // 🔐 تسجيل الدخول
-  @override
-  Future<UserCredential> signInWithEmail(String email, String password) async {
-    final credential = await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    );
-
-    final user = credential.user;
-
-    if (user == null) {
-      throw FirebaseAuthException(
-        code: 'user-null',
-        message: 'Login failed',
-      );
-    }
-
-    // 🔄 إعادة تحميل حالة المستخدم لضمان emailVerified محدثة
-    await user.reload();
-    final refreshedUser = _auth.currentUser;
-
-    if (refreshedUser == null || !refreshedUser.emailVerified) {
-      await _auth.signOut();
-      throw FirebaseAuthException(
-        code: 'email-not-verified',
-        message: 'Please verify your email before logging in.',
-      );
-    }
-
-    return credential;
+  Stream<AuthResult<User>> get authStateChanges {
+    return _auth.authStateChanges().map((user) {
+      if (user == null) return const AuthFailure('No user signed in');
+      return AuthSuccess(user);
+    });
   }
 
-  // 🧠 إنشاء حساب جديد
   @override
-  Future<UserCredential> signUpWithEmail(
+  Future<AuthResult<User>> signInWithEmail(String email, String password) async {
+    try {
+      final credential = await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final user = credential.user;
+
+      if (user != null && !user.emailVerified) {
+        await _auth.signOut();
+        return const AuthFailure('Please verify your email before logging in.');
+      }
+      return AuthSuccess(user!);
+    } on FirebaseAuthException catch (e) {
+      return AuthFailure(_mapFirebaseError(e.code));
+    } catch (e) {
+      return const AuthFailure('An unexpected error occurred.');
+    }
+  }
+
+  @override
+  Future<AuthResult<User>> signUpWithEmail(
     String username,
     String email,
     String password,
     String confirmPassword,
   ) async {
-    // 1. تحقق من كلمات المرور
     if (password != confirmPassword) {
-      throw FirebaseAuthException(
-        code: 'password-mismatch',
-        message: 'Passwords do not match',
-      );
+      return const AuthFailure('Passwords do not match');
     }
 
     final cleanUsername = username.trim();
     final cleanEmail = email.trim();
 
-    // 2. تحقق من username (مبدئي - الأفضل Cloud Function لاحقًا)
-    final usernameCheck = await _firestore
-        .collection('users')
-        .where('username', isEqualTo: cleanUsername)
-        .get();
+    try {
+      // 1. التحقق من أن الـ username غير مستخدم
+      final usernameCheck = await _firestore
+          .collection('users')
+          .where('username', isEqualTo: cleanUsername)
+          .get();
 
-    if (usernameCheck.docs.isNotEmpty) {
-      throw FirebaseAuthException(
-        code: 'username-already-exists',
-        message: 'Username already exists',
+      if (usernameCheck.docs.isNotEmpty) {
+        return const AuthFailure('Username already exists');
+      }
+
+      // 2. إنشاء المستخدم في Auth
+      final credential = await _auth.createUserWithEmailAndPassword(
+        email: cleanEmail,
+        password: password,
       );
+      final user = credential.user!;
+
+      // 3. تحديد الدور (أول مستخدم admin)
+      final allUsers = await _firestore.collection('users').limit(1).get();
+      final role = allUsers.docs.isEmpty ? 'admin' : 'user';
+
+      // 4. كتابة البيانات في Firestore (مع تضمين الحقول المطلوبة في الـ Rules)
+      try {
+        await _firestore.collection('users').doc(user.uid).set({
+          'uid': user.uid,
+          'username': cleanUsername,
+          'email': cleanEmail,
+          'role': role, // ✅ تم تفعيل الحقل
+          'created_at': FieldValue.serverTimestamp(),
+        });
+        print('✅ User created in Firestore with role: $role');
+      } catch (e) {
+        print('❌ خطأ في Firestore: $e');
+        await user.delete(); // Rollback في حال فشل الكتابة
+        return const AuthFailure('Failed to create user profile.');
+      }
+
+      await user.sendEmailVerification();
+      return AuthSuccess(user);
+
+    } on FirebaseAuthException catch (e) {
+      return AuthFailure(_mapFirebaseError(e.code));
+    } catch (e) {
+      return AuthFailure('Unexpected error: $e');
     }
-
-    // 3. إنشاء المستخدم في Auth
-    final credential = await _auth.createUserWithEmailAndPassword(
-      email: cleanEmail,
-      password: password,
-    );
-
-    final user = credential.user;
-
-    if (user == null) {
-      throw FirebaseAuthException(
-        code: 'user-null',
-        message: 'User creation failed',
-      );
-    }
-
-    // 4. إنشاء document في Firestore (User role فقط)
-try {
-  await _firestore.collection('users').doc(user.uid).set({
-    'uid': user.uid,
-    'username': username.trim(),
-    'email': email.trim(),
-    'role': 'user',
-    'created_at': FieldValue.serverTimestamp(),
-  });
-} catch (e) {
-  debugPrint('Firestore write error: $e');
-  // يمكنك إعادة رمي الخطأ إذا أردت
-}
-
-    // 5. إرسال verification email
-    await user.sendEmailVerification();
-
-    return credential;
   }
 
-  // 🚪 تسجيل خروج
+  @override
+  Future<bool> isAdmin() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    final doc = await _firestore.collection('users').doc(user.uid).get();
+    return doc.exists && doc.data()?['role'] == 'admin';
+  }
+
+  String _mapFirebaseError(String code) {
+    switch (code) {
+ case 'user-not-found': return 'No user found with this email.';
+      case 'wrong-password': return 'Wrong password provided.';
+      case 'email-already-in-use': return 'This email is already registered.';
+      case 'weak-password': return 'Password is too weak.';
+      default: return 'Authentication failed.';
+    }
+  }
+
   @override
   Future<void> signOut() => _auth.signOut();
-
-  // 🔁 إعادة تعيين كلمة المرور
+  
+  // ... باقي الدوال (sendPasswordResetEmail, sendEmailVerification) ...
   @override
-  Future<void> sendPasswordResetEmail(String email) async {
-    await _auth.sendPasswordResetEmail(email: email.trim());
+  Future<AuthResult<void>> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+      return const AuthSuccess(null);
+    } catch (e) { return const AuthFailure('Error'); }
   }
 
-  // 📩 إرسال تأكيد الإيميل
   @override
-  Future<void> sendEmailVerification() async {
-    final user = _auth.currentUser;
-    if (user != null) {
-      await user.sendEmailVerification();
-    }
+  Future<AuthResult<void>> sendEmailVerification() async {
+    try {
+      await _auth.currentUser?.sendEmailVerification();
+      return const AuthSuccess(null);
+    } catch (e) { return const AuthFailure('Error'); }
   }
 }

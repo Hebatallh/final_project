@@ -117,10 +117,10 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
                   child: Positioned.fill(
                     child: RiveWidgetBuilder(
                       fileLoader: _fileLoader!,
-                      artboardSelector: const ArtboardDefault(),
-                      stateMachineSelector: const StateMachineDefault(),
-                      onLoaded: _onRiveLoaded,
-                      onFailed: _onRiveFailed,
+                      // artboardSelector: const ArtboardDefault(),
+                      // stateMachineSelector: const StateMachineDefault(),
+                      // onLoaded: _onRiveLoaded,
+                      // onFailed: _onRiveFailed,
                       builder: _riveBuilder,
                     ),
                   ),

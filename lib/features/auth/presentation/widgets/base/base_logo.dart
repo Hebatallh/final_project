@@ -1,48 +1,56 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_shadows.dart';
 
 /// ==========================================================
-/// Base Logo
-/// قالب أساسي لعرض شعارات التطبيق (صور) مع إطار مرن.
-/// يُورث منه لعمل شعارات مخصصة مع الالتزام بنظام التصميم.
+/// Base Logo (Abstract)
+/// نسخة نهائية متوافقة مع Design System وتدعم الـ Null Safety
 /// ==========================================================
 abstract class BaseLogo extends StatelessWidget {
   final double? height;
   final double? width;
+  final double defaultSize;
+  final BoxFit fit;
+  final BorderRadius? borderRadius; // تم تغييرها لتكون Nullable
+  final BoxShape shape;
+  final double shadowIntensity;
+  final List<BoxShadow>? shadows;   // تم تغييرها لتكون Nullable
 
-  const BaseLogo({super.key, this.height, this.width});
-
-  /// الحجم الافتراضي للشعار (يمكن تجاوزه)
-  double get defaultSize => 120;
+  const BaseLogo({
+    super.key,
+    this.height,
+    this.width,
+    this.defaultSize = 120,
+    this.fit = BoxFit.contain,
+    this.borderRadius, // لا قيمة افتراضية هنا
+    this.shape = BoxShape.rectangle,
+    this.shadowIntensity = 0.3,
+    this.shadows,      // لا قيمة افتراضية هنا
+  });
 
   /// مسار الصورة (يجب تحديده في الكلاس الوارث)
   String get imagePath;
-
-  /// طريقة ملء الصورة داخل الإطار
-  BoxFit get fit => BoxFit.contain;
-
-  /// استدارة الحواف (الافتراضي بدون استدارة)
-  BorderRadius get borderRadius => BorderRadius.zero;
-
-  /// شكل إطار الشعار والظل
-  BoxShape get shape => BoxShape.rectangle;
-
-  double get shadowIntensity => 0.3;
-
-  /// قائمة الظلال (الافتراضي بدون ظلال)
-  List<BoxShadow>? get shadows => null;
 
   @override
   Widget build(BuildContext context) {
     final effectiveHeight = height ?? defaultSize;
     final effectiveWidth = width ?? defaultSize;
+    
+    // تطبيق قيم نظام التصميم في حال لم يرسل الكلاس الابن قيم مخصصة
+    final effectiveRadius = borderRadius ?? AppRadius.instance.button;
+    final effectiveShadows = shadows ?? AppShadows.instance.card;
+
     final image = Image.asset(
       imagePath,
       fit: fit,
       width: effectiveWidth,
       height: effectiveHeight,
+      errorBuilder: (context, error, stackTrace) => 
+          const Icon(Icons.broken_image, color: Colors.grey),
     );
-    final appliedShadows = shadows
-        ?.map(
+
+    final appliedShadows = effectiveShadows
+        .map(
           (s) => s.copyWith(
             blurRadius: s.blurRadius * shadowIntensity,
             spreadRadius: s.spreadRadius * shadowIntensity,
@@ -58,12 +66,13 @@ abstract class BaseLogo extends StatelessWidget {
       width: effectiveWidth,
       decoration: BoxDecoration(
         shape: shape,
-        borderRadius: shape == BoxShape.rectangle ? borderRadius : null,
+        // نستخدم effectiveRadius للتأكد من تطبيق القيمة دائماً
+        borderRadius: shape == BoxShape.rectangle ? effectiveRadius : null,
         boxShadow: appliedShadows,
       ),
       child: shape == BoxShape.circle
           ? ClipOval(child: image)
-          : ClipRRect(borderRadius: borderRadius, child: image),
+          : ClipRRect(borderRadius: effectiveRadius, child: image),
     );
   }
 }
