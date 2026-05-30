@@ -3,7 +3,7 @@
 import 'package:finalproject/features/auth/presentation/pages/intro_page.dart';
 import 'package:flutter/material.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page.dart';
+import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
 // import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
 // import 'package:finalproject/features/auth/presentation/pages/admin_dashboard.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';

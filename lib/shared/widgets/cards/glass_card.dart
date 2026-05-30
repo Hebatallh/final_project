@@ -1,13 +1,13 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
-import 'package:finalproject/core/theme/app_shadows.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 
 /// ==========================================================
 /// Glass Card
-/// بطاقة زجاجية بتأثير ضبابي وشفافية عالية، مبنية على نظام التصميم
+/// Soft medical glassmorphism card
 /// ==========================================================
 class GlassCard extends StatelessWidget {
   const GlassCard({
@@ -18,72 +18,60 @@ class GlassCard extends StatelessWidget {
     this.backgroundColor,
     this.borderColor,
     this.borderWidth,
-    this.blurSigmaX = 10,
-    this.blurSigmaY = 10,
+    this.blurSigmaX = 18,
+    this.blurSigmaY = 18,
     this.boxShadow,
     this.enableBackdropFilter = true,
   });
 
   final Widget child;
 
-  /// يمكن تجاوز الحشوة الافتراضية (الآتية من النظام)
   final EdgeInsetsGeometry? padding;
-
-  /// يمكن تجاوز نصف القطر (الافتراضي من AppRadius.instance.card)
   final BorderRadius? borderRadius;
 
-  /// لون خلفية البطاقة الزجاجية (الافتراضي mildBlue شفاف)
   final Color? backgroundColor;
-
-  /// لون الحدود (الافتراضي أبيض شفاف)
   final Color? borderColor;
 
-  /// سمك الحدود (الافتراضي 1.2)
   final double? borderWidth;
 
-  /// شدة الضباب الأفقي (sigmaX)
   final double blurSigmaX;
-
-  /// شدة الضباب العمودي (sigmaY)
   final double blurSigmaY;
 
-  /// قائمة الظلال المخصصة (الافتراضي ظلال زجاجية ناعمة)
   final List<BoxShadow>? boxShadow;
 
-  /// لتعطيل تأثير الـ BackdropFilter (في حال أردت بطاقة عادية)
   final bool enableBackdropFilter;
 
-  // ==========================================================
-  // Effective Values (من النظام أو من التجاوزات)
-  // ==========================================================
+  BorderRadius get _borderRadius =>
+      borderRadius ?? AppRadius.instance.card;
 
-  BorderRadius get _borderRadius => borderRadius ?? AppRadius.instance.card;
-
-  EdgeInsetsGeometry get _padding => padding ?? AppSpacing.instance.cardPadding;
+  EdgeInsetsGeometry get _padding =>
+      padding ??
+      const EdgeInsets.symmetric(
+        horizontal: 22,
+        vertical: 24,
+      );
 
   Color get _backgroundColor =>
-      backgroundColor ?? AppColors.glassDefaultBg;
+      backgroundColor ??
+      AppColors.glassDefaultBg.withValues(alpha : 0.72);
 
   Border get _border {
-    final color = borderColor ?? AppColors.glassDefaultBorder;
-    final width = borderWidth ?? 1.2;
-    return Border.all(color: color, width: width);
+    return Border.all(
+      color:
+          borderColor ??
+          Colors.white.withOpacity(0.35),
+      width: borderWidth ?? 1,
+    );
   }
 
   List<BoxShadow> get _shadows =>
       boxShadow ??
       [
         BoxShadow(
-          color: AppColors.spineGlow.withValues(alpha: 0.08),
-          blurRadius: 40,
-          spreadRadius: 2,
+          color: Colors.black.withOpacity(0.04),
+          blurRadius: 30,
+          spreadRadius: -4,
           offset: const Offset(0, 10),
-        ),
-        BoxShadow(
-          color: AppColors.black.withValues(alpha: 0.1),
-          blurRadius: 60,
-          spreadRadius: -5,
-          offset: const Offset(0, 20),
         ),
       ];
 
@@ -104,7 +92,10 @@ class GlassCard extends StatelessWidget {
       card = ClipRRect(
         borderRadius: _borderRadius,
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blurSigmaX, sigmaY: blurSigmaY),
+          filter: ImageFilter.blur(
+            sigmaX: blurSigmaX,
+            sigmaY: blurSigmaY,
+          ),
           child: card,
         ),
       );
@@ -114,16 +105,21 @@ class GlassCard extends StatelessWidget {
   }
 }
 
+/// ==========================================================
+/// Premium Glass Card
+/// ==========================================================
 class PremiumGlassCard extends GlassCard {
-  PremiumGlassCard({super.key, required super.child})
-    : super(
-        blurSigmaX: 44,
-        blurSigmaY: 44,
-        backgroundColor: AppColors.premiumGlassBg,
-        borderColor: AppColors.premiumGlassBorder,
-        borderWidth: 1,
-        borderRadius: BorderRadius.circular(38),
-        padding: EdgeInsets.zero,
-        boxShadow: AppShadows.instance.premiumGlass,
-      );
+  PremiumGlassCard({
+    super.key,
+    required super.child,
+  }) : super(
+         blurSigmaX: 24,
+         blurSigmaY: 24,
+         backgroundColor:
+             AppColors.glassDefaultBg.withValues(alpha : 0.78),
+         borderColor:
+             Colors.white.withOpacity(0.42),
+         borderWidth: 1,
+         borderRadius: BorderRadius.circular(34),
+       );
 }

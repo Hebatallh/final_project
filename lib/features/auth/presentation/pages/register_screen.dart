@@ -1,24 +1,38 @@
+import 'package:finalproject/features/auth/presentation/pages/login_page/auth_header_login.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart'; // تأكدي من استيراد Provider
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
+import 'package:finalproject/features/auth/presentation/controller/auth_results.dart'; // تأكدي من استيراد هذا الملف
 import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_page_header.dart';
+import 'package:finalproject/features/auth/presentation/widgets/base/base_logo.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import 'package:finalproject/features/auth/presentation/widgets/register_form.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/shared/widgets/cards/glass_card.dart';
 
-class RegisterPage extends StatefulWidget {
+class RegisterPage extends StatelessWidget {
   const RegisterPage({super.key});
 
   @override
-  State<RegisterPage> createState() => _RegisterPageState();
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider<RegisterController>(
+      create: (_) => RegisterController(),
+      child: const _RegisterScreenContent(),
+    );
+  }
 }
 
-class _RegisterPageState extends State<RegisterPage> {
-  final _controller = RegisterController();
+class _RegisterScreenContent extends StatefulWidget {
+  const _RegisterScreenContent();
+
+  @override
+  State<_RegisterScreenContent> createState() => _RegisterScreenContentState();
+}
+
+class _RegisterScreenContentState extends State<_RegisterScreenContent> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -27,7 +41,6 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   void dispose() {
-    _controller.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -35,67 +48,60 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-Future<void> _register() async {
-    FocusScope.of(context).unfocus();
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+  void _listenToAuthState(BuildContext context, RegisterController controller) {
+    final state = controller.state;
 
-    // 🔥 التعديل هنا: تمرير confirmPassword إلى الـ controller
-    final error = await _controller.register(
-      name: _nameController.text,
-      email: _emailController.text,
-      password: _passwordController.text,
-      confirmPassword: _confirmPasswordController.text, // الحقل الجديد المضاف
-    );
+    switch (state) {
+      case AuthMessage(message: final msg):
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg), backgroundColor: Colors.green),
+          );
+          controller.resetState();
+          Navigator.pop(context);
+        });
+        break;
 
-    if (!mounted) return;
-
-    if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            error,
-            style: AppTextStyles.instance.bodyMedium.copyWith(
-              color: AppColors.white,
-            ),
-          ),
-          backgroundColor: AppColors.heatRed,
-        ),
-      );
-    } else {
-      // Success – navigate back to login
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Account created! Please verify your email.',
-            style: AppTextStyles.instance.bodyMedium.copyWith(
-              color: AppColors.white,
-            ),
-          ),
-          backgroundColor: AppColors.primaryBlue,
-        ),
-      );
-      Navigator.pop(context); // return to LoginPage
+      case AuthFailure(message: final msg):
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(msg), backgroundColor: Colors.red),
+          );
+          controller.resetState();
+        });
+        break;
+      default:
+        break;
     }
   }
 
-  void _goToLogin() {
-    Navigator.pop(context);
+  Future<void> _register(RegisterController controller) async {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    await controller.register(
+      name: _nameController.text,
+      email: _emailController.text,
+      password: _passwordController.text,
+      confirmPassword: _confirmPasswordController.text,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _controller,
-      builder: (context, _) {
+    return Consumer<RegisterController>(
+      builder: (context, controller, child) {
+        _listenToAuthState(context, controller);
+        
         return _RegisterView(
-          controller: _controller,
+          controller: controller,
           formKey: _formKey,
           nameController: _nameController,
           emailController: _emailController,
           passwordController: _passwordController,
           confirmPasswordController: _confirmPasswordController,
-          onRegister: _register,
-          onLogin: _goToLogin,
+          onRegister: () => _register(controller),
+          onLogin: () => Navigator.pop(context),
         );
       },
     );
@@ -106,7 +112,7 @@ class _RegisterView extends AuthPage {
   final RegisterController controller;
   final GlobalKey<FormState> formKey;
   final TextEditingController nameController;
-  final TextEditingController emailController;
+ final TextEditingController emailController;
   final TextEditingController passwordController;
   final TextEditingController confirmPasswordController;
   final VoidCallback onRegister;
@@ -124,16 +130,9 @@ class _RegisterView extends AuthPage {
   });
 
   @override
-  bool get useAnimationBackground => true;
-
-  @override
   Widget buildAuthBody(BuildContext context) {
     return Column(
       children: [
- const AuthPageHeader(
-          subtitle: 'Create New Account',
-          logoSize: 110,
-        ),
         AppSpacing.instance.verticalLG,
         GlassCard(
           child: Column(
