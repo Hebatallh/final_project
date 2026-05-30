@@ -203,10 +203,7 @@ class _LoadingView extends BasePage {
   @override
   Widget buildBody(BuildContext context) {
     return FadeTransition(
-      opacity: CurvedAnimation(
-        parent: fadeInController,
-        curve: Curves.easeOut,
-      ),
+      opacity: CurvedAnimation(parent: fadeInController, curve: Curves.easeOut),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Column(
@@ -274,18 +271,12 @@ class _LoadingView extends BasePage {
             const SizedBox(height: 16),
 
             // ─── النص السفلي: "Please wait..." ───
-            Text(
-              'Please wait...',
-              style: AppTextStyles.instance.loadingStatus,
-            ),
+            Text('Please wait...', style: AppTextStyles.instance.loadingStatus),
 
             const SizedBox(height: 8),
 
             // ─── الإصدار ───
-            Text(
-              'v 0.9 BETA',
-              style: AppTextStyles.instance.loadingVersion,
-            ),
+            Text('v 0.9 BETA', style: AppTextStyles.instance.loadingVersion),
 
             const Spacer(),
           ],
@@ -384,7 +375,9 @@ class _SpineOrbWidget extends StatelessWidget {
                         spreadRadius: 4,
                       ),
                       BoxShadow(
-                        color: const Color(0xFF7C3AED).withOpacity(glowOpacity * 0.6),
+                        color: const Color(
+                          0xFF7C3AED,
+                        ).withOpacity(glowOpacity * 0.6),
                         blurRadius: 16,
                         spreadRadius: 2,
                       ),
@@ -478,24 +471,24 @@ class _SpineIconWidget extends StatelessWidget {
   }
 
   Widget _vertebra({required double width}) => Container(
-        width: width,
-        height: 5,
-        margin: const EdgeInsets.symmetric(vertical: 0.5),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.95),
-          borderRadius: BorderRadius.circular(2),
-        ),
-      );
+    width: width,
+    height: 5,
+    margin: const EdgeInsets.symmetric(vertical: 0.5),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(0.95),
+      borderRadius: BorderRadius.circular(2),
+    ),
+  );
 
   Widget _disc() => Container(
-        width: 14,
-        height: 2.5,
-        margin: const EdgeInsets.symmetric(vertical: 0.5),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.4),
-          borderRadius: BorderRadius.circular(1.5),
-        ),
-      );
+    width: 14,
+    height: 2.5,
+    margin: const EdgeInsets.symmetric(vertical: 0.5),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(0.4),
+      borderRadius: BorderRadius.circular(1.5),
+    ),
+  );
 }
 
 // ==============================================================
