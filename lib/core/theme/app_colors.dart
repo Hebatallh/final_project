@@ -60,4 +60,13 @@ static const Color loadingTextFaint = Color(0x66FFFFFF);
 static const Color loadingProgressTrack = Color(0x3DFFFFFF); // حلقة التحميل الخلفية
 static const Color loadingProgressValue = Color(0xFFFFFFFF); // قيمة التحميل
 
+// ─── Personalization Colors ───────────────────────────────
+static const Color personalizationBg       = Color(0xFFF2F3F7);
+static const Color personalizationCard     = Color(0xFFFAFAFC);
+static const Color personalizationSelected = Color(0xFFEEF4FF);
+static const Color summaryCyan             = Color(0xFFD6F5F0);
+static const Color summaryBlue             = Color(0xFFE8F4FF);
+static const Color summaryTextBlue         = Color(0xFF1A4070);
+static const Color summaryLabelBlue        = Color(0xFF5580B0);
+
 }

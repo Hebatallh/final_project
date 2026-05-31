@@ -1,10 +1,10 @@
-import 'dart:io';
-
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart';
 import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
 import 'firebase_options.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +13,9 @@ void main() async {
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   print("Firebase connected successfully");
+
+  await ThemeController.init();
+
   runApp(const SpineAIApp());
 }
 
@@ -21,10 +24,17 @@ class SpineAIApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Spine AI',
-      home: LoadingPage(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeController.themeMode,
+      builder: (context, themeMode, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'Spine AI',
+          themeMode: themeMode,
+          theme: AppTheme.lightTheme,
+          home: const LoadingPage(),
+        );
+      },
     );
   }
 }
