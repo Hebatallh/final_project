@@ -24,6 +24,7 @@ class SpineAIApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< HEAD
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeController.themeMode,
       builder: (context, themeMode, _) {
@@ -35,6 +36,12 @@ class SpineAIApp extends StatelessWidget {
           home: const LoadingPage(),
         );
       },
+=======
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Spine AI',
+      home: SignInPage(),
+>>>>>>> 60a7718fa0038509f62c28d28b2dd76b13afb4f6
     );
   }
 }
