@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
-import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/shared/widgets/buttons/base_page.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page.dart';
+import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
 // import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
 // import 'package:finalproject/features/auth/presentation/pages/admin_dashboard.dart';
 
@@ -94,7 +93,7 @@ class _LoadingPageState extends State<LoadingPage>
   }
 
   // ─── منطق المصادقة الأصلي — لم يتغير ───
-  void _handleAuthResult(AuthResult<User> result) {
+  void _handleAuthResult(AuthResult<User?> result) {
     if (_isNavigationExecuted) return;
     if (result is AuthLoading<User>) return;
     if (result is AuthSuccess<User>) {

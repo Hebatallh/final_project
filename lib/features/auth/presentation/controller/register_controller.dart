@@ -1,17 +1,15 @@
 // lib/features/auth/presentation/controller/register_controller.dart
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart'; // ← لاستيراد FirebaseAuthException // ← لاستيراد FirebaseException
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:finalproject/core/theme/mixins/loading_guard.dart';
-import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
-import 'package:finalproject/features/auth/presentation/controller/services/firestore_services.dart';
+import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 
 class RegisterController extends ChangeNotifier with LoadingGuard {
-  final IAuthService _authService;
+  // الحالة الحالية
+  AuthResult<User?> _state = const AuthInitial();
+  AuthResult<User?> get state => _state;
 
-  RegisterController({
-    IAuthService? authService,
-    IFirestoreService? firestoreService,
-  }) : _authService = authService ?? FirebaseAuthService();
+  RegisterController();
 
   bool _passwordObscured = true;
   bool _confirmPasswordObscured = true;
@@ -29,59 +27,56 @@ class RegisterController extends ChangeNotifier with LoadingGuard {
     notifyListeners();
   }
 
-  /// Register a new account + store name in Firestore
-  /// Returns an error message string if failed, or null on success
-Future<String?> register({
-    required String name,
-    required String email,
-    required String password,
-    required String confirmPassword, // أضفنا المعامل الجديد هنا 🔥
-  }) {
-    return runWithLoading(
-      whenBusy: null,
-      action: () async {
-        try {
-          // استدعاء الخدمة وتمرير المعاملات الأربعة لها
-          // الـ AuthService الآن يتكفل بإنشاء الحساب، فحص الـ Admin التلقائي، وحفظ البيانات في خطوة واحدة
-          await _authService.signUpWithEmail(
-            name, // يمثل الـ username
-            email,
-            password,
-            confirmPassword,
-          );
-          
-          return null; // نجاح العملية (Success)
-        } on FirebaseAuthException catch (e) {
-          // هنا يتم فحص الأكواد المخصصة التي أضفتِها في الـ AuthService (مثل password-mismatch أو username-already-exists)
-          if (e.code == 'password-mismatch' || e.code == 'username-already-exists') {
-            return e.message; // إرجاع الرسالة النصية الواضحة مباشرة للمستخدم
-          }
-          return _mapAuthError(e.code);
-        } on FirebaseException catch (e) {
-          return _mapFirestoreError(e.code);
-        } catch (e) {
-          return 'An unexpected error occurred. Please try again.';
-        }
-      },
-    );
+  void resetState() {
+    _state = const AuthInitial();
+    notifyListeners();
   }
+
+  /// Register a new account
+Future<void> register({
+  required String name,
+  required String email,
+  required String password,
+  required String confirmPassword,
+}) async {
+  // 1. التحقق محلياً
+  if (password != confirmPassword) {
+    _state = const AuthFailure("Passwords do not match.");
+    notifyListeners();
+    return;
+  }
+
+  _state = const AuthLoading();
+  notifyListeners();
+
+  try {
+    // 2. التواصل مع Firebase مباشرة للحصول على الـ UserCredential (الذي يحتوي على .user)
+    final UserCredential credential = await FirebaseAuth.instance
+        .createUserWithEmailAndPassword(email: email, password: password);
+
+    // 3. هنا نستخدم الكائن الحقيقي من Firebase بأمان
+    if (credential.user != null) {
+      await credential.user!.sendEmailVerification();
+      await FirebaseAuth.instance.signOut();
+      
+      // 4. تحديث الحالة برسالة نجاح واضحة
+      _state = const AuthMessage("Account created! Please check your email to verify.");
+    }
+  } on FirebaseAuthException catch (e) {
+    _state = AuthFailure(_mapAuthError(e.code));
+  } catch (e) {
+    _state = const AuthFailure('An unexpected error occurred.');
+  } finally {
+    notifyListeners();
+  }
+}
 
   String _mapAuthError(String code) {
     switch (code) {
-      case 'email-already-in-use':
-        return 'This email is already in use.';
-      case 'invalid-email':
-        return 'Invalid email format.';
-      case 'weak-password':
-        return 'Password is too weak. Use at least 8 characters.';
-      default:
-        return 'Registration failed. Please try again.';
+      case 'email-already-in-use': return 'This email is already in use.';
+      case 'invalid-email': return 'Invalid email format.';
+      case 'weak-password': return 'Password is too weak.';
+      default: return 'Registration failed: $code';
     }
   }
-
-  String _mapFirestoreError(String code) {
-    return 'Failed to save user data. Please try again.';
-  }
-
-
 }

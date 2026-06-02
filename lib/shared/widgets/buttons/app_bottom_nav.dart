@@ -1,96 +1,205 @@
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+ import 'package:flutter/material.dart';
 
-class AppBottomNav extends StatelessWidget {
-  final int activeIndex;
-  final List<NavItemData> items;
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/text_styles.dart';
 
-  const AppBottomNav({
+class AuthPrimaryButton extends StatefulWidget {
+  final String text;
+  final VoidCallback? onPressed;
+  final bool isLoading;
+
+  const AuthPrimaryButton({
     super.key,
-    required this.activeIndex,
-    required this.items,
+    required this.text,
+    this.onPressed,
+    this.isLoading = false,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF334155).withValues(alpha: 0.5)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+  State<AuthPrimaryButton> createState() => _AuthPrimaryButtonState();
+}
+
+class _AuthPrimaryButtonState extends State<AuthPrimaryButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  late final Animation<double> _scaleAnimation;
+  late final Animation<double> _glowAnimation;
+  late final Animation<double> _gradientAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 280),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(
+      begin: 1.0,
+      end: 0.97,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOutCubic,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: items.asMap().entries.map((entry) {
-          final i = entry.key;
-          final item = entry.value;
-          final isActive = i == activeIndex;
-          return _NavItem(
-            icon: item.icon,
-            label: item.label,
-            isActive: isActive,
-            onTap: item.onTap,
-          );
-        }).toList(),
+    );
+
+    _glowAnimation = Tween<double>(
+      begin: 12,
+      end: 24,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    _gradientAnimation = Tween<double>(
+      begin: -1,
+      end: 1,
+    ).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeInOut,
       ),
     );
   }
-}
 
-class NavItemData {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
+  Future<void> _handleTap() async {
+    if (widget.onPressed == null || widget.isLoading) return;
 
-  const NavItemData({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-}
+    await _controller.forward();
 
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool isActive;
-  final VoidCallback onTap;
+    if (mounted) {
+      widget.onPressed?.call();
+    }
 
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.isActive,
-    required this.onTap,
-  });
+    await _controller.reverse();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    const activeColor = Color(0xFF3B82F6);
-    const inactiveColor = Color(0xFF64748B);
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: isActive ? activeColor : inactiveColor, size: 24),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: GoogleFonts.urbanist(
-              color: isActive ? activeColor : inactiveColor,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final textGradient = LinearGradient(
+            begin: Alignment(_gradientAnimation.value, 0),
+            end: Alignment(_gradientAnimation.value + 2, 0),
+            colors: const [
+              Color(0xFFFFFFFF),
+              Color(0xFFE3F2FD),
+              Color(0xFFFFFFFF),
+            ],
+          );
+
+          return Transform.scale(
+            scale: _scaleAnimation.value,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.18),
+                ),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF42A5F5),
+                    Color(0xFF1E88E5),
+                    Color(0xFF1565C0),
+                  ],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primaryBlue.withOpacity(0.35),
+                    blurRadius: _glowAnimation.value,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(28),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    /// Glass Highlight
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withOpacity(0.20),
+                              Colors.transparent,
+                            ],
+                          ),
+ ),
+                      ),
+                    ),
+
+                    /// Content
+                    Center(
+                      child: widget.isLoading
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : ShaderMask(
+                              shaderCallback: (bounds) {
+                                return textGradient.createShader(bounds);
+                              },
+                              blendMode: BlendMode.srcATop,
+                              child: Text(
+                                widget.text,
+                                style: AppTextStyles.instance.labelLarge
+                                    .copyWith(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.4,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                    ),
+
+                    /// Interaction Layer
+                    Positioned.fill(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap:
+                              widget.isLoading ? null : _handleTap,
+                          borderRadius: BorderRadius.circular(28),
+                          splashColor:
+                              Colors.white.withOpacity(0.10),
+                          highlightColor:
+                              Colors.white.withOpacity(0.05),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

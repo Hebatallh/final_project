@@ -17,12 +17,6 @@ class IntroPage extends BasePage {
   String get screenTitle => '';
 
   @override
-  bool get hasAppBar => false;
-
-  @override
-  Color get backgroundColor => AppColors.introBackground;
-
-  @override
   Widget buildBody(BuildContext context) {
     return const Stack(
       children: [

@@ -1,47 +1,72 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
-import 'package:finalproject/core/theme/app_gradients.dart';
 
 abstract class BasePage extends StatelessWidget {
   const BasePage({super.key});
 
-  /// [screenTitle] لعنوان الصفحة (في حال استخدام AppBar)
+  /// إعدادات الصفحة
   String get screenTitle => '';
-
-  /// [isLoader] لتحديد ما إذا كانت الصفحة هي شاشة التحميل.
-  /// إذا كانت true، سيتم إلغاء SafeArea وتخصيص التعامل مع الحواف.
   bool get isLoader => false;
-
   bool get useBackgroundGradient => true;
+  String? get backgroundImagePath => 'assets/Backgrounds/spine_bg.png';
+  double get backgroundImageOpacity => 0.15; // شفافية العمود الفقري
 
-  /// [buildBody] المحتوى الأساسي الذي سيتم تنفيذه في كل صفحة
   Widget buildBody(BuildContext context);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      extendBodyBehindAppBar: true,
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          // ─── التدرج الجديد: أعمق وأكثر تطابقاً مع التصميم ───
-          gradient: isLoader
-              ? AppGradients.loadingBackgroundGradientDark
-              : AppGradients.loadingBackgroundGradient,
-          image: isLoader
-              ? null // شاشة التحميل نظيفة بدون صورة خلفية مشتتة
-              : const DecorationImage(
-                  image: AssetImage('assets/backgrounds/spine_bg.png'),
-                  fit: BoxFit.cover,
-                  opacity: 0.3,
+      backgroundColor: const Color(0xFFF8FAFC), // خلفية هادئة
+      body: Stack(
+        children: [
+          // 1. الخلفية الأساسية (Blobs متداخلة وشفافة)
+          Positioned.fill(
+            child: Container(color: const Color(0xFFF8FAFC)),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                child: Stack(
+                  children: [
+                    Positioned(top: -50, right: -50, child: _glassBlob(const Color(0xFFE0E7FF), 250)),
+                    Positioned(bottom: -50, left: -50, child: _glassBlob(const Color(0xFFE0F2FE), 300)),
+                  ],
                 ),
-        ),
-        child: isLoader
-            ? buildBody(context)
-            : SafeArea(child: buildBody(context)),
+              ),
+            ),
+          ),
+
+          // 2. العمود الفقري (يظهر كخلفية متدرجة شفافة)
+          if (backgroundImagePath != null)
+            Positioned(
+              right: -50,
+              top: 50,
+              child: IgnorePointer(
+                child: Opacity(
+                  opacity: backgroundImageOpacity,
+                  child: Image.asset(
+                    backgroundImagePath!,
+                    height: 500,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ),
+
+          // 3. المحتوى الرئيسي
+          Positioned.fill(
+            child: SafeArea(child: buildBody(context)),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _glassBlob(Color color, double size) {
+    return Container(
+      width: size, height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color.withOpacity(0.6)),
     );
   }
 }

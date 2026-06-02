@@ -3,10 +3,15 @@ import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
+/// ==========================================================
+/// Or Divider
+/// فاصل نصي "or" مناسب لصفحات المصادقة.
+/// يظهر بين زر تسجيل الدخول وأزرار التواصل الاجتماعي.
+/// ==========================================================
 class OrDivider extends StatelessWidget {
   const OrDivider({
     super.key,
-    this.text = 'OR',
+    this.text = 'or',
     this.lineColor,
     this.textColor,
     this.lineThickness = 1.0,
@@ -21,10 +26,12 @@ class OrDivider extends StatelessWidget {
   final EdgeInsetsGeometry? horizontalPadding;
   final EdgeInsetsGeometry? verticalMargin;
 
+  // الألوان الافتراضية للخلفية الفاتحة (صفحة تسجيل الدخول)
   Color get _lineColor =>
-      lineColor ?? AppColors.darkText.withValues(alpha: 0.3);
+      lineColor ?? AppColors.divider.withValues(alpha: 0.6);
 
-  Color get _textColor => textColor ?? Colors.white.withValues(alpha: 0.6);
+  Color get _textColor =>
+      textColor ?? AppColors.mediumGray.withValues(alpha: 0.7);
 
   EdgeInsetsGeometry get _horizontalPadding =>
       horizontalPadding ??
@@ -32,7 +39,7 @@ class OrDivider extends StatelessWidget {
 
   EdgeInsetsGeometry get _verticalMargin =>
       verticalMargin ??
-      EdgeInsets.symmetric(vertical: AppSpacing.instance.lg); // 24dp مريحة
+      EdgeInsets.symmetric(vertical: AppSpacing.instance.lg);
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +48,15 @@ class OrDivider extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Divider(color: _lineColor, thickness: lineThickness),
+            child: Divider(
+              color: _lineColor,
+              thickness: lineThickness,
+            ),
           ),
           Padding(
             padding: _horizontalPadding,
             child: Text(
-              text,
+              text.toUpperCase(), // يجعل النص "OR" ليتطابق مع التصميم
               style: AppTextStyles.instance.bodySmall.copyWith(
                 color: _textColor,
                 letterSpacing: 1.2,
@@ -55,7 +65,10 @@ class OrDivider extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Divider(color: _lineColor, thickness: lineThickness),
+            child: Divider(
+              color: _lineColor,
+              thickness: lineThickness,
+            ),
           ),
         ],
       ),

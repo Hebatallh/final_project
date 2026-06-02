@@ -67,16 +67,6 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
     super.dispose();
   }
 
-  void _onRiveLoaded(RiveLoaded loaded) {
-    debugPrint('[Rive] Loaded: ${widget.riveAsset} '
-        '| artboard: ${loaded.controller.artboard.name}'
-        ' | stateMachine: ${loaded.controller.stateMachine.name}');
-  }
-
-  void _onRiveFailed(Object error, StackTrace stackTrace) {
-    debugPrint('[Rive] Failed to load: ${widget.riveAsset} — $error');
-  }
-
   Widget _riveBuilder(BuildContext context, RiveState state) {
     return switch (state) {
       RiveLoading() => const SizedBox(),

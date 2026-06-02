@@ -4,7 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page.dart';
+import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
 import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
 import 'package:finalproject/features/auth/presentation/pages/recommendations_screen.dart';
 import 'package:finalproject/core/theme/size_config.dart';

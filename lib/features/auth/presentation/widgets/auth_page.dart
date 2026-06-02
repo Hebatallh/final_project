@@ -4,8 +4,7 @@ import 'package:finalproject/shared/widgets/buttons/base_page.dart';
 
 /// ==========================================================
 /// Auth Page
-/// قالب صفحات المصادقة (تسجيل الدخول، التسجيل...)
-/// يرث BasePage ويوفر هيكلًا موحدًا مع خلفية متحركة وحشوة من النظام.
+/// Base layout for authentication screens
 /// ==========================================================
 abstract class AuthPage extends BasePage {
   const AuthPage({super.key});
@@ -13,25 +12,32 @@ abstract class AuthPage extends BasePage {
   @override
   String get screenTitle => 'SpineAI';
 
+  /// Soft medical gradient
   @override
-  bool get hasAppBar => false;
+  bool get useBackgroundGradient => true;
 
+  /// Subtle spine background
   @override
-  bool get useAnimationBackground => true;
+  String? get backgroundImagePath =>
+      'assets/Backgrounds/spine_bg.png';
 
-  /// الحشوة الأفقية الافتراضية لصفحات المصادقة
+  /// Standard auth page padding
   EdgeInsets get authPadding => EdgeInsets.symmetric(
-        horizontal: AppSpacing.instance.lg,  // 24dp
-        vertical: AppSpacing.instance.xxl,   // 48dp (قريبة من 40 السابقة)
+        horizontal: AppSpacing.instance.lg,
+        vertical: AppSpacing.instance.xxl,
       );
 
+  /// Main auth page content
   Widget buildAuthBody(BuildContext context);
 
   @override
   Widget buildBody(BuildContext context) {
-    return SingleChildScrollView(
-      padding: authPadding,
-      child: buildAuthBody(context),
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: authPadding,
+        child: buildAuthBody(context),
+      ),
     );
   }
 }
