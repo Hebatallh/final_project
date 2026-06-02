@@ -24,7 +24,7 @@ class ForgotPassword extends StatelessWidget {
           child: Text(
             'Forgot password?',
             style: AppTextStyles.instance.bodySmall.copyWith(
-              color: AppColors.primaryBlue,
+              color: AppColors.primary,
               fontWeight: FontWeight.w600,
               // decoration: TextDecoration.underline,
             ),

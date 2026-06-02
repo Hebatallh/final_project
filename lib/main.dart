@@ -26,7 +26,7 @@ class SpineAIApp extends StatelessWidget {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Spine AI',
-      home: LoginPage(),
+      home: SignInPage(),
     );
   }
 }
