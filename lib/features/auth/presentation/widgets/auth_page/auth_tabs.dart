@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
@@ -15,25 +14,26 @@ class AuthTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       height: 52,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        // إصلاح خطأ التسمية وتحديث الشفافية وفق التحديثات الأخيرة لكودكِ
-        color: AppColors.border.withValues(alpha: 0.6),
-        borderRadius: AppRadius.mdRadius, // مقاس انحناء الحاوية الخارجية 16 المعتمد
+        color: cs.outlineVariant.withValues(alpha: 0.6),
+        borderRadius: AppRadius.mdRadius,
       ),
       child: Row(
         children: [
-          _tab("Sign In", 0),
-          _tab("Sign Up", 1),
+          _tab(context, "Sign In", 0),
+          _tab(context, "Sign Up", 1),
         ],
       ),
     );
   }
 
-  Widget _tab(String text, int index) {
+  Widget _tab(BuildContext context, String text, int index) {
     final isSelected = selectedIndex == index;
+    final cs = Theme.of(context).colorScheme;
 
     return Expanded(
       child: GestureDetector(
@@ -42,12 +42,12 @@ class AuthTabs extends StatelessWidget {
           duration: const Duration(milliseconds: 250),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.surface : Colors.transparent, // الأبيض النقي عند الاختيار
+            color: isSelected ? cs.surface : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
+                      color: cs.shadow.withValues(alpha: 0.05),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     )
@@ -56,11 +56,8 @@ class AuthTabs extends StatelessWidget {
           ),
           child: Text(
             text,
-            // تطبيق الـ OOP وربط النص بخطوط الهوية الموحدة لحفظ التناسق العريض
             style: AppTextStyles.instance.labelLarge.copyWith(
-              color: isSelected
-                  ? AppColors.textPrimary // الأسود الداكن المعتمد للهوية
-                  : AppColors.textSecondary, // الرمادي الفرعي للحالات غير النشطة
+              color: isSelected ? cs.onSurface : cs.onSurfaceVariant,
             ),
           ),
         ),

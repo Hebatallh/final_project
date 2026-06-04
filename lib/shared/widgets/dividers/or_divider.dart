@@ -77,7 +77,6 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
@@ -93,9 +92,9 @@ class OrDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Divider(
-            color: AppColors.divider,
+            color: Theme.of(context).dividerColor,
             thickness: 1,
           ),
         ),
@@ -108,9 +107,9 @@ class OrDivider extends StatelessWidget {
             style: AppTextStyles.instance.divider,
           ),
         ),
-        const Expanded(
+        Expanded(
           child: Divider(
-            color: AppColors.divider,
+            color: Theme.of(context).dividerColor,
             thickness: 1,
           ),
         ),

@@ -131,7 +131,7 @@
 //               decoration: BoxDecoration(
 //                 borderRadius: BorderRadius.circular(28),
 //                 border: Border.all(
-//                   color: Colors.white.withOpacity(
+//                   color: Colors.white.withValues(alpha: 
 //                     isDisabled ? 0.08 : 0.18,
 //                   ),
 //                 ),
@@ -153,7 +153,7 @@
 //                   BoxShadow(
 //                     color: isDisabled
 //                         ? Colors.transparent
-//                         : AppColors.primaryBlue.withOpacity(
+//                         : AppColors.primaryBlue.withValues(alpha: 
 //                             0.35,
 //                           ),
 //                     blurRadius: _glowAnimation.value,
@@ -173,7 +173,7 @@
 //                             begin: Alignment.topCenter,
 //                             end: Alignment.bottomCenter,
 //                             colors: [
-//                               Colors.white.withOpacity(0.20),
+//                               Colors.white.withValues(alpha: 0.20),
 //                               Colors.transparent,
 //                             ],
 //                           ),
@@ -241,9 +241,9 @@
 //                           borderRadius:
 //                               BorderRadius.circular(28),
 //                           splashColor:
-//                               Colors.white.withOpacity(0.10),
+//                               Colors.white.withValues(alpha: 0.10),
 //                           highlightColor:
-//                               Colors.white.withOpacity(0.05),
+//                               Colors.white.withValues(alpha: 0.05),
 //                         ),
 //                       ),
 //                     ),

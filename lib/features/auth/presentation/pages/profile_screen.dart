@@ -1,28 +1,24 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
-import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
-import 'package:finalproject/features/auth/presentation/pages/recommendations_screen.dart';
 import 'package:finalproject/core/theme/size_config.dart';
+import 'package:finalproject/core/theme/theme_controller.dart';
 
 // ─────────────────────────────────────────────
 // COLORS
 // ─────────────────────────────────────────────
 class _C {
-  static const bg        = Color(0xFFF3F6FC);
-  static const white     = Color(0xFFFFFFFF);
-  static const dark      = Color(0xFF1A1A2E);
-  static const muted     = Color(0xFF8899BB);
-  static const border    = Color(0x80C8D2F0);
-  static const cardBlue1 = Color(0xFF4A8DF4);
-  static const purple    = Color(0xFF7C4DFF);
-  static const surface   = Color(0xD4FFFFFF);
-  static const red       = Color(0xFFEF4444);
-  static const green     = Color(0xFF10B981);
+  static Color bg(BuildContext c) => Theme.of(c).scaffoldBackgroundColor;
+  static Color white(BuildContext c) => Theme.of(c).colorScheme.surface;
+  static Color dark(BuildContext c) => Theme.of(c).colorScheme.onSurface;
+  static Color muted(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant;
+  static Color border(BuildContext c) => Theme.of(c).dividerColor;
+  static Color cardBlue1(BuildContext c) => Theme.of(c).colorScheme.primary;
+  static Color surface(BuildContext c) => Theme.of(c).colorScheme.surface;
+  static Color red(BuildContext c) => Theme.of(c).colorScheme.error;
 }
 
 // ─────────────────────────────────────────────
@@ -114,13 +110,10 @@ class ProfileController extends ChangeNotifier {
 
   // ─── Toggle State ────────────────────────────
   bool _notificationsOn = true;
-  bool _darkMode        = false;
 
   bool get notificationsOn => _notificationsOn;
-  bool get darkMode        => _darkMode;
 
   void toggleNotifications() { _notificationsOn = !_notificationsOn; notifyListeners(); }
-  void toggleDarkMode()      { _darkMode = !_darkMode; notifyListeners(); }
 
   // ─── Stats ───────────────────────────────────
   List<StatItem> get stats => const [
@@ -130,7 +123,7 @@ class ProfileController extends ChangeNotifier {
   ];
 
   // ─── Settings Sections ───────────────────────
-  List<SettingsSection> buildSections() => [
+  List<SettingsSection> buildSections(BuildContext context) => [
     SettingsSection(label: 'ACCOUNT SETTINGS', items: [
       SettingItem(icon: Icons.person_outline_rounded,   title: 'Personal Information', subtitle: 'Name, email, phone',       onTap: () {}),
       SettingItem(icon: Icons.credit_card_rounded,      title: 'Subscription',         subtitle: 'Manage your current plan', onTap: () {}),
@@ -144,7 +137,7 @@ class ProfileController extends ChangeNotifier {
     ]),
     SettingsSection(label: 'CONNECTED APPS', items: [
       SettingItem(icon: Icons.watch_outlined,           title: 'Wearable Devices',     subtitle: 'Sync data from your watch',onTap: () {}),
-      SettingItem(icon: Icons.favorite_outline_rounded, title: 'Apple Health / Google Fit', subtitle: 'Integrated health metrics', iconColor: _C.red, onTap: () {}),
+      SettingItem(icon: Icons.favorite_outline_rounded, title: 'Apple Health / Google Fit', subtitle: 'Integrated health metrics', iconColor: _C.red(context), onTap: () {}),
     ]),
     SettingsSection(label: 'DATA MANAGEMENT', items: [
       SettingItem(icon: Icons.file_download_outlined,   title: 'Export Data (PDF/CSV)',                                      onTap: () {}),
@@ -186,14 +179,14 @@ class _ProfileView extends StatelessWidget {
       builder: (_) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(context.sp(20))),
         title: Text('Log Out',
-            style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
+            style: GoogleFonts.urbanist(fontWeight: FontWeight.bold)),
         content: Text('Are you sure you want to log out?',
-            style: GoogleFonts.plusJakartaSans(color: _C.muted)),
+            style: GoogleFonts.urbanist(color: _C.muted(context))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Cancel',
-                style: GoogleFonts.inter(color: _C.muted)),
+                style: GoogleFonts.urbanist(color: _C.muted(context))),
           ),
           TextButton(
             onPressed: () async {
@@ -202,14 +195,14 @@ class _ProfileView extends StatelessWidget {
               if (context.mounted) {
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(builder: (_) => const LoginPage()),
+                  MaterialPageRoute(builder: (_) => const SignInPage()),
                   (route) => false,
                 );
               }
             },
             child: Text('Log Out',
-                style: GoogleFonts.inter(
-                    color: _C.red, fontWeight: FontWeight.w700)),
+                style: GoogleFonts.urbanist(
+                    color: _C.red(context), fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -221,7 +214,7 @@ class _ProfileView extends StatelessWidget {
     final ctrl = context.watch<ProfileController>();
 
     return Scaffold(
-      backgroundColor: _C.bg,
+      backgroundColor: _C.bg(context),
       body: Stack(
         children: [
           const _Background(),
@@ -253,7 +246,7 @@ class _ProfileView extends StatelessWidget {
                         ],
 
                         // ── Settings (للجميع) ─────────────
-                        ...ctrl.buildSections().asMap().entries.map((entry) {
+                        ...ctrl.buildSections(context).asMap().entries.map((entry) {
                           final section = entry.value;
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,8 +272,8 @@ class _ProfileView extends StatelessWidget {
                                   _ToggleTile(
                                     icon: Icons.dark_mode_outlined,
                                     title: 'Dark Mode',
-                                    value: ctrl.darkMode,
-                                    onChanged: (_) => ctrl.toggleDarkMode(),
+                                    value: ThemeController.isDark,
+                                    onChanged: (_) => ThemeController.toggle(),
                                   ),
                                   const _Divider(),
                                   _SettingsTile(item: section.items[0]),
@@ -310,13 +303,13 @@ class _ProfileView extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.logout_rounded, color: _C.red, size: context.sp(18)),
+                                  Icon(Icons.logout_rounded, color: _C.red(context), size: context.sp(18)),
                                   SizedBox(width: context.sp(6)),
                                   Text('Log Out',
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.urbanist(
                                           fontSize: context.sp(15),
                                           fontWeight: FontWeight.w700,
-                                          color: _C.red)),
+                                          color: _C.red(context))),
                                 ],
                               ),
                             ),
@@ -328,12 +321,12 @@ class _ProfileView extends StatelessWidget {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.delete_forever_rounded, color: _C.muted, size: context.sp(14)),
+                                  Icon(Icons.delete_forever_rounded, color: _C.muted(context), size: context.sp(14)),
                                   SizedBox(width: context.sp(4)),
                                   Text('Delete Account',
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.urbanist(
                                           fontSize: context.sp(12),
-                                          color: _C.muted,
+                                          color: _C.muted(context),
                                           fontWeight: FontWeight.w500)),
                                 ],
                               ),
@@ -344,9 +337,9 @@ class _ProfileView extends StatelessWidget {
                         SizedBox(height: context.sp(12)),
                         Center(
                           child: Text('SPINE SCIENCE',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.urbanist(
                                   fontSize: context.sp(10),
-                                  color: _C.muted.withValues(alpha: 0.6),
+                                  color: _C.muted(context).withValues(alpha: 0.6),
                                   letterSpacing: 2,
                                   fontWeight: FontWeight.w600)),
                         ),
@@ -355,7 +348,6 @@ class _ProfileView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const _BottomNav(),
               ],
             ),
           ),
@@ -374,43 +366,43 @@ class _GuestBanner extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.sp(20)),
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: _C.surface(context),
         borderRadius: BorderRadius.circular(context.sp(20)),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: _C.border(context)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
+          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
+          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
         ],
       ),
       child: Column(
         children: [
-          Icon(Icons.lock_outline_rounded, size: context.sp(40), color: _C.cardBlue1),
+          Icon(Icons.lock_outline_rounded, size: context.sp(40), color: _C.cardBlue1(context)),
           SizedBox(height: context.sp(12)),
           Text(
             'You\'re browsing as a Guest',
-            style: GoogleFonts.inter(
-                fontSize: context.sp(15), fontWeight: FontWeight.bold, color: _C.muted,),
+            style: GoogleFonts.urbanist(
+                fontSize: context.sp(15), fontWeight: FontWeight.bold, color: _C.muted(context),),
           ),
           SizedBox(height: context.sp(6)),
           Text(
             'Sign in to access your full profile,\nhealth history and personalized plan.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.inter(fontSize: context.sp(12), color: _C.muted),
+            style: GoogleFonts.urbanist(fontSize: context.sp(12), color: _C.muted(context)),
           ),
           SizedBox(height: context.sp(16)),
           // ── Sign In Button ──────────────────
           GestureDetector(
             onTap: () => Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (_) => const LoginPage()),
+              MaterialPageRoute(builder: (_) => const SignInPage()),
               (route) => false,
             ),
             child: Container(
               width: double.infinity,
               height: context.sp(48),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF1A3A8F), _C.cardBlue1],
+                gradient: LinearGradient(
+                  colors: [Theme.of(context).colorScheme.primary.withValues(alpha: 0.8), _C.cardBlue1(context)],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
@@ -419,10 +411,10 @@ class _GuestBanner extends StatelessWidget {
               child: Center(
                 child: Text(
                   'Sign In / Create Account',
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.urbanist(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.w700,
-                      color: _C.white),
+                      color: _C.white(context)),
                 ),
               ),
             ),
@@ -441,23 +433,24 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final ctrl = context.watch<ProfileController>();
 
     return Container(
       padding: EdgeInsets.all(context.sp(16)),
       decoration: BoxDecoration(
-       gradient: const LinearGradient(
+       gradient: LinearGradient(
                 colors: [
-              Color.fromARGB(255, 111, 149, 238),
-              Color(0xFF1E40AF),
+              cs.primary.withValues(alpha: 0.8),
+              cs.primary.withValues(alpha: 0.4),
                    ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
                    ),
         borderRadius: BorderRadius.circular(context.sp(12)),
         boxShadow: [
-          BoxShadow(color: _C.cardBlue1.withValues(alpha: 0.3), blurRadius: context.sp(20), offset: Offset(0, context.sp(8))),
-          BoxShadow(color: _C.cardBlue1.withValues(alpha: 0.12), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
+          BoxShadow(color: cs.primary.withValues(alpha: 0.3), blurRadius: context.sp(20), offset: Offset(0, context.sp(8))),
+          BoxShadow(color: cs.primary.withValues(alpha: 0.12), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
         ],
       ),
       child: Column(
@@ -465,15 +458,15 @@ class _ProfileHeader extends StatelessWidget {
           Row(
             children: [
               Text('Profile',
-                  style: GoogleFonts.inter(
-                      fontSize: context.sp(24), fontWeight: FontWeight.bold, color: _C.white)),
+                  style: GoogleFonts.urbanist(
+                      fontSize: context.sp(24), fontWeight: FontWeight.bold, color: cs.onPrimary)),
               const Spacer(),
               Container(
                 width: context.sp(38), height: context.sp(38),
                 decoration: BoxDecoration(
-                    color: _C.white.withValues(alpha: 0.12),
+                    color: cs.onPrimary.withValues(alpha: 0.12),
                     shape: BoxShape.circle),
-                child: Icon(Icons.settings_rounded, color: _C.white, size: context.sp(20)),
+                child: Icon(Icons.settings_rounded, color: cs.onPrimary, size: context.sp(20)),
               ),
             ],
           ),
@@ -481,11 +474,11 @@ class _ProfileHeader extends StatelessWidget {
           Container(
               padding: EdgeInsets.all(context.sp(16)),
   decoration: BoxDecoration(
-    color: Colors.white,
+    color: cs.surface,
     borderRadius: BorderRadius.circular(context.sp(18)),
     boxShadow: [
-      BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: context.sp(20), offset: Offset(0, context.sp(8))),
-      BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
+      BoxShadow(color: cs.shadow.withValues(alpha: 0.08), blurRadius: context.sp(20), offset: Offset(0, context.sp(8))),
+      BoxShadow(color: cs.shadow.withValues(alpha: 0.04), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
     ],
   ),
   child: Row(
@@ -494,13 +487,13 @@ class _ProfileHeader extends StatelessWidget {
                 Container(
                   width: context.sp(60), height: context.sp(60),
                   decoration: BoxDecoration(
-  color: const Color.fromARGB(255, 12, 79, 187),
+  color: cs.primary.withValues(alpha: 0.15),
   borderRadius: BorderRadius.circular(context.sp(16)),
 ),
                   child: Center(
                     child: Text(ctrl.userInitials,
-                        style: GoogleFonts.inter(
-                            fontSize: context.sp(18), fontWeight: FontWeight.bold, color: _C.cardBlue1,)),
+                        style: GoogleFonts.urbanist(
+                            fontSize: context.sp(18), fontWeight: FontWeight.bold, color: cs.primary)),
                   ),
                 ),
                 SizedBox(width: context.sp(12)),
@@ -509,41 +502,39 @@ class _ProfileHeader extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(ctrl.userName,
-                          style: GoogleFonts.inter(
-                              fontSize: context.sp(18), fontWeight: FontWeight.bold, color: _C.dark)),
+                          style: GoogleFonts.urbanist(
+                              fontSize: context.sp(18), fontWeight: FontWeight.bold, color: cs.onSurface)),
                       SizedBox(height: context.sp(2)),
                       Text(ctrl.userEmail,
-                          style: GoogleFonts.inter(
-                              fontSize: context.sp(13), color: const Color.fromARGB(255, 5, 5, 5).withValues(alpha: 0.8))),
+                          style: GoogleFonts.urbanist(
+                              fontSize: context.sp(13), color: cs.onSurface.withValues(alpha: 0.8))),
                       SizedBox(height: context.sp(6)),
                       Row(
                         children: [
-                          // نقطة الحالة
                           Container(
                             width: context.sp(7), height: context.sp(7),
                             decoration: BoxDecoration(
-                              color: ctrl.isGuest ? _C.muted : _C.green,
+                              color: ctrl.isGuest ? cs.onSurfaceVariant : cs.tertiary,
                               shape: BoxShape.circle,
                             ),
                           ),
                           SizedBox(width: context.sp(5)),
-                          // Badge الخطة
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: context.sp(8), vertical: context.sp(3)),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEAF2FF),
+                              color: cs.primaryContainer.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(100),
                             ),
                             child: Text(ctrl.plan,
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.urbanist(
                                     fontSize: context.sp(9), fontWeight: FontWeight.bold,
-                                    color:  _C.cardBlue1, letterSpacing: 0.5)),
+                                    color: cs.primary, letterSpacing: 0.5)),
                           ),
                           if (ctrl.memberSince.isNotEmpty) ...[
                             SizedBox(width: context.sp(6)),
                             Text(ctrl.memberSince,
-                                style: GoogleFonts.inter(
-                                    fontSize: context.sp(9), color:  _C.muted.withValues(alpha: 0.7))),
+                                style: GoogleFonts.urbanist(
+                                    fontSize: context.sp(9), color:  _C.muted(context).withValues(alpha: 0.7))),
                           ],
                         ],
                       ),
@@ -571,18 +562,18 @@ class _StatsRow extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(vertical: context.sp(14)),
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: _C.surface(context),
         borderRadius: BorderRadius.circular(context.sp(20)),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: _C.border(context)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
+          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
+          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
         ],
       ),
       child: Row(
         children: stats.expand((s) => [
           _StatCell(item: s),
-          if (s != stats.last) Container(width: 1, height: context.sp(40), color: _C.border),
+          if (s != stats.last) Container(width: 1, height: context.sp(40), color: _C.border(context)),
         ]).toList(),
       ),
     );
@@ -595,13 +586,14 @@ class _StatCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Expanded(
       child: Container(
         padding: item.highlighted ? EdgeInsets.symmetric(vertical: context.sp(8)) : EdgeInsets.zero,
         decoration: item.highlighted
             ? BoxDecoration(
-                gradient: const LinearGradient(
-                    colors: [_C.cardBlue1, _C.purple],
+                gradient: LinearGradient(
+                    colors: [cs.primary, cs.secondary],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight),
                 borderRadius: BorderRadius.circular(context.sp(14)))
@@ -609,17 +601,17 @@ class _StatCell extends StatelessWidget {
         child: Column(
           children: [
             Text(item.value,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.urbanist(
                     fontSize: context.sp(26),
                     fontWeight: FontWeight.bold,
-                    color: item.highlighted ? _C.white : _C.dark)),
+                    color: item.highlighted ? _C.white(context) : _C.dark(context))),
             SizedBox(height: context.sp(2)),
             Text(item.label,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.urbanist(
                     fontSize: context.sp(9),
                     fontWeight: FontWeight.w600,
-                    color: item.highlighted ? _C.white.withValues(alpha: 0.85) : _C.muted,
+                    color: item.highlighted ? _C.white(context).withValues(alpha: 0.85) : _C.muted(context),
                     letterSpacing: 0.4)),
           ],
         ),
@@ -636,19 +628,20 @@ class _HealthSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: () {},
       child: Container(
         padding: EdgeInsets.all(context.sp(16)),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-              colors: [Color(0xFF1A3A8F), _C.cardBlue1],
+          gradient: LinearGradient(
+              colors: [cs.primary.withValues(alpha: 0.8), cs.primary],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight),
           borderRadius: BorderRadius.circular(context.sp(18)),
           boxShadow: [
-            BoxShadow(color: _C.cardBlue1.withValues(alpha: 0.3), blurRadius: context.sp(16), offset: Offset(0, context.sp(6))),
-            BoxShadow(color: _C.cardBlue1.withValues(alpha: 0.12), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
+            BoxShadow(color: cs.primary.withValues(alpha: 0.3), blurRadius: context.sp(16), offset: Offset(0, context.sp(6))),
+            BoxShadow(color: cs.primary.withValues(alpha: 0.12), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
           ],
         ),
         child: Row(
@@ -656,8 +649,8 @@ class _HealthSummaryCard extends StatelessWidget {
             Container(
               width: context.sp(42), height: context.sp(42),
               decoration: BoxDecoration(
-                  color: _C.white.withValues(alpha: 0.12), shape: BoxShape.circle),
-              child: Icon(Icons.bolt_rounded, color: _C.white, size: context.sp(24)),
+                  color: cs.onPrimary.withValues(alpha: 0.12), shape: BoxShape.circle),
+              child: Icon(Icons.bolt_rounded, color: cs.onPrimary, size: context.sp(24)),
             ),
             SizedBox(width: context.sp(12)),
             Expanded(
@@ -665,16 +658,16 @@ class _HealthSummaryCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Health Summary Report',
-                      style: GoogleFonts.inter(
-                          fontSize: context.sp(14), fontWeight: FontWeight.bold, color: _C.white)),
+                      style: GoogleFonts.urbanist(
+                          fontSize: context.sp(14), fontWeight: FontWeight.bold, color: cs.onPrimary)),
                   SizedBox(height: context.sp(2)),
                   Text('Detailed spine health history',
-                      style: GoogleFonts.inter(
-                          fontSize: context.sp(11), color: _C.white.withValues(alpha: 0.8))),
+                      style: GoogleFonts.urbanist(
+                          fontSize: context.sp(11), color: cs.onPrimary.withValues(alpha: 0.8))),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, color: _C.white, size: context.sp(22)),
+            Icon(Icons.chevron_right_rounded, color: cs.onPrimary, size: context.sp(22)),
           ],
         ),
       ),
@@ -694,9 +687,9 @@ class _SectionLabel extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.only(left: context.sp(4), bottom: context.sp(8)),
       child: Text(text,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.urbanist(
               fontSize: context.sp(10), fontWeight: FontWeight.w700,
-              color: _C.muted, letterSpacing: 1.2)),
+              color: _C.muted(context), letterSpacing: 1.2)),
     );
   }
 }
@@ -707,14 +700,15 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: _C.surface,
+        color: _C.surface(context),
         borderRadius: BorderRadius.circular(context.sp(18)),
-        border: Border.all(color: _C.border),
+        border: Border.all(color: _C.border(context)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
-          BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
+          BoxShadow(color: cs.shadow.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
+          BoxShadow(color: cs.shadow.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
         ],
       ),
       child: Column(children: children),
@@ -738,10 +732,10 @@ class _SettingsTile extends StatelessWidget {
             Container(
               width: context.sp(38), height: context.sp(38),
               decoration: BoxDecoration(
-                color: (item.iconColor ?? _C.cardBlue1).withValues(alpha: 0.1),
+                color: (item.iconColor ?? _C.cardBlue1(context)).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(context.sp(10)),
               ),
-              child: Icon(item.icon, size: context.sp(18), color: item.iconColor ?? _C.cardBlue1),
+              child: Icon(item.icon, size: context.sp(18), color: item.iconColor ?? _C.cardBlue1(context)),
             ),
             SizedBox(width: context.sp(12)),
             Expanded(
@@ -749,17 +743,17 @@ class _SettingsTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.title,
-                      style: GoogleFonts.inter(
-                          fontSize: context.sp(14), fontWeight: FontWeight.w600, color: _C.dark)),
+                      style: GoogleFonts.urbanist(
+                          fontSize: context.sp(14), fontWeight: FontWeight.w600, color: _C.dark(context))),
                   if (item.subtitle != null) ...[
                     SizedBox(height: context.sp(2)),
                     Text(item.subtitle!,
-                        style: GoogleFonts.inter(fontSize: context.sp(11), color: _C.muted)),
+                        style: GoogleFonts.urbanist(fontSize: context.sp(11), color: _C.muted(context))),
                   ],
                 ],
               ),
             ),
-            Icon(Icons.chevron_right_rounded, size: context.sp(18), color: _C.muted),
+            Icon(Icons.chevron_right_rounded, size: context.sp(18), color: _C.muted(context)),
           ],
         ),
       ),
@@ -789,21 +783,21 @@ class _ToggleTile extends StatelessWidget {
           Container(
             width: context.sp(38), height: context.sp(38),
             decoration: BoxDecoration(
-              color: _C.cardBlue1.withValues(alpha: 0.1),
+              color: _C.cardBlue1(context).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(context.sp(10)),
             ),
-            child: Icon(icon, size: context.sp(18), color: _C.cardBlue1),
+            child: Icon(icon, size: context.sp(18), color: _C.cardBlue1(context)),
           ),
           SizedBox(width: context.sp(12)),
           Expanded(
             child: Text(title,
-                style: GoogleFonts.inter(
-                    fontSize: context.sp(14), fontWeight: FontWeight.w600, color: _C.dark)),
+                style: GoogleFonts.urbanist(
+                    fontSize: context.sp(14), fontWeight: FontWeight.w600, color: _C.dark(context))),
           ),
           CupertinoSwitch(
             value: value,
             onChanged: onChanged,
-            activeTrackColor: _C.cardBlue1,
+            activeTrackColor: _C.cardBlue1(context),
           ),
         ],
       ),
@@ -816,105 +810,13 @@ class _Divider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Divider(height: 1, indent: context.sp(66), endIndent: context.sp(16), color: _C.border);
+    return Divider(height: 1, indent: context.sp(66), endIndent: context.sp(16), color: _C.border(context));
   }
 }
 
 // ─────────────────────────────────────────────
 // BOTTOM NAV
 // ─────────────────────────────────────────────
-class _BottomNav extends StatelessWidget {
-  const _BottomNav();
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-          decoration: BoxDecoration(
-            color: _C.white.withValues(alpha: 0.88),
-            border: Border(top: BorderSide(color: _C.border)),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _NavItem(icon: Icons.home_rounded,           label: 'Home',    active: false, onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RecommendationsScreen()))),
-              _NavItem(icon: Icons.fitness_center_rounded, label: 'Workout', active: false, onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RecommendationsScreen()))),
-              _ScanButton(),
-              _NavItem(icon: Icons.bar_chart_rounded,      label: 'Progress',active: false, onTap: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProgressTrackingScreen()))),
-              _NavItem(icon: Icons.person_rounded,         label: 'Profile', active: true,  onTap: () {}),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _NavItem({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: context.sp(22), color: active ? _C.cardBlue1 : _C.muted),
-          SizedBox(height: context.sp(3)),
-          Text(label,
-              style: GoogleFonts.inter(
-                  fontSize: context.sp(11),
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active ? _C.cardBlue1 : _C.muted)),
-        ],
-      ),
-    );
-  }
-}
-
-class _ScanButton extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: context.sp(40), height: context.sp(40),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(context.sp(18)),
-            border: Border.all(
-            color: Colors.white.withValues(alpha: 0.15),
-              ),
-            gradient: const LinearGradient(
-                colors: [_C.cardBlue1, _C.purple],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight),
-          ),
-          child: Icon(Icons.document_scanner_rounded, color: _C.white, size: context.sp(20)),
-        ),
-        SizedBox(height: context.sp(3)),
-        Text('Scan',
-            style: GoogleFonts.inter(
-                fontSize: context.sp(11), color: _C.muted, fontWeight: FontWeight.w500)),
-      ],
-    );
-  }
-}
-
 // ─────────────────────────────────────────────
 // BACKGROUND
 // ─────────────────────────────────────────────

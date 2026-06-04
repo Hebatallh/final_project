@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
-/// ==========================================================
-/// Summary Card Widget
-/// بطاقة ملخص الخطة المخصصة في الخطوة الأخيرة
-/// ==========================================================
 class SummaryCardWidget extends StatelessWidget {
   final String summaryText;
 
@@ -16,34 +13,38 @@ class SummaryCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFE8F4FF), Color(0xFFD6F5F0)],
+        gradient: LinearGradient(
+          colors: [
+            isDark ? AppColorsDark.summaryBlue : AppColors.summaryBlue,
+            isDark ? AppColorsDark.summaryCyan : AppColors.summaryCyan,
+          ],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: AppRadius.instance.medium,
+        borderRadius: AppRadius.mdRadius,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Your personalized plan:',
-            style: AppTextStyles.instance.bodySmall.copyWith(
-              color: const Color(0xFF5580B0),
-              fontSize: 11,
+            style: AppTextStyles.instance.bodyMedium.copyWith(
+              color: isDark ? AppColorsDark.summaryLabelBlue : AppColors.summaryLabelBlue,
+              fontSize: 14,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             summaryText,
-            style: AppTextStyles.instance.bodySmall.copyWith(
-              color: const Color(0xFF1A4070),
+            style: AppTextStyles.instance.bodyMedium.copyWith(
+              color: isDark ? AppColorsDark.summaryTextBlue : AppColors.summaryTextBlue,
               fontWeight: FontWeight.w600,
-              fontSize: 13,
+              fontSize: 16,
             ),
           ),
         ],

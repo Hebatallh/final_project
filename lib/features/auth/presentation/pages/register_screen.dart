@@ -1,30 +1,7 @@
-<<<<<<< HEAD
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:finalproject/core/theme/app_spacing.dart';
-import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
-import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
-import 'package:finalproject/features/auth/presentation/widgets/register_form.dart';
-import 'package:finalproject/shared/widgets/buttons/app_button.dart';
-import 'package:finalproject/shared/widgets/cards/glass_card.dart';
-=======
-// import 'package:finalproject/features/auth/presentation/pages/login_page/auth_header_login.dart';
-// import 'package:flutter/material.dart';
-// import 'package:provider/provider.dart'; // تأكدي من استيراد Provider
-// import 'package:finalproject/core/theme/app_colors.dart';
-// import 'package:finalproject/core/theme/app_spacing.dart';
-// import 'package:finalproject/core/theme/text_styles.dart';
-// import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
-// import 'package:finalproject/features/auth/presentation/controller/auth_results.dart'; // تأكدي من استيراد هذا الملف
-// import 'package:finalproject/features/auth/presentation/widgets/auth_page.dart';
-// import 'package:finalproject/features/auth/presentation/widgets/base/base_logo.dart';
-// import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
-// import 'package:finalproject/features/auth/presentation/widgets/register_form.dart';
-// import 'package:finalproject/shared/widgets/buttons/app_button.dart';
-// import 'package:finalproject/shared/widgets/cards/glass_card.dart';
->>>>>>> 60a7718fa0038509f62c28d28b2dd76b13afb4f6
+// register_screen.dart – file kept for reference; the RegisterPage
+// class is no longer directly used.
+// The new AuthFooter does not reference RegisterPage.
+
 
 // class RegisterPage extends StatelessWidget {
 //   const RegisterPage({super.key});

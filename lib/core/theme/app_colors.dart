@@ -110,34 +110,82 @@ class AppColors {
   // Status Colors
   // =========================
 
-<<<<<<< HEAD
+  static const Color success = Color(0xFF22C55E);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color error = Color(0xFFEF4444);
+
+  // ─── Premium Glass ──────────────────────────────────────
   static const Color premiumGlassBg = Color(0x42FFFFFF);
   static const Color premiumGlassBorder = Color(0xADFFFFFF);
   static const Color premiumShadowDark = Color(0xFF151A42);
   static const Color premiumShadowPurple = Color(0xFF8F5BFF);
   static const Color premiumShadowCyan = Color(0xFF43C6FF);
 
-static const Color loadingDarkBlue = Color(0xFF003366);
-static const Color loadingMediumBlue = Color(0xFF005B96);
-static const Color loadingTextWhite = Color(0xFFFFFFFF);
-static const Color loadingTextLight = Color(0xCCFFFFFF);
-static const Color loadingTextFaint = Color(0x66FFFFFF);
-static const Color loadingProgressTrack = Color(0x3DFFFFFF); // حلقة التحميل الخلفية
-static const Color loadingProgressValue = Color(0xFFFFFFFF); // قيمة التحميل
+  // ─── Loading Screen ─────────────────────────────────────
+  static const Color loadingDarkBlue = Color(0xFF003366);
+  static const Color loadingMediumBlue = Color(0xFF005B96);
+  static const Color loadingTextWhite = Color(0xFFFFFFFF);
+  static const Color loadingTextLight = Color(0xCCFFFFFF);
+  static const Color loadingTextFaint = Color(0x66FFFFFF);
+  static const Color loadingProgressTrack = Color(0x3DFFFFFF);
+  static const Color loadingProgressValue = Color(0xFFFFFFFF);
 
-// ─── Personalization Colors ───────────────────────────────
-static const Color personalizationBg       = Color(0xFFF2F3F7);
-static const Color personalizationCard     = Color(0xFFFAFAFC);
-static const Color personalizationSelected = Color(0xFFEEF4FF);
-static const Color summaryCyan             = Color(0xFFD6F5F0);
-static const Color summaryBlue             = Color(0xFFE8F4FF);
-static const Color summaryTextBlue         = Color(0xFF1A4070);
-static const Color summaryLabelBlue        = Color(0xFF5580B0);
-
+  // ─── Personalization ────────────────────────────────────
+  static const Color personalizationBg       = Color(0xFFF2F3F7);
+  static const Color personalizationCard     = Color(0xFFFAFAFC);
+  static const Color personalizationSelected = Color(0xFFEEF4FF);
+  static const Color summaryCyan             = Color(0xFFD6F5F0);
+  static const Color summaryBlue             = Color(0xFFE8F4FF);
+  static const Color summaryTextBlue         = Color(0xFF1A4070);
+  static const Color summaryLabelBlue        = Color(0xFF5580B0);
 }
-=======
+
+// ==========================================================
+// Dark Mode Colors
+// ==========================================================
+class AppColorsDark {
+  AppColorsDark._();
+
+  static const Color primary = Color(0xFF4FC3F7);
+  static const Color secondary = Color(0xFF00E5FF);
+
+  static const Color textPrimary = Color(0xFFE8EDF2);
+  static const Color textSecondary = Color(0xFF94A3B8);
+  static const Color textHint = Color(0xFF64748B);
+
+  static const Color background = Color(0xFF0F1720);
+  static const Color surface = Color(0xFF1E293B);
+  static const Color inputFill = Color(0xFF1A2332);
+
+  static const Color border = Color(0xFF2D3748);
+  static const Color divider = border;
+
+  static const Color tabActive = primary;
+  static const Color tabInactive = Color(0xFF475569);
+
   static const Color success = Color(0xFF22C55E);
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
+
+  static const Color premiumGlassBg = Color(0x331E293B);
+  static const Color premiumGlassBorder = Color(0x4AA0AEC0);
+  static const Color premiumShadowDark = Color(0xFF000000);
+  static const Color premiumShadowPurple = Color(0xFF4C1D95);
+  static const Color premiumShadowCyan = Color(0xFF0E7490);
+
+  static const Color loadingDarkBlue = Color(0xFF001A33);
+  static const Color loadingMediumBlue = Color(0xFF003366);
+  static const Color loadingTextWhite = Color(0xFFFFFFFF);
+  static const Color loadingTextLight = Color(0xCCFFFFFF);
+  static const Color loadingTextFaint = Color(0x66FFFFFF);
+  static const Color loadingProgressTrack = Color(0x3DFFFFFF);
+  static const Color loadingProgressValue = Color(0xFFFFFFFF);
+
+  static const Color personalizationBg       = Color(0xFF1A1F2E);
+  static const Color personalizationCard     = Color(0xFF252B3D);
+  static const Color personalizationSelected = Color(0xFF1A2A4A);
+  static const Color summaryCyan             = Color(0xFF1A3D3A);
+  static const Color summaryBlue             = Color(0xFF1A2D4A);
+  static const Color summaryTextBlue         = Color(0xFFA0C4F0);
+  static const Color summaryLabelBlue        = Color(0xFF7A9FC0);
 }
->>>>>>> 60a7718fa0038509f62c28d28b2dd76b13afb4f6

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 
 class BaseIntroPageWidget extends StatelessWidget {
@@ -113,7 +114,7 @@ Widget _buildCentralIcon() {
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: GoogleFonts.urbanist(
           color: Colors.white,
           fontWeight: FontWeight.w700,
           fontSize: 13,
@@ -130,10 +131,10 @@ Widget _buildCentralIcon() {
     return Text(
       title,
       textAlign: TextAlign.center,
-      style: const TextStyle(
+      style: GoogleFonts.urbanist(
         fontSize: 28,
         fontWeight: FontWeight.w900,
-        color: Color(0xFF1A1A1A),
+        color: const Color(0xFF1A1A1A),
         height: 1.35,
         letterSpacing: -0.5,
       ),
@@ -154,7 +155,7 @@ Widget _buildCentralIcon() {
       child: Text(
         description,
         textAlign: TextAlign.center,
-        style: TextStyle(
+        style: GoogleFonts.urbanist(
           fontSize: 16,
           color: Colors.grey.shade700,
           height: 1.8,

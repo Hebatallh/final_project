@@ -48,12 +48,9 @@ class IntroPageRepository {
         ],
       ),
       backgroundGradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
         colors: [
-          Color(0xFFF8FCFF),
-          Color(0xFFEAF6FF),
-          Color(0xFFFFFFFF),
+          Colors.white,
+          Colors.white,
         ],
       ),
       pageIndex: 0,
@@ -75,12 +72,9 @@ class IntroPageRepository {
         ],
       ),
       backgroundGradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
         colors: [
-          Color(0xFFF2FEFF),
-          Color(0xFFE4FAFC),
-          Color(0xFFFFFFFF),
+          Colors.white,
+          Colors.white,
         ],
       ),
       pageIndex: 1,
@@ -102,12 +96,9 @@ class IntroPageRepository {
         ],
       ),
       backgroundGradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
         colors: [
-          Color(0xFFF3FBFF),
-          Color(0xFFE7F5FF),
-          Color(0xFFFFFFFF),
+          Colors.white,
+          Colors.white,
         ],
       ),
       pageIndex: 2,

@@ -1,15 +1,5 @@
-// import 'dart:ui';
+// GlassCard is no longer used. Kept for reference.
 
-<<<<<<< HEAD
-import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
-import 'package:finalproject/core/theme/app_raduis.dart';
-=======
-// import 'package:flutter/material.dart';
-// import 'package:finalproject/core/theme/app_colors.dart';
-// import 'package:finalproject/core/theme/app_raduis.dart';
-// import 'package:finalproject/core/theme/app_spacing.dart';
->>>>>>> 60a7718fa0038509f62c28d28b2dd76b13afb4f6
 
 // /// ==========================================================
 // /// Glass Card
@@ -65,7 +55,7 @@ import 'package:finalproject/core/theme/app_raduis.dart';
 //     return Border.all(
 //       color:
 //           borderColor ??
-//           Colors.white.withOpacity(0.35),
+//           Colors.white.withValues(alpha: 0.35),
 //       width: borderWidth ?? 1,
 //     );
 //   }
@@ -74,7 +64,7 @@ import 'package:finalproject/core/theme/app_raduis.dart';
 //       boxShadow ??
 //       [
 //         BoxShadow(
-//           color: Colors.black.withOpacity(0.04),
+//           color: Colors.black.withValues(alpha: 0.04),
 //           blurRadius: 30,
 //           spreadRadius: -4,
 //           offset: const Offset(0, 10),
@@ -124,7 +114,7 @@ import 'package:finalproject/core/theme/app_raduis.dart';
 //          backgroundColor:
 //              AppColors.glassDefaultBg.withValues(alpha : 0.78),
 //          borderColor:
-//              Colors.white.withOpacity(0.42),
+//              Colors.white.withValues(alpha: 0.42),
 //          borderWidth: 1,
 //          borderRadius: BorderRadius.circular(34),
 //        );

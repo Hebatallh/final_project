@@ -27,12 +27,12 @@ class ProgressIndicatorWidget extends StatelessWidget {
           decoration: BoxDecoration(
             color: isActive
                 ? color
-                : color.withOpacity(0.25),
+                : color.withValues(alpha: 0.25),
             borderRadius: BorderRadius.circular(20),
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: color.withOpacity(0.4),
+                      color: color.withValues(alpha: 0.4),
                       blurRadius: 10,
                       spreadRadius: 1,
                     )

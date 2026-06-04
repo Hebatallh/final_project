@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
@@ -19,35 +18,36 @@ class ConditionTagWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
-    final tagWidth = isNone ? null : (screenWidth - 48 - 10) / 2;
+    final tagWidth = isNone ? null : (screenWidth - 56 - 14) / 2;
 
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         width: tagWidth,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryBlue.withValues(alpha: 0.07)
-              : AppColors.iceBackground,
-          borderRadius: AppRadius.instance.medium,
+              ? cs.primary.withValues(alpha: 0.07)
+              : Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: AppRadius.smdRadius,
           border: Border.all(
             color: isSelected
-                ? AppColors.primaryBlue
-                : AppColors.border,
+                ? cs.primary
+                : cs.outlineVariant,
             width: isSelected ? 2.0 : 1.5,
           ),
         ),
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: AppTextStyles.instance.bodySmall.copyWith(
-            fontWeight: FontWeight.w500,
+          style: AppTextStyles.instance.bodyMedium.copyWith(
+            fontWeight: FontWeight.w600,
             color: isSelected
-                ? AppColors.primaryBlue
-                : AppColors.darkText,
+                ? cs.primary
+                : cs.onSurface,
           ),
         ),
       ),

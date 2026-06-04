@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import '../login_page/login_page.dart';
+import '../intro/intro_page.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -13,16 +14,6 @@ class SignUpPage extends StatefulWidget {
 class _SignUpPageState extends State<SignUpPage> {
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
-
-  // التدرج اللوني الأساسي للشعار والزر مأخوذ من الهوية البصرية
-  final LinearGradient brandGradient = const LinearGradient(
-    colors: [Color(0xFF0091DA), Color(0xFF00E5FF)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  );
-
-  // لون الخلفية الهادئ المائل للزرقة الخفيفة ليطابق صفحة الانترو
-  final Color backgroundColor = const Color(0xFFF8FAFC);
 
   // العودة لصفحة تسجيل الدخول بالأنيميشن العكسي
 void _navigateToSignIn() {
@@ -52,8 +43,11 @@ void _navigateToSignIn() {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final bgColor = cs.surface;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: bgColor,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -63,9 +57,9 @@ void _navigateToSignIn() {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              backgroundColor,
-              backgroundColor.withValues(alpha: 0.7),
-              Colors.white, // ينتهي باللون الأبيض النقي
+              bgColor,
+              bgColor.withValues(alpha: 0.7),
+              cs.surface, // ينتهي بلون السطح
             ],
           ),
         ),
@@ -111,6 +105,12 @@ void _navigateToSignIn() {
   // MARK: - بناء الأجزاء البرمجية للواجهة (UI Components)
 
   Widget _buildAnimatedLogo() {
+    final cs = Theme.of(context).colorScheme;
+    final gradient = LinearGradient(
+      colors: [cs.primary, const Color(0xFF00E5FF)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    );
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -120,7 +120,7 @@ void _navigateToSignIn() {
           height: 120,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: brandGradient.colors.first.withValues(alpha: 0.08),
+            color: cs.primary.withValues(alpha: 0.08),
           ),
         )
             .animate()
@@ -143,21 +143,21 @@ void _navigateToSignIn() {
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            gradient: brandGradient,
+            gradient: gradient,
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
-                color: brandGradient.colors.first.withValues(alpha: 0.25),
+                color: cs.primary.withValues(alpha: 0.25),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               )
             ],
           ),
-          child: const Center(
+          child: Center(
           child: Icon(
               Symbols.person_add, // أيقونة إضافة مستخدم جديد
               size: 38,
-              color: Colors.white,
+              color: cs.onPrimary,
             ),
           ),
         )
@@ -180,14 +180,15 @@ void _navigateToSignIn() {
   }
 
   Widget _buildHeaderTexts() {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       children: [
-        const Text(
+        Text(
           "Create Account",
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF1A1A1A),
+            color: cs.onSurface,
             letterSpacing: -0.5,
           ),
         ).animate(delay: 200.ms) // تتابع ظهور تالي للشعار
@@ -203,7 +204,7 @@ void _navigateToSignIn() {
           "Sign up to start your journey",
           style: TextStyle(
             fontSize: 14,
-            color: Colors.grey.shade600,
+            color: cs.onSurfaceVariant,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -215,12 +216,13 @@ void _navigateToSignIn() {
   }
 
 
-Widget _buildToggleTabs() {
+  Widget _buildToggleTabs() {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       height: 52,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
+        color: cs.outlineVariant.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -232,7 +234,7 @@ Widget _buildToggleTabs() {
               child: Text(
                 "Sign In",
                 style: TextStyle(
-                    color: Colors.grey.shade600,
+                    color: cs.onSurfaceVariant,
                     fontWeight: FontWeight.w700,
                     fontSize: 14),
               ),
@@ -242,21 +244,21 @@ Widget _buildToggleTabs() {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cs.surface,
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
+                    color: cs.shadow.withValues(alpha: 0.05),
                     blurRadius: 4,
                     offset: const Offset(0, 2),
                   )
                 ],
               ),
               alignment: Alignment.center,
-              child: const Text(
+              child: Text(
                 "Sign Up",
                 style: TextStyle(
-                    color: Color(0xFF1A1A1A),
+                    color: cs.onSurface,
                     fontWeight: FontWeight.w700,
                     fontSize: 14),
               ),
@@ -272,90 +274,67 @@ Widget _buildToggleTabs() {
 
 
   Widget _buildInputFields() {
+    final cs = Theme.of(context).colorScheme;
+    final iconColor = cs.onSurfaceVariant;
+    final hintColor = cs.onSurfaceVariant.withValues(alpha: 0.6);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. حقل اسم المستخدم (Username)
-        const Text(
+        Text(
           "Username",
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
-        ).animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: -0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface),
+        ).animate(delay: 200.ms)
+            .slideX(begin: -0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
         const SizedBox(height: 8),
         _buildTextFieldContainer(
           child: TextFormField(
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: "Enter your username",
-              prefixIcon: Icon(Symbols.person, size: 22, color: Color(0xFF64748B)),
+              prefixIcon: Icon(Symbols.person, size: 22, color: iconColor),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-              hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+              hintStyle: TextStyle(color: hintColor, fontSize: 14),
             ),
           ),
         )
-            .animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: -0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+            .animate(delay: 200.ms)
+            .slideX(begin: -0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
         const SizedBox(height: 18),
 
         // 2. حقل البريد الإلكتروني (Email)
-        const Text(
+        Text(
           "Email",
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
-        )            .animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: 0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface),
+        ).animate(delay: 200.ms)
+            .slideX(begin: 0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
-
-
         const SizedBox(height: 8),
         _buildTextFieldContainer(
           child: TextFormField(
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: "Enter your email",
-              prefixIcon: Icon(Symbols.mail, size: 22, color: Color(0xFF64748B)),
+              prefixIcon: Icon(Symbols.mail, size: 22, color: iconColor),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-              hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+              contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+              hintStyle: TextStyle(color: hintColor, fontSize: 14),
             ),
           ),
         )
-            .animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: -0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
-            .fadeIn(duration: 600.ms), 
+            .animate(delay: 200.ms)
+            .slideX(begin: -0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
+            .fadeIn(duration: 600.ms),
         const SizedBox(height: 18),
-        
+
         // 3. حقل كلمة المرور (Password)
-        const Text(
+        Text(
           "Password",
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
-        ).animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: -0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface),
+        ).animate(delay: 200.ms)
+            .slideX(begin: -0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
         const SizedBox(height: 8),
         _buildTextFieldContainer(
@@ -363,40 +342,29 @@ Widget _buildToggleTabs() {
             obscureText: obscurePassword,
             decoration: InputDecoration(
               hintText: "Create a password",
-              prefixIcon: const Icon(Symbols.lock, size: 22, color: Color(0xFF64748B)),
+              prefixIcon: Icon(Symbols.lock, size: 22, color: iconColor),
               suffixIcon: IconButton(
-                icon: Icon(obscurePassword ? Symbols.visibility : Symbols.
-               visibility_off, size: 22, color: const Color(0xFF64748B)),
+                icon: Icon(obscurePassword ? Symbols.visibility : Symbols.visibility_off, size: 22, color: iconColor),
                 onPressed: () => setState(() => obscurePassword = !obscurePassword),
               ),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-              hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+              hintStyle: TextStyle(color: hintColor, fontSize: 14),
             ),
           ),
         )
-            .animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: -0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+            .animate(delay: 200.ms)
+            .slideX(begin: -0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
 
         const SizedBox(height: 18),
 
         // 4. حقل تأكيد كلمة المرور (Confirm Password)
-        const Text(
+        Text(
           "Confirm Password",
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A)),
-        ).animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: 0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: cs.onSurface),
+        ).animate(delay: 200.ms)
+            .slideX(begin: 0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
         const SizedBox(height: 8),
         _buildTextFieldContainer(
@@ -404,33 +372,29 @@ Widget _buildToggleTabs() {
             obscureText: obscureConfirmPassword,
             decoration: InputDecoration(
               hintText: "Confirm your password",
-              prefixIcon: const Icon(Symbols.lock, size: 22, color: Color(0xFF64748B)),
+              prefixIcon: Icon(Symbols.lock, size: 22, color: iconColor),
               suffixIcon: IconButton(
-                icon: Icon(obscureConfirmPassword ? Symbols.visibility : Symbols.visibility_off, size: 22, color: const Color(0xFF64748B)),
+                icon: Icon(obscureConfirmPassword ? Symbols.visibility : Symbols.visibility_off, size: 22, color: iconColor),
                 onPressed: () => setState(() => obscureConfirmPassword = !obscureConfirmPassword),
               ),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-              hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
+              hintStyle: TextStyle(color: hintColor, fontSize: 14),
             ),
           ),
         )
-            .animate(delay: 200.ms) // تتابع ظهور تالي للشعار
-            .slideX(
-              begin: 0.3,
-              end: 0,
-              duration: 700.ms,
-              curve: Curves.easeOut,
-            )
+            .animate(delay: 200.ms)
+            .slideX(begin: 0.3, end: 0, duration: 700.ms, curve: Curves.easeOut)
             .fadeIn(duration: 600.ms),
       ],
     );
   }
 
   Widget _buildTextFieldContainer({required Widget child}) {
+    final cs = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9).withValues(alpha: 0.7),
+        color: cs.surfaceContainerLow.withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(14),
       ),
       child: child,
@@ -438,25 +402,30 @@ Widget _buildToggleTabs() {
   }
 
   Widget _buildSubmitButton() {
+    final cs = Theme.of(context).colorScheme;
+    final gradient = LinearGradient(
+      colors: [cs.primary, const Color(0xFF00E5FF)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    );
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
       width: double.infinity,
       height: 56,
-      // تصميم الزر المتدرج والمشع بناءً على الكود المرفق بالكامل
       decoration: BoxDecoration(
-        gradient: brandGradient,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: cs.onPrimary.withValues(alpha: 0.18),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: brandGradient.colors.first.withValues(alpha: 0.30), // وهج مشع وناعم سفلي
+            color: cs.primary.withValues(alpha: 0.30),
             blurRadius: 24,
             spreadRadius: 0,
-            offset: const Offset(0, 10), // تأثير الطفو الجمالي
+            offset: const Offset(0, 10),
           ),
         ],
       ),
@@ -472,7 +441,7 @@ Widget _buildToggleTabs() {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.white.withValues(alpha: 0.22),
+                      cs.onPrimary.withValues(alpha: 0.22),
                       Colors.transparent,
                     ],
                   ),
@@ -480,7 +449,7 @@ Widget _buildToggleTabs() {
               ),
             ),
 
-            // لمعة مشعة إضافية ممتدة في الأعلى لتعطي مظهر ثلاثي الأبعاد فخم
+            // لمعة مشعة إضافية ممتدة في الأعلى
             Positioned(
               top: -30,
               left: -20,
@@ -490,33 +459,33 @@ Widget _buildToggleTabs() {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.white.withValues(alpha: 0.15),
-                      Colors.white.withValues(alpha: 0.04),
+                      cs.onPrimary.withValues(alpha: 0.15),
+                      cs.onPrimary.withValues(alpha: 0.04),
                       Colors.transparent,
- ],
+                    ],
                   ),
                 ),
               ),
             ),
 
             // نصوص محتوى الزر الرئيسي والأيقونة المصاحبة
-            const Center(
+            Center(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Sign Up',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: cs.onPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Icon(
                     Icons.arrow_forward_rounded,
-                    color: Colors.white,
+                    color: cs.onPrimary,
                     size: 20,
                   ),
                 ],
@@ -529,10 +498,13 @@ Widget _buildToggleTabs() {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
-                  splashColor: Colors.white.withValues(alpha: 0.10),
-                  highlightColor: Colors.white.withValues(alpha: 0.05),
+                  splashColor: cs.onPrimary.withValues(alpha: 0.10),
+                  highlightColor: cs.onPrimary.withValues(alpha: 0.05),
                   onTap: () {
-                    // اكتب الإجراء هنا عند الضغط على زر تسجيل حساب جديد
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => const IntroPage()),
+                    );
                   },
                 ),
               ),
@@ -542,25 +514,21 @@ Widget _buildToggleTabs() {
       ),
     )
         .animate(delay: 700.ms)
-        .slideY(
-          begin: 0.4,
-          end: 0,
-          duration: const Duration(milliseconds: 700),
-          curve: Curves.easeOutBack, // ارتداد لطيف يحاكي حركة زر الانترو السفلي
-        )
+        .slideY(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutBack)
         .fadeIn(duration: 500.ms);
   }
 
   Widget _buildSwitchToSignIn() {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Text("Already have an account? ", style: TextStyle(color: Colors.grey.shade600, fontSize: 14)),
+        Text("Already have an account? ", style: TextStyle(color: cs.onSurfaceVariant, fontSize: 14)),
         GestureDetector(
           onTap: _navigateToSignIn,
-          child: const Text(
+          child: Text(
             "Sign In",
-            style: TextStyle(color: Color(0xFF0091DA), fontWeight: FontWeight.w700, fontSize: 14),
+            style: TextStyle(color: cs.primary, fontWeight: FontWeight.w700, fontSize: 14),
           ),
         ),
       ],

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 // استدعاء ملفات الـ Design Tokens المركزية والمحدثة
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/core/theme/app_gradients.dart'; // مهم لتوحيد الخلفيات
 
@@ -55,22 +54,20 @@ abstract class BasePage extends StatelessWidget {
     final animatedContent = _buildPageAnimation(content);
 
     return Scaffold(
-      // إذا كانت الخلفية متدرجة نجعل الـ Scaffold شفافاً تماماً ليظهر التدرج خلفه بسلاسة
-      backgroundColor: useBackgroundGradient ? Colors.transparent : AppColors.background,
+      backgroundColor: useBackgroundGradient ? Colors.transparent : Theme.of(context).scaffoldBackgroundColor,
 
       appBar: hasAppBar
           ? AppBar(
               title: Text(
                 screenTitle.isNotEmpty ? screenTitle : appTitle,
-                // تم إصلاح خطأ التسمية واستدعاء الـ displaySmall ولون النصوص الرئيسي
                 style: AppTextStyles.instance.displaySmall.copyWith(
-                  color: AppColors.textPrimary,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               backgroundColor: Colors.transparent,
               elevation: 0,
               centerTitle: true,
-              iconTheme: const IconThemeData(color: AppColors.textPrimary), // توحيد لون سهم العودة
+              iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
             )
           : null,
 

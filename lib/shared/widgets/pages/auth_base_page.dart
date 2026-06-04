@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'base_page.dart'; // تأكدي من مطابقة مسار ملف BasePage الأصلي في مشروعك
+import 'base_page.dart';
 
 abstract class AuthBasePage extends BasePage {
   const AuthBasePage({super.key});

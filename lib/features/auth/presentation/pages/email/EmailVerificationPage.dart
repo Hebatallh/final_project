@@ -16,14 +16,6 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   final List<TextEditingController> _controllers = List.generate(4, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(4, (_) => FocusNode());
 
-  final LinearGradient brandGradient = const LinearGradient(
-    colors: [Color(0xFF0091DA), Color(0xFF00E5FF)],
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-  );
-
-  final Color backgroundColor = const Color(0xFFF8FAFC);
-
   @override
   void dispose() {
     for (var controller in _controllers) {
@@ -47,8 +39,11 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final bgColor = cs.surface;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: bgColor,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -57,9 +52,9 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              backgroundColor,
-              backgroundColor.withValues(alpha: 0.7),
-              Colors.white,
+              bgColor,
+              bgColor.withValues(alpha: 0.7),
+              cs.surface,
             ],
           ),
         ),
@@ -101,6 +96,12 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   // MARK: - بناء الأجزاء البرمجية للواجهة (UI Components)
 
   Widget _buildAnimatedLogo() {
+    final cs = Theme.of(context).colorScheme;
+    final gradient = LinearGradient(
+      colors: [cs.primary, const Color(0xFF00E5FF)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    );
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -110,7 +111,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
           height: 130,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: brandGradient.colors.first.withValues(alpha: 0.08),
+            color: cs.primary.withValues(alpha: 0.08),
           ),
         )
             .animate(onPlay: (controller) => controller.repeat(reverse: true))
@@ -125,21 +126,21 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
           width: 85,
           height: 85,
           decoration: BoxDecoration(
-            gradient: brandGradient,
+            gradient: gradient,
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: brandGradient.colors.first.withValues(alpha: 0.25),
+                color: cs.primary.withValues(alpha: 0.25),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               )
             ],
           ),
-          child: const Center(
+          child: Center(
             child: Icon(
               Symbols.mark_email_unread, // أيقونة بريد غير مقروء/تحقق
               size: 40,
-              color: Colors.white,
+              color: cs.onPrimary,
             ),
           ),
         )
@@ -152,14 +153,15 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Widget _buildHeaderTexts() {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       children: [
-        const Text(
+        Text(
           "Verify Your Email",
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF1A1A1A),
+            color: cs.onSurface,
             letterSpacing: -0.5,
           ),
         ),
@@ -171,7 +173,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
             text: TextSpan(
               style: TextStyle(
                 fontSize: 14,
-                color: Colors.grey.shade600,
+                color: cs.onSurfaceVariant,
                 fontWeight: FontWeight.w500,
                 height: 1.5,
               ),
@@ -179,8 +181,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                 const TextSpan(text: "We have sent a 4-digit verification code to\n"),
                 TextSpan(
                   text: widget.email,
-                  style: const TextStyle(
-                    color: Color(0xFF1A1A1A),
+                  style: TextStyle(
+                    color: cs.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -196,6 +198,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Widget _buildOtpFields() {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: List.generate(4, (index) {
@@ -203,10 +206,10 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F5F9).withValues(alpha: 0.7),
+            color: cs.surfaceContainerLow.withValues(alpha: 0.7),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFE2E8F0),
+              color: cs.outlineVariant,
               width: 1.5,
             ),
           ),
@@ -218,10 +221,10 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
               keyboardType: TextInputType.number,
               textAlign: TextAlign.center,
               maxLength: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1A1A1A),
+                color: cs.onSurface,
               ),
               decoration: const InputDecoration(
                 border: InputBorder.none,
@@ -231,7 +234,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
             ),
           ),
         )
-            .animate(delay: (300 + (index * 100)).ms) // دخول تتابعي (شلال) لكل مربع على حدة لتأثير فخم جداً
+            .animate(delay: (300 + (index * 100)).ms)
             .slideY(begin: 0.3, end: 0, duration: 600.ms, curve: Curves.easeOut)
             .fadeIn(duration: 500.ms);
       }),
@@ -239,21 +242,27 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Widget _buildSubmitButton() {
+    final cs = Theme.of(context).colorScheme;
+    final gradient = LinearGradient(
+      colors: [cs.primary, const Color(0xFF00E5FF)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    );
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
       width: double.infinity,
       height: 56,
       decoration: BoxDecoration(
-        gradient: brandGradient,
+        gradient: gradient,
         borderRadius: BorderRadius.circular(16),
- border: Border.all(
-          color: Colors.white.withValues(alpha: 0.18),
+        border: Border.all(
+          color: cs.onPrimary.withValues(alpha: 0.18),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: brandGradient.colors.first.withValues(alpha: 0.30), // وهج ناعم يطابق الهوية
+            color: cs.primary.withValues(alpha: 0.30),
             blurRadius: 24,
             spreadRadius: 0,
             offset: const Offset(0, 10),
@@ -272,7 +281,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.white.withValues(alpha: 0.22),
+                      cs.onPrimary.withValues(alpha: 0.22),
                       Colors.transparent,
                     ],
                   ),
@@ -290,8 +299,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
-                      Colors.white.withValues(alpha: 0.15),
-                      Colors.white.withValues(alpha: 0.04),
+                      cs.onPrimary.withValues(alpha: 0.15),
+                      cs.onPrimary.withValues(alpha: 0.04),
                       Colors.transparent,
                     ],
                   ),
@@ -300,23 +309,23 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
             ),
 
             // محتوى نص الزر والأيقونة المصاحبة له
-            const Center(
+            Center(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     'Verify Code',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: cs.onPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.4,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Icon(
                     Icons.check_circle_outline_rounded,
-                    color: Colors.white,
+                    color: cs.onPrimary,
                     size: 20,
                   ),
                 ],
@@ -329,8 +338,8 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                 color: Colors.transparent,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
-                  splashColor: Colors.white.withValues(alpha: 0.10),
-                  highlightColor: Colors.white.withValues(alpha: 0.05),
+                  splashColor: cs.onPrimary.withValues(alpha: 0.10),
+                  highlightColor: cs.onPrimary.withValues(alpha: 0.05),
                   onTap: () {
                     // تجميع الرمز المدخل وإرساله للتأكيد
                     String otpCode = _controllers.map((e) => e.text).join();
@@ -349,21 +358,22 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Widget _buildResendSection() {
+    final cs = Theme.of(context).colorScheme;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           "Didn't receive the code? ",
-          style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 14),
         ),
         GestureDetector(
           onTap: () {
             // كود إعادة إرسال الباسورد للبريد هنا
           },
-          child: const Text(
+          child: Text(
             "Resend",
             style: TextStyle(
-              color: Color(0xFF0091DA),
+              color: cs.primary,
               fontWeight: FontWeight.w700,
               fontSize: 14,
             ),

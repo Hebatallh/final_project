@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../input_decoration_atom.dart'; // تأكدي من صحة المسار النسبي لديكِ
 import 'package:finalproject/core/theme/text_styles.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_icon_styles.dart'; // استدعاء ستايل الأيقونات
 
 class AppTextField extends StatelessWidget {
@@ -32,11 +31,11 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       obscureText: obscureText,
       style: AppTextStyles.instance.inputText,
-      cursorColor: AppColors.primary,
+      cursorColor: Theme.of(context).colorScheme.primary,
 
       decoration: InputDecorationAtom.build(
+        context: context,
         hintText: hintText,
-        // تطبيق الـ OOP واستدعاء مقاس 22 ولون الهوية للأيقونة الأمامية من الكلاس المركزي
         prefixIcon: AppIconStyle.instance.authPrefix(prefixIcon),
         suffixIcon: suffixIcon,
       ),

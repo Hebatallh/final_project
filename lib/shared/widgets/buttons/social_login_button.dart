@@ -57,7 +57,6 @@
 //   }
 // }
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/app_icon_styles.dart';
 
@@ -77,15 +76,16 @@ class SocialLoginButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Tooltip(
       message: tooltip ?? '',
       child: Container(
         height: 52,
         decoration: BoxDecoration(
-          color: AppColors.background, // ✅ استخدام AppColors.white بدلاً من surface
-          borderRadius: AppRadius.smdRadius, // ✅ استخدام smdRadius (14px)
+          color: cs.surface,
+          borderRadius: AppRadius.smdRadius,
           border: Border.all(
-            color: AppColors.border, // ✅ استخدام AppColors.border
+            color: cs.outlineVariant,
             width: 1,
           ),
         ),
@@ -98,10 +98,9 @@ class SocialLoginButton extends StatelessWidget {
               borderRadius: AppRadius.smdRadius,
             ),
           ),
-          // ✅ استخدام AppIconStyle.instance.medium مع الإعدادات الموحدة
           child: AppIconStyle.instance.medium(
             icon,
-            color: iconColor ?? AppColors.textPrimary,
+            color: iconColor ?? cs.onSurface,
           ),
         ),
       ),

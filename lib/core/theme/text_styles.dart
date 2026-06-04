@@ -177,9 +177,9 @@ class AppTextStyles implements TextTokens {
   @override
   TextStyle get displaySmall => _base.copyWith(
         fontSize: 28,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.3,
-        height: 1.25,
+        fontWeight: FontWeight.w900,
+        letterSpacing: -0.5,
+        height: 1.35,
       );
 
   // ==========================================================
@@ -229,7 +229,8 @@ class AppTextStyles implements TextTokens {
   TextStyle get bodyLarge => _base.copyWith(
         fontSize: 16,
         fontWeight: FontWeight.w500,
-        height: 1.4,
+        letterSpacing: 0.2,
+        height: 1.8,
       );
 
   @override
@@ -256,8 +257,9 @@ class AppTextStyles implements TextTokens {
 
   @override
   TextStyle get labelLarge => _base.copyWith(
-        fontSize: 14,
-        fontWeight: FontWeight.w600,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.3,
         height: 1.3,
       );
 

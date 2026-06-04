@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
@@ -23,6 +22,7 @@ class GoalCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -30,13 +30,13 @@ class GoalCardWidget extends StatelessWidget {
         curve: Curves.easeInOut,
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryBlue.withValues(alpha: 0.07)
-              : AppColors.iceBackground,
-          borderRadius: AppRadius.instance.card,
+              ? cs.primary.withValues(alpha: 0.07)
+              : Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: AppRadius.lgRadius,
           border: Border.all(
             color: isSelected
-                ? AppColors.primaryBlue
-                : AppColors.border,
+                ? cs.primary
+                : cs.outlineVariant,
             width: isSelected ? 2.0 : 1.5,
           ),
         ),
@@ -45,25 +45,25 @@ class GoalCardWidget extends StatelessWidget {
           children: [
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 52,
-              height: 52,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
                 color: iconBg,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor, size: 26),
+              child: Icon(icon, color: iconColor, size: 32),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
                 name,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.instance.bodySmall.copyWith(
+                style: AppTextStyles.instance.titleLarge.copyWith(
                   fontWeight: FontWeight.w600,
                   color: isSelected
-                      ? AppColors.primaryBlue
-                      : AppColors.darkText,
+                      ? cs.primary
+                      : cs.onSurface,
                 ),
               ),
             ),

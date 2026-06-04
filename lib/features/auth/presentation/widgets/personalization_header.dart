@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 
 /// ==========================================================
 /// Personalization Header
@@ -23,24 +23,24 @@ class PersonalizationHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // ─── Label + Step Number ─────────────────────────
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               'Personalization',
-              style: AppTextStyles.instance.bodySmall.copyWith(
-                color: AppColors.mediumGray,
+              style: AppTextStyles.instance.bodyMedium.copyWith(
+                color: cs.onSurfaceVariant,
                 letterSpacing: 0.3,
               ),
             ),
             Text(
               'Step $currentStep of $totalSteps',
-              style: AppTextStyles.instance.bodySmall.copyWith(
-                color: AppColors.mediumGray,
+              style: AppTextStyles.instance.bodyMedium.copyWith(
+                color: cs.onSurfaceVariant,
                 letterSpacing: 0.3,
               ),
             ),
@@ -48,9 +48,6 @@ class PersonalizationHeader extends StatelessWidget {
         ),
         AppSpacing.instance.verticalXS,
 
-        // ─── Progress Bar (Enhanced) ──────────────────────
-        // Make step progress more accurate:
-        // Step 1 => 0%, Step totalSteps => 100%
         Builder(
           builder: (context) {
             final safeTotal = totalSteps <= 1 ? 1 : totalSteps;
@@ -61,38 +58,35 @@ class PersonalizationHeader extends StatelessWidget {
 
             return Column(
               children: [
-                // Track + Fill with shadow/glow
                 SizedBox(
-                  height: 10,
+                  height: 14,
                   child: Stack(
                     alignment: Alignment.centerLeft,
                     children: [
-                      // Track
                       Container(
-                        height: 10,
+                        height: 14,
                         decoration: BoxDecoration(
-                          color: AppColors.border,
+                          color: cs.outlineVariant,
                           borderRadius: BorderRadius.circular(99),
                         ),
                       ),
-                      // Fill
                       FractionallySizedBox(
                         widthFactor: progress,
                         child: Container(
-                          height: 10,
+                          height: 14,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(99),
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               colors: [
-                                AppColors.primaryBlue,
-                                AppColors.spineGlow,
+                                cs.primary,
+                                cs.secondary,
                               ],
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.spineGlow.withOpacity(0.35),
+                                color: cs.secondary.withValues(alpha: 0.35),
                                 blurRadius: 18,
                                 spreadRadius: 2,
                               ),
@@ -100,14 +94,13 @@ class PersonalizationHeader extends StatelessWidget {
                           ),
                         ),
                       ),
-                      // Soft overlay glow
                       Positioned.fill(
                         child: IgnorePointer(
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  AppColors.spineGlow.withOpacity(0.18),
+                                  cs.secondary.withValues(alpha: 0.18),
                                   Colors.transparent,
                                 ],
                                 begin: Alignment.centerLeft,
@@ -122,7 +115,6 @@ class PersonalizationHeader extends StatelessWidget {
                   ),
                 ),
 
-                // Dots for clearer personalization steps
                 AppSpacing.instance.verticalXS,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -132,14 +124,14 @@ class PersonalizationHeader extends StatelessWidget {
 
                     Color dotColor;
                     if (isActive) {
-                      dotColor = AppColors.spineGlow;
+                      dotColor = cs.secondary;
                     } else if (isCompleted) {
-                      dotColor = AppColors.primaryBlue;
+                      dotColor = cs.primary;
                     } else {
-                      dotColor = AppColors.border;
+                      dotColor = cs.outlineVariant;
                     }
 
-                    final size = isActive ? 10.0 : 8.0;
+                    final size = isActive ? 14.0 : 10.0;
 
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
@@ -152,7 +144,7 @@ class PersonalizationHeader extends StatelessWidget {
                         boxShadow: isActive
                             ? [
                                 BoxShadow(
-                                  color: AppColors.spineGlow.withOpacity(0.35),
+                                  color: cs.secondary.withValues(alpha: 0.35),
                                   blurRadius: 12,
                                 ),
                               ]
@@ -168,13 +160,71 @@ class PersonalizationHeader extends StatelessWidget {
           },
         ),
 
-        // ─── Title ───────────────────────────────────────
-        Text(title, style: AppTextStyles.instance.headlineMedium),
+        Text(title, style: AppTextStyles.instance.displaySmall),
         AppSpacing.instance.verticalXS,
 
-        // ─── Subtitle ────────────────────────────────────
-        Text(subtitle, style: AppTextStyles.instance.bodyMedium),
+        Text(subtitle, style: AppTextStyles.instance.titleLarge),
       ],
+    );
+  }
+}
+
+/// ==========================================================
+/// Personalization Step Scaffold
+/// Scaffold مشترك بين خطوات الـ Personalization
+/// ==========================================================
+class PersonalizationStepScaffold extends StatelessWidget {
+  final int currentStep;
+  final int totalSteps;
+  final String title;
+  final String subtitle;
+  final Widget content;
+  final bool isContinueDisabled;
+  final VoidCallback onContinue;
+  final Widget? bottom;
+
+  const PersonalizationStepScaffold({
+    super.key,
+    required this.currentStep,
+    required this.totalSteps,
+    required this.title,
+    required this.subtitle,
+    required this.content,
+    required this.isContinueDisabled,
+    required this.onContinue,
+    this.bottom,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final sp = AppSpacing.instance;
+    return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PersonalizationHeader(
+                currentStep: currentStep,
+                totalSteps: totalSteps,
+                title: title,
+                subtitle: subtitle,
+              ),
+              Expanded(child: content),
+              if (bottom != null) bottom!,
+              sp.verticalMD,
+              AppButton(
+                text: 'Continue',
+                icon: Icons.chevron_right_rounded,
+                isDisabled: isContinueDisabled,
+                onTap: onContinue,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

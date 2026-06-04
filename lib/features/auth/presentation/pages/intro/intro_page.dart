@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:finalproject/features/auth/presentation/pages/personalization/personalization_step1_page.dart';
 import 'intro_page_model.dart';
 import 'base_intro_page_widget.dart';
-import '../email/EmailVerificationPage.dart';
 
 class IntroPage extends StatefulWidget {
   const IntroPage({super.key});
@@ -39,7 +39,7 @@ class _IntroPageState extends State<IntroPage> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SignInPage()),
+        MaterialPageRoute(builder: (_) => const PersonalizationStep1Page()),
       );
     }
   }
@@ -56,7 +56,7 @@ class _IntroPageState extends State<IntroPage> {
   void _skip() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const SignInPage()),
+      MaterialPageRoute(builder: (_) => const PersonalizationStep1Page()),
     );
   }
 
@@ -109,7 +109,7 @@ class _IntroPageState extends State<IntroPage> {
     ),
     child: Text(
       'Skip',
-      style: TextStyle(
+      style: GoogleFonts.urbanist(
         color: Colors.grey.shade700,
         fontWeight: FontWeight.w600,
         fontSize: 14,
@@ -292,7 +292,7 @@ class _IntroPageState extends State<IntroPage> {
                     _currentIndex == totalPages - 1
                         ? 'Get Started'
                         : 'Continue',
-                    style: const TextStyle(
+                    style: GoogleFonts.urbanist(
                       color: Colors.white,
                       fontSize: 17,
                       fontWeight: FontWeight.w700,

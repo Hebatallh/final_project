@@ -20,15 +20,15 @@ class GlowCircle extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: RadialGradient(
           colors: [
-            color.withOpacity(0.35),
-            color.withOpacity(0.15),
+            color.withValues(alpha: 0.35),
+            color.withValues(alpha: 0.15),
             Colors.transparent,
           ],
           stops: const [0.2, 0.55, 1.0],
         ),
         boxShadow: [
           BoxShadow(
-            color: color.withOpacity(0.25),
+            color: color.withValues(alpha: 0.25),
             blurRadius: 80,
             spreadRadius: 20,
           ),

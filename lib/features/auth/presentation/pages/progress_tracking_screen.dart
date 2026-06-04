@@ -1,28 +1,35 @@
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:finalproject/features/auth/presentation/pages/recommendations_screen.dart';
-import 'package:finalproject/features/auth/presentation/pages/profile_screen.dart';
 import 'package:finalproject/core/theme/size_config.dart';
 
 // ════════════════════════════════════════════════════════════════════════════
 // DESIGN TOKENS
 // ════════════════════════════════════════════════════════════════════════════
 abstract class _Palette {
-  static const bg = Color(0xFFDAEAF7);
   static const surface = Color(0xFFFFFFFF);
   static const primary = Color(0xFF4A8DF4);
   static const accent = Color(0xFF7C4DFF);
   static const success = Color(0xFF10B981);
-  static const warning = Color(0xFFF59E0B);
   static const danger = Color(0xFFEF4444);
   static const text1 = Color(0xFF1A2B4A);
-  static const text2 = Color(0xFF475569);
-  static const text3 = Color(0xFF94A3B8);
   static const border = Color(0xFFE2E8F0);
-  static const cardShadow = Color(0x14000000);
+}
+
+class _T {
+  static Color bg(BuildContext c) => Theme.of(c).scaffoldBackgroundColor;
+  static Color surface(BuildContext c) => Theme.of(c).colorScheme.surface;
+  static Color primary(BuildContext c) => Theme.of(c).colorScheme.primary;
+  static Color accent(BuildContext c) => Theme.of(c).colorScheme.secondary;
+  static Color success(BuildContext c) => Theme.of(c).colorScheme.tertiary;
+  static Color warning(BuildContext c) => Colors.orange;
+  static Color danger(BuildContext c) => Theme.of(c).colorScheme.error;
+  static Color text1(BuildContext c) => Theme.of(c).colorScheme.onSurface;
+  static Color text2(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant;
+  static Color text3(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant.withValues(alpha: 0.6);
+  static Color border(BuildContext c) => Theme.of(c).dividerColor;
+  static Color cardShadow(BuildContext c) => Theme.of(c).colorScheme.shadow.withValues(alpha: 0.08);
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -138,7 +145,7 @@ const _scanHistory = [
 abstract class BaseProgressWidget extends StatelessWidget {
   const BaseProgressWidget({super.key});
 
-  Color get accentColor => _Palette.primary;
+  Color accentColor(BuildContext c) => _T.primary(c);
   EdgeInsets get padding => const EdgeInsets.all(20);
   String get title;
 
@@ -150,14 +157,14 @@ abstract class BaseProgressWidget extends StatelessWidget {
       margin: EdgeInsets.only(bottom: context.sp(16)),
       padding: EdgeInsets.all(context.sp(20)),
       decoration: BoxDecoration(
-        color: _Palette.surface,
+        color: _T.surface(context),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0xFFE5E7EB),
+          color: _T.border(context),
         ),
-        boxShadow: const [
-          BoxShadow(color: _Palette.cardShadow, blurRadius: 20, offset: Offset(0, 4)),
-          BoxShadow(color: _Palette.cardShadow, blurRadius: 6, offset: Offset(0, 2)),
+        boxShadow: [
+          BoxShadow(color: _T.cardShadow(context), blurRadius: 20, offset: Offset(0, 4)),
+          BoxShadow(color: _T.cardShadow(context), blurRadius: 6, offset: Offset(0, 2)),
         ],
       ),
       child: buildContent(context),
@@ -220,18 +227,18 @@ class _ScoreRingWidgetState extends State<_ScoreRingWidget>
                 children: [
                   Text(
                     '${(widget.score * _anim.value).round()}',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.urbanist(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
-                      color: _Palette.text1,
+                      color: _T.text1(context),
                       height: 1,
                     ),
                   ),
                   Text(
                     'Score',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.urbanist(
                       fontSize: 10,
-                      color: _Palette.text3,
+                      color: _T.text3(context),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -266,7 +273,7 @@ class _RingPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    final shader = const LinearGradient(
+    final shader = LinearGradient(
       colors: [_Palette.primary, _Palette.accent],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
@@ -301,7 +308,7 @@ class _TrendBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _isPositive ? _Palette.success : _Palette.danger;
+    final color = _isPositive ? _T.success(context) : _T.danger(context);
     final icon = _isPositive
         ? Icons.arrow_upward_rounded
         : Icons.arrow_downward_rounded;
@@ -312,7 +319,7 @@ class _TrendBadge extends StatelessWidget {
         vertical: small ? 3 : 4,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -320,12 +327,15 @@ class _TrendBadge extends StatelessWidget {
         children: [
           Icon(icon, size: small ? 10 : 12, color: color),
           const SizedBox(width: 2),
-          Text(
-            '${value.abs().toStringAsFixed(1)}%',
-            style: TextStyle(
-              fontSize: small ? 10 : 11,
-              fontWeight: FontWeight.w700,
-              color: color,
+          Flexible(
+            child: Text(
+              '${value.abs().toStringAsFixed(1)}%',
+              style: TextStyle(
+                fontSize: small ? 10 : 11,
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -350,14 +360,14 @@ class _MiniProgressBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(height),
       child: Stack(
         children: [
-          Container(height: height, color: color.withOpacity(0.12)),
+          Container(height: height, color: color.withValues(alpha: 0.12)),
           FractionallySizedBox(
             widthFactor: value.clamp(0, 1),
             child: Container(
               height: height,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [color, color.withOpacity(0.7)],
+                  colors: [color, color.withValues(alpha: 0.7)],
                 ),
                 borderRadius: BorderRadius.circular(height),
               ),
@@ -392,9 +402,9 @@ class _ScoreCard extends BaseProgressWidget {
             children: [
               Text(
                 'Overall Health Score',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.urbanist(
                   fontSize: 13,
-                  color: _Palette.text2,
+                  color: _T.text2(context),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -403,10 +413,10 @@ class _ScoreCard extends BaseProgressWidget {
                 children: [
                   Text(
                     '$score',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.urbanist(
                       fontSize: 36,
                       fontWeight: FontWeight.w800,
-                      color: _Palette.text1,
+                      color: _T.text1(context),
                       height: 1,
                     ),
                   ),
@@ -415,13 +425,13 @@ class _ScoreCard extends BaseProgressWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              _MiniProgressBar(value: score / 100, color: _Palette.primary),
+              _MiniProgressBar(value: score / 100, color: _T.primary(context)),
               const SizedBox(height: 6),
               Text(
                 'Great improvement this month!',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.urbanist(
                   fontSize: 11,
-                  color: _Palette.success,
+                  color: _T.success(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -462,10 +472,10 @@ class _ChartCard extends BaseProgressWidget {
           children: [
             Text(
               'Score Trend',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.urbanist(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: _Palette.text1,
+                color: _T.text1(context),
               ),
             ),
             Row(
@@ -490,9 +500,9 @@ class _ChartCard extends BaseProgressWidget {
           children: data
               .map((d) => Text(
                     d.month,
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.urbanist(
                       fontSize: 10,
-                      color: _Palette.text3,
+                      color: _T.text3(context),
                       fontWeight: FontWeight.w500,
                     ),
                   ))
@@ -524,8 +534,8 @@ class _RangeChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           gradient: selected
-              ? const LinearGradient(
-                  colors: [_Palette.primary, _Palette.accent],
+              ? LinearGradient(
+                  colors: [_T.primary(context), _T.accent(context)],
                 )
               : null,
           color: selected ? null : Colors.transparent,
@@ -533,10 +543,10 @@ class _RangeChip extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.urbanist(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : _Palette.text3,
+            color: selected ? Colors.white : _T.text3(context),
           ),
         ),
       ),
@@ -648,8 +658,8 @@ class _ChartPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            _Palette.primary.withOpacity(0.2),
-            _Palette.primary.withOpacity(0.0),
+            _Palette.primary.withValues(alpha: 0.2),
+            _Palette.primary.withValues(alpha: 0.0),
           ],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
     );
@@ -665,7 +675,7 @@ class _ChartPainter extends CustomPainter {
     canvas.drawPath(
       linePath,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           colors: [_Palette.primary, _Palette.accent],
         ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))
         ..strokeWidth = 2.5
@@ -684,7 +694,7 @@ class _ChartPainter extends CustomPainter {
           pts[i],
           isHovered ? 5 : 3,
           Paint()
-            ..shader = const LinearGradient(
+            ..shader = LinearGradient(
               colors: [_Palette.primary, _Palette.accent],
             ).createShader(Rect.fromCircle(center: pts[i], radius: 8)));
 
@@ -713,7 +723,7 @@ class _ChartPainter extends CustomPainter {
         canvas.drawRRect(
           rect,
           Paint()
-            ..shader = const LinearGradient(
+            ..shader = LinearGradient(
               colors: [_Palette.primary, _Palette.accent],
             ).createShader(rect.outerRect),
         );
@@ -747,10 +757,10 @@ class _MetricsGrid extends BaseProgressWidget {
       children: [
         Text(
           'Health Metrics',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.urbanist(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: _Palette.text1,
+            color: _T.text1(context),
           ),
         ),
         const SizedBox(height: 16),
@@ -802,11 +812,11 @@ class _MetricCardState extends State<_MetricCard>
   Widget build(BuildContext context) {
     final m = widget.metric;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: m.color.withOpacity(0.06),
+        color: m.color.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: m.color.withOpacity(0.15)),
+        border: Border.all(color: m.color.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -819,7 +829,7 @@ class _MetricCardState extends State<_MetricCard>
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: m.color.withOpacity(0.12),
+                  color: m.color.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(m.icon, color: m.color, size: 16),
@@ -834,7 +844,7 @@ class _MetricCardState extends State<_MetricCard>
                 animation: _anim,
                 builder: (_, __) => Text(
                   '${(m.value * _anim.value).round()}${m.unit}',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.urbanist(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     color: m.color,
@@ -845,9 +855,9 @@ class _MetricCardState extends State<_MetricCard>
               const SizedBox(height: 2),
               Text(
                 m.label,
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.urbanist(
                   fontSize: 11,
-                  color: _Palette.text2,
+                  color: _T.text2(context),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -893,10 +903,10 @@ class _ScanHistoryCard extends BaseProgressWidget {
           children: [
             Text(
               'Scan History',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.urbanist(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: _Palette.text1,
+                color: _T.text1(context),
               ),
             ),
             GestureDetector(
@@ -905,13 +915,13 @@ class _ScanHistoryCard extends BaseProgressWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [_Palette.primary, _Palette.accent],
+                  gradient: LinearGradient(
+                    colors: [_T.primary(context), _T.accent(context)],
                   ),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: _Palette.primary.withOpacity(0.3),
+                      color: _T.primary(context).withValues(alpha: 0.3),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -925,7 +935,7 @@ class _ScanHistoryCard extends BaseProgressWidget {
                     const SizedBox(width: 6),
                     Text(
                       'New Scan',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.urbanist(
                         color: Colors.white,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -948,10 +958,10 @@ class _ScanItem extends StatelessWidget {
   const _ScanItem({required this.result});
   final ScanResult result;
 
-  Color get _scoreColor {
-    if (result.score >= 80) return _Palette.success;
-    if (result.score >= 60) return _Palette.warning;
-    return _Palette.danger;
+  Color _scoreColor(BuildContext c) {
+    if (result.score >= 80) return _T.success(c);
+    if (result.score >= 60) return _T.warning(c);
+    return _T.danger(c);
   }
 
   @override
@@ -960,9 +970,9 @@ class _ScanItem extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _Palette.bg,
+        color: _T.bg(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _Palette.border),
+        border: Border.all(color: _T.border(context)),
       ),
       child: Row(
         children: [
@@ -970,16 +980,17 @@ class _ScanItem extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: _scoreColor.withOpacity(0.1),
-              shape: BoxShape.circle,
+              color: _scoreColor(context).withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: _T.border(context)),
             ),
             child: Center(
               child: Text(
                 '${result.score}',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
+                style: GoogleFonts.urbanist(
+                  fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: _scoreColor,
+                  color: _scoreColor(context),
                 ),
               ),
             ),
@@ -989,20 +1000,36 @@ class _ScanItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Row(
+                  children: [
+                    Text(
+                      'Score: ${result.score}',
+                      style: GoogleFonts.urbanist(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: _T.text1(context),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (result.improvement > 0)
+                      _TrendBadge(value: result.improvement, small: true),
+                  ],
+                ),
+                const SizedBox(height: 6),
                 Text(
                   result.date,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.urbanist(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: _Palette.text1,
+                    color: _T.text1(context),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   result.issues.first,
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.urbanist(
                     fontSize: 11,
-                    color: _Palette.text2,
+                    color: _T.text2(context),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -1010,8 +1037,6 @@ class _ScanItem extends StatelessWidget {
               ],
             ),
           ),
-          if (result.improvement > 0)
-            _TrendBadge(value: result.improvement, small: true),
         ],
       ),
     );
@@ -1160,10 +1185,10 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.07),
+                color: Colors.white.withValues(alpha: 0.07),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha: 0.1),
                   width: 1,
                 ),
               ),
@@ -1179,7 +1204,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
               children: [
                 Text(
                   'SpineAI',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.urbanist(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
@@ -1188,7 +1213,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                 ),
                 Text(
                   'Posture Analysis',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.urbanist(
                     fontSize: 11,
                     color: _cyan,
                     fontWeight: FontWeight.w500,
@@ -1208,7 +1233,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
             ),
             child: Text(
               'AI',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.urbanist(
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 color: Colors.white,
@@ -1239,7 +1264,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
-                        color: _cyan.withOpacity(glowOpacity),
+                        color: _cyan.withValues(alpha: glowOpacity),
                         blurRadius: 32,
                         spreadRadius: 2,
                       ),
@@ -1253,7 +1278,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                     color: _darkCard,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: _cyan.withOpacity(0.2),
+                      color: _cyan.withValues(alpha: 0.2),
                       width: 1,
                     ),
                   ),
@@ -1287,9 +1312,9 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                                       end: Alignment.bottomCenter,
                                       colors: [
                                         Colors.transparent,
-                                        _cyan.withOpacity(0.06),
-                                        _cyan.withOpacity(0.12),
-                                        _cyan.withOpacity(0.06),
+                                        _cyan.withValues(alpha: 0.06),
+                                        _cyan.withValues(alpha: 0.12),
+                                        _cyan.withValues(alpha: 0.06),
                                         Colors.transparent,
                                       ],
                                     ),
@@ -1301,15 +1326,15 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                                     gradient: LinearGradient(
                                       colors: [
                                         Colors.transparent,
-                                        _cyan.withOpacity(0.6),
+                                        _cyan.withValues(alpha: 0.6),
                                         _cyan,
-                                        _cyan.withOpacity(0.6),
+                                        _cyan.withValues(alpha: 0.6),
                                         Colors.transparent,
                                       ],
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: _cyan.withOpacity(0.8),
+                                        color: _cyan.withValues(alpha: 0.8),
                                         blurRadius: 6,
                                       ),
                                     ],
@@ -1342,15 +1367,15 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                   children: [
                     Text(
                       'Analyzing...',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.urbanist(
                         fontSize: 12,
-                        color: Colors.white.withOpacity(0.5),
+                        color: Colors.white.withValues(alpha: 0.5),
                         letterSpacing: 0.5,
                       ),
                     ),
                     Text(
                       '${(_analysisProgress * 100).round()}%',
-                      style: GoogleFonts.plusJakartaSans(
+                      style: GoogleFonts.urbanist(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: _cyan,
@@ -1363,7 +1388,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                   borderRadius: BorderRadius.circular(6),
                   child: Container(
                     height: 5,
-                    color: Colors.white.withOpacity(0.07),
+                    color: Colors.white.withValues(alpha: 0.07),
                     child: FractionallySizedBox(
                       alignment: Alignment.centerLeft,
                       widthFactor: _analysisProgress,
@@ -1389,7 +1414,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
         ] else ...[
           Text(
             'Stand straight · Full body visible',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.urbanist(
               fontSize: 13,
               color: Colors.white60,
               letterSpacing: 0.3,
@@ -1414,7 +1439,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: _cyan.withOpacity(0.25 + _pulse.value * 0.2),
+                        color: _cyan.withValues(alpha: 0.25 + _pulse.value * 0.2),
                         blurRadius: 24 + _pulse.value * 12,
                         spreadRadius: 2,
                       ),
@@ -1433,7 +1458,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
           const SizedBox(height: 10),
           Text(
             'TAP TO SCAN',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.urbanist(
               fontSize: 10,
               color: _cyan,
               fontWeight: FontWeight.w700,
@@ -1462,16 +1487,16 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
             height: 64,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: _mint.withOpacity(0.1),
+              color: _mint.withValues(alpha: 0.1),
               border:
-                  Border.all(color: _mint.withOpacity(0.4), width: 1.5),
+                  Border.all(color: _mint.withValues(alpha: 0.4), width: 1.5),
             ),
             child: const Icon(Icons.check_rounded, color: _mint, size: 32),
           ),
           const SizedBox(height: 12),
           Text(
             'Scan Complete',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.urbanist(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: Colors.white,
@@ -1481,9 +1506,9 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
           const SizedBox(height: 4),
           Text(
             'Your posture has been analyzed',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.urbanist(
               fontSize: 12,
-              color: Colors.white.withOpacity(0.4),
+              color: Colors.white.withValues(alpha: 0.4),
             ),
           ),
           const SizedBox(height: 24),
@@ -1492,10 +1517,10 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
             decoration: BoxDecoration(
               color: _darkCard,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: _mint.withOpacity(0.2), width: 1),
+              border: Border.all(color: _mint.withValues(alpha: 0.2), width: 1),
               boxShadow: [
                 BoxShadow(
-                  color: _mint.withOpacity(0.06),
+                  color: _mint.withValues(alpha: 0.06),
                   blurRadius: 24,
                   spreadRadius: 2,
                 ),
@@ -1513,7 +1538,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                       ).createShader(bounds),
                       child: Text(
                         '${result.score}',
-                        style: GoogleFonts.plusJakartaSans(
+                        style: GoogleFonts.urbanist(
                           fontSize: 72,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
@@ -1539,13 +1564,13 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                   padding: const EdgeInsets.symmetric(
                       horizontal: 14, vertical: 5),
                   decoration: BoxDecoration(
-                    color: _mint.withOpacity(0.1),
+                    color: _mint.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _mint.withOpacity(0.3)),
+                    border: Border.all(color: _mint.withValues(alpha: 0.3)),
                   ),
                   child: Text(
                     'Excellent Posture',
-                    style: GoogleFonts.plusJakartaSans(
+                    style: GoogleFonts.urbanist(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: _mint,
@@ -1558,7 +1583,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                   borderRadius: BorderRadius.circular(6),
                   child: Container(
                     height: 6,
-                    color: Colors.white.withOpacity(0.06),
+                    color: Colors.white.withValues(alpha: 0.06),
                     child: FractionallySizedBox(
                       alignment: Alignment.centerLeft,
                       widthFactor: result.score / 100,
@@ -1580,7 +1605,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                             width: 20,
                             height: 20,
                             decoration: BoxDecoration(
-                              color: _mint.withOpacity(0.1),
+                              color: _mint.withValues(alpha: 0.1),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.check_rounded,
@@ -1592,7 +1617,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                               issue,
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.white.withOpacity(0.65),
+                                color: Colors.white.withValues(alpha: 0.65),
                                 height: 1.4,
                               ),
                             ),
@@ -1617,7 +1642,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                 borderRadius: BorderRadius.circular(18),
                 boxShadow: [
                   BoxShadow(
-                    color: _cyan.withOpacity(0.25),
+                    color: _cyan.withValues(alpha: 0.25),
                     blurRadius: 20,
                     offset: const Offset(0, 6),
                   ),
@@ -1626,7 +1651,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
               child: Center(
                 child: Text(
                   'Save Results',
-                  style: GoogleFonts.plusJakartaSans(
+                  style: GoogleFonts.urbanist(
                     color: Colors.white,
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
@@ -1641,9 +1666,9 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
             onTap: widget.onClose,
             child: Text(
               'Discard',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.urbanist(
                 fontSize: 13,
-                color: Colors.white.withOpacity(0.3),
+                color: Colors.white.withValues(alpha: 0.3),
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -1667,7 +1692,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
           height: size,
           child: CustomPaint(
             painter: _CornerPainter(
-              color: const Color(0xFF00D4FF).withOpacity(glowOpacity),
+              color: const Color(0xFF00D4FF).withValues(alpha: glowOpacity),
               thickness: thickness,
             ),
           ),
@@ -1691,7 +1716,7 @@ class _GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.03)
+      ..color = Colors.white.withValues(alpha: 0.03)
       ..strokeWidth = 0.5;
 
     const step = 28.0;
@@ -1733,10 +1758,10 @@ class _AnalysisDotsOverlay extends StatelessWidget {
               height: 10,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFF00D4FF).withOpacity(0.9),
+                color: const Color(0xFF00D4FF).withValues(alpha: 0.9),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF00D4FF).withOpacity(0.6),
+                    color: const Color(0xFF00D4FF).withValues(alpha: 0.6),
                     blurRadius: 8,
                   ),
                 ],
@@ -1779,16 +1804,16 @@ class _AnalysisSteps extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: done
-                      ? const Color(0xFF00F5C4).withOpacity(0.2)
+                      ? const Color(0xFF00F5C4).withValues(alpha: 0.2)
                       : active
-                          ? const Color(0xFF00D4FF).withOpacity(0.2)
-                          : Colors.white.withOpacity(0.05),
+                          ? const Color(0xFF00D4FF).withValues(alpha: 0.2)
+                          : Colors.white.withValues(alpha: 0.05),
                   border: Border.all(
                     color: done
                         ? const Color(0xFF00F5C4)
                         : active
                             ? const Color(0xFF00D4FF)
-                            : Colors.white.withOpacity(0.15),
+                            : Colors.white.withValues(alpha: 0.15),
                     width: 1.5,
                   ),
                 ),
@@ -1806,10 +1831,10 @@ class _AnalysisSteps extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12,
                   color: done
-                      ? const Color(0xFF00F5C4).withOpacity(0.8)
+                      ? const Color(0xFF00F5C4).withValues(alpha: 0.8)
                       : active
-                          ? Colors.white.withOpacity(0.9)
-                          : Colors.white.withOpacity(0.25),
+                          ? Colors.white.withValues(alpha: 0.9)
+                          : Colors.white.withValues(alpha: 0.25),
                   fontWeight: active ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
@@ -1841,7 +1866,7 @@ class _CornerPainter extends CustomPainter {
       Offset.zero,
       Offset(size.width, 0),
       Paint()
-        ..color = color.withOpacity(0.3)
+        ..color = color.withValues(alpha: 0.3)
         ..strokeWidth = thickness * 3
         ..style = PaintingStyle.stroke
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
@@ -1859,11 +1884,11 @@ class _FullBodyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final bodyPaint = Paint()
-      ..color = const Color(0xFF5B8BBD).withOpacity(0.6)
+      ..color = const Color(0xFF5B8BBD).withValues(alpha: 0.6)
       ..style = PaintingStyle.fill;
 
     final highlightPaint = Paint()
-      ..color = _Palette.primary.withOpacity(0.4 + scanProgress * 0.4)
+      ..color = _Palette.primary.withValues(alpha: 0.4 + scanProgress * 0.4)
       ..style = PaintingStyle.fill;
 
     final cx = size.width / 2;
@@ -1897,7 +1922,7 @@ class _FullBodyPainter extends CustomPainter {
         Offset(cx, size.height * 0.16),
         Offset(cx + scanProgress * 5, size.height * 0.52),
         Paint()
-          ..color = _Palette.primary.withOpacity(scanProgress)
+          ..color = _Palette.primary.withValues(alpha: scanProgress)
           ..strokeWidth = 3
           ..strokeCap = StrokeCap.round,
       );
@@ -1961,16 +1986,16 @@ class WeeklyStatsWidget extends StatelessWidget {
           children: [
             Text(
               'Weekly stats',
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.urbanist(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
-                  color: _Palette.text1),
+                  color: _T.text1(context)),
             ),
             GestureDetector(
               onTap: () {},
               child: Text(
                 'See all',
-                style: GoogleFonts.plusJakartaSans(
+                style: GoogleFonts.urbanist(
                     fontSize: 13, color: const Color(0xFF7FA8D4)),
               ),
             ),
@@ -2003,8 +2028,8 @@ class WeeklyStatsWidget extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 10, offset: const Offset(0, 3)),
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4, offset: const Offset(0, 1)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 10, offset: const Offset(0, 3)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 1)),
         ],
       ),
       child: Column(
@@ -2014,13 +2039,13 @@ class WeeklyStatsWidget extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.1),
+                color: iconColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8)),
             child: Icon(icon, color: iconColor, size: 18),
           ),
           const SizedBox(height: 6),
           Text(value,
-              style: GoogleFonts.plusJakartaSans(
+              style: GoogleFonts.urbanist(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: _Palette.text1)),
@@ -2043,10 +2068,10 @@ class BeforeAfterWidget extends StatelessWidget {
       children: [
         Text(
           'Before/after comparison visuals',
-          style: GoogleFonts.plusJakartaSans(
+          style: GoogleFonts.urbanist(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: _Palette.text1),
+              color: _T.text1(context)),
         ),
         const SizedBox(height: 10),
         Row(
@@ -2061,7 +2086,7 @@ class BeforeAfterWidget extends StatelessWidget {
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 8,
                       offset: const Offset(0, 2))
                 ],
@@ -2084,8 +2109,8 @@ class BeforeAfterWidget extends StatelessWidget {
         color: const Color(0xFF1E2A3A),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4)),
-          BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 1)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 1)),
         ],
       ),
       child: ClipRRect(
@@ -2110,7 +2135,7 @@ class BeforeAfterWidget extends StatelessWidget {
               child: Text(
                 isAfter ? 'After' : 'Before',
                 style: TextStyle(
-                    color: Colors.white.withOpacity(0.6),
+                    color: Colors.white.withValues(alpha: 0.6),
                     fontSize: 11,
                     letterSpacing: 0.5),
               ),
@@ -2129,13 +2154,13 @@ class BodySilhouettePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final bodyPaint = Paint()
-      ..color = const Color(0xFF5B8BBD).withOpacity(0.7)
+      ..color = const Color(0xFF5B8BBD).withValues(alpha: 0.7)
       ..style = PaintingStyle.fill;
 
     final spinePaint = Paint()
       ..color = isAfter
-          ? const Color(0xFFE05A7A).withOpacity(0.85)
-          : const Color(0xFF5B8BBD).withOpacity(0.5)
+          ? const Color(0xFFE05A7A).withValues(alpha: 0.85)
+          : const Color(0xFF5B8BBD).withValues(alpha: 0.5)
       ..style = PaintingStyle.fill
       ..strokeWidth = 3;
 
@@ -2275,8 +2300,8 @@ class PostureChartWidget extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.07), blurRadius: 10, offset: const Offset(0, 3)),
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4, offset: const Offset(0, 1)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 10, offset: const Offset(0, 3)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 1)),
         ],
       ),
       child: const Center(
@@ -2291,157 +2316,12 @@ class PostureChartWidget extends StatelessWidget {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
-// BOTTOM NAV (from file 2 — unchanged)
-// ════════════════════════════════════════════════════════════════════════════
-class _BottomNav extends StatelessWidget {
-  const _BottomNav({required this.activeIndex, required this.onTap});
-  final int activeIndex;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: EdgeInsets.only(
-            left: context.sp(8),
-            right: context.sp(8),
-            top: context.sp(8),
-            bottom: MediaQuery.of(context).padding.bottom + context.sp(10),
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.97),
-            border: Border(
-              top: BorderSide(
-                color: const Color(0xFF4A8DF4).withOpacity(0.15),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              _buildNavItem(context, 0, Icons.home_rounded, 'Home'),
-              _buildNavItem(context, 1, Icons.fitness_center_rounded, 'Workout'),
-              _buildScanButton(context),
-              _buildNavItem(context, 3, Icons.bar_chart_rounded, 'Progress'),
-              _buildNavItem(context, 4, Icons.person_rounded, 'Profile'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(BuildContext context, int index, IconData icon, String label) {
-    final isActive = activeIndex == index;
-    return GestureDetector(
-      onTap: () => onTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Indicator dot
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: context.sp(4),
-            height: context.sp(4),
-            margin: EdgeInsets.only(bottom: context.sp(4)),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isActive
-                  ? const Color(0xFF4A8DF4)
-                  : Colors.transparent,
-            ),
-          ),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.all(context.sp(6)),
-            decoration: BoxDecoration(
-              color: isActive
-                  ? const Color(0xFF4A8DF4).withOpacity(0.12)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(context.sp(10)),
-            ),
-            child: Icon(
-              icon,
-              size: context.sp(20),
-              color: isActive
-                  ? const Color(0xFF4A8DF4)
-                  : const Color(0xFF94A3B8),
-            ),
-          ),
-          SizedBox(height: context.sp(3)),
-          Text(
-            label,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: context.sp(10),
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-              color: isActive
-                  ? const Color(0xFF4A8DF4)
-                  : const Color(0xFF94A3B8),
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildScanButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () => onTap(2),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(height: context.sp(8)),
-          Container(
-            width: context.sp(46),
-            height: context.sp(46),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(context.sp(15)),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF4A8DF4), Color(0xFF7C4DFF)],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF4A8DF4).withOpacity(0.35),
-                  blurRadius: context.sp(14),
-                  offset: Offset(0, context.sp(4)),
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.document_scanner_rounded,
-              color: Colors.white,
-              size: context.sp(20),
-            ),
-          ),
-          SizedBox(height: context.sp(7)),
-          Text(
-            'Scan',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: context.sp(10),
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF4A8DF4),
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ════════════════════════════════════════════════════════════════════════════
 // MAIN SCREEN
 // ════════════════════════════════════════════════════════════════════════════
 class ProgressTrackingScreen extends StatefulWidget {
-  const ProgressTrackingScreen({super.key});
+  final bool autoOpenCamera;
+
+  const ProgressTrackingScreen({super.key, this.autoOpenCamera = false});
 
   @override
   State<ProgressTrackingScreen> createState() =>
@@ -2449,11 +2329,18 @@ class ProgressTrackingScreen extends StatefulWidget {
 }
 
 class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
-  final int _activeNavIndex = 3;
   String _selectedRange = '6M';
   bool _showCamera = false;
   List<ScanResult> _scanResults = List.from(_scanHistory);
   int _overallScore = 85;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.autoOpenCamera) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openCamera());
+    }
+  }
 
   void _openCamera() {
     setState(() => _showCamera = true);
@@ -2475,7 +2362,7 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
           'Scan saved! Score: ${result.score}/100',
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
-        backgroundColor: _Palette.success,
+        backgroundColor: _T.success(context),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12)),
@@ -2498,7 +2385,7 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
               borderRadius: BorderRadius.circular(10),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -2509,10 +2396,10 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
           ),
           Text(
             'Progress Tracking',
-            style: GoogleFonts.plusJakartaSans(
+            style: GoogleFonts.urbanist(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: _Palette.text1,
+              color: _T.text1(context),
               letterSpacing: 0.2,
             ),
           ),
@@ -2525,7 +2412,7 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _Palette.bg,
+      backgroundColor: _T.bg(context),
       body: Stack(
         children: [
           SafeArea(
@@ -2564,35 +2451,6 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
                   ),
                 ),
               ],
-            ),
-          ),
-
-          // Bottom Nav
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _BottomNav(
-              activeIndex: _activeNavIndex,
-              onTap: (i) {
-                if (i == 2) {
-                  _openCamera();
-                } else if (i == 0 || i == 1) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const RecommendationsScreen(),
-                    ),
-                  );
-                } else if (i == 4) {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const ProfileScreen(),
-                    ),
-                  );
-                }
-              },
             ),
           ),
 

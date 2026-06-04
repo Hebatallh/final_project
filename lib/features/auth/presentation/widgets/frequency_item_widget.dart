@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
@@ -19,20 +18,21 @@ class FrequencyItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
         decoration: BoxDecoration(
           color: isSelected
-              ? AppColors.primaryBlue.withValues(alpha: 0.07)
-              : AppColors.iceBackground,
-          borderRadius: AppRadius.instance.medium,
+              ? cs.primary.withValues(alpha: 0.07)
+              : Theme.of(context).scaffoldBackgroundColor,
+          borderRadius: AppRadius.smdRadius,
           border: Border.all(
             color: isSelected
-                ? AppColors.primaryBlue
-                : AppColors.border,
+                ? cs.primary
+                : cs.outlineVariant,
             width: isSelected ? 2.0 : 1.5,
           ),
         ),
@@ -44,43 +44,41 @@ class FrequencyItemWidget extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: AppTextStyles.instance.titleLarge.copyWith(
+                    style: AppTextStyles.instance.headlineMedium.copyWith(
                       color: isSelected
-                          ? AppColors.primaryBlue
-                          : AppColors.darkText,
+                          ? cs.primary
+                          : cs.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: 6),
                   Text(
                     description,
-                    style: AppTextStyles.instance.bodyMedium.copyWith(
-                      fontSize: 12,
-                    ),
+                    style: AppTextStyles.instance.bodyLarge,
                   ),
                 ],
               ),
             ),
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
-              width: 20,
-              height: 20,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected
-                    ? AppColors.primaryBlue
+                    ? cs.primary
                     : Colors.transparent,
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.primaryBlue
-                      : AppColors.border,
-                  width: 2,
+                      ? cs.primary
+                      : cs.outlineVariant,
+                  width: 2.5,
                 ),
               ),
               child: isSelected
-                  ? const Center(
+                  ? Center(
                       child: CircleAvatar(
-                        radius: 4,
-                        backgroundColor: Colors.white,
+                        radius: 6,
+                        backgroundColor: cs.onPrimary,
                       ),
                     )
                   : null,

@@ -22,7 +22,7 @@ class FeatureChip extends StatelessWidget {
             color: Colors.grey.shade50,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.grey.withOpacity(0.08),
+              color: Colors.grey.withValues(alpha: 0.08),
             ),
           ),
           child: Icon(

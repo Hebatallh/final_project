@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
-import 'package:finalproject/shared/widgets/buttons/base_page.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 
 /// ==========================================================
 /// Auth Page
@@ -17,7 +17,6 @@ abstract class AuthPage extends BasePage {
   bool get useBackgroundGradient => true;
 
   /// Subtle spine background
-  @override
   String? get backgroundImagePath =>
       'assets/Backgrounds/spine_bg.png';
 
@@ -26,6 +25,9 @@ abstract class AuthPage extends BasePage {
         horizontal: AppSpacing.instance.lg,
         vertical: AppSpacing.instance.xxl,
       );
+
+  /// Top padding for auth content
+  double get topPadding => 0;
 
   /// Main auth page content
   Widget buildAuthBody(BuildContext context);
