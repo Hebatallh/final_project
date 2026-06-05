@@ -1,78 +1,71 @@
-// import 'package:flutter/material.dart';
-
-// class AppAnimations {
-//   AppAnimations._();
-
-//   static const Duration fast = Duration(milliseconds: 150);
-//   static const Duration medium = Duration(milliseconds: 300);
-//   static const Duration slow = Duration(milliseconds: 600);
-//   static const Duration loading = Duration(milliseconds: 1800);
-
-//   static const Curve easeOut = Curves.easeOut;
-//   static const Curve easeInOut = Curves.easeInOut;
-//   static const Curve easeOutCubic = Curves.easeOutCubic;
-//   static const Curve easeInOutCubic = Curves.easeInOutCubic;
-//   static const Curve easeOutBack = Curves.easeOutBack;
-
-//   static const Cubic standardCurve = Cubic(0.4, 0, 0.2, 1);
-//   static const Cubic emphasizeCurve = Cubic(0.2, 0, 0, 1);
-
-//   static Curve get loadingCurve => easeInOutCubic;
-//   static Duration get loadingDuration => loading;
-
-//   static Duration pressScaleDuration = fast;
-//   static Curve pressScaleCurve = easeInOut;
-// }
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 class AppAnimations {
   AppAnimations._();
 
-  // =========================
-  // Default Values (القيم الافتراضية العامة)
-  // =========================
+  // ==========================================
+  // 🌟 القيم الافتراضية المطابقة لأصل الشلال
+  // ==========================================
   static const Duration defaultDuration = Duration(milliseconds: 700);
   static const Curve defaultCurve = Curves.easeOut;
 
-  /// 1. أنميشن مخصص للشعار (صعود هيدروليكي + دوران مرن + وميض دوري مستمر)
-   static Widget logoAnimation({
+  /// 1️⃣ أنميشن مخصص للشعار (صعود هيدروليكي + دوران مرن + وميض دوري مستمر)
+  static Widget logoAnimation({
     required Widget child,
-    double beginSlide = 0.6,   // 👈 الحفاظ على نفس مسافة القذف المحددة في دالتكِ (0.6)
-    double beginRotate = -0.6, // 👈 الحفاظ على نفس زاوية الدوران القوية المحددة في دالتكِ (-0.6)
+    double beginSlide = 0.6,   
+    double beginRotate = -0.6, 
   }) {
     return child
         .animate()
-        // 1️⃣ حركات الدخول الأساسية (تعمل بالتوازي طبق الأصل من دالتكِ المفضلة)
         .slideY(
           begin: beginSlide,
           end: 0,
           duration: const Duration(milliseconds: 850),
-          curve: Curves.easeOutBack, // الارتداد الميكانيكي الفخم والهيدروليكي عند الاستقرار
+          curve: Curves.easeOutBack, 
         )
         .rotate(
           begin: beginRotate,
           end: 0,
           duration: const Duration(milliseconds: 850),
-          curve: Curves.easeOutCubic, // انسيابية الدوران التامة والناعمة
+          curve: Curves.easeOutCubic, 
         )
         .fadeIn(
-          duration: const Duration(milliseconds: 600), // الظهور التدريجي المريح للعين خلال 600 ملي ثانية
+          duration: const Duration(milliseconds: 600), 
         )
-
-        // 2️⃣ الإضافة الاحترافية للـ Shimmer (تعمل تلقائياً وبشكل دوري مستمر بعد استقرار الأيقونة)
         .then() 
         .shimmer(
-          duration: const Duration(milliseconds: 3000), // يمر الطيف الضوئي كل 3 ثوانٍ بنعومة
-          color: Colors.white.withValues(alpha: 0.22),  // كثافة ضوئية متوازنة تبرز فخامة الـ Gradient
-          angle: 0.785, // 🔥 لمسة احترافية: جعل زاوية مرور الوميض مائلة بدقة (45 درجة) كالأصل
-          size: 0.35,   // 🔥 لمسة احترافية: تضييق حزام الوميض ليعطي انعكاس كريستالي حاد فخم جداً
+          duration: const Duration(milliseconds: 3000), 
+          color: Colors.white.withValues(alpha: 0.22),  
+          angle: 0.785, 
+          size: 0.35,   
         );
   }
 
-  /// 2. أنميشن الإزاحة الأفقية (تأثير الدخول من اليمين أو اليسار مع الظهور)
+
+static Widget logoGlowAnimation({
+  required Widget child,
+}) {
+  return child
+      .animate()
+      .slideY(
+        begin: 0.6,
+        end: 0,
+        duration: const Duration(milliseconds: 850),
+        curve: Curves.easeOutBack,
+      )
+      .rotate(
+        begin: -0.9,
+        end: 0,
+        duration: const Duration(milliseconds: 850),
+        curve: Curves.easeOutCubic,
+      )
+      .fadeIn(
+        duration: const Duration(milliseconds: 600),
+      );
+}
+
+  /// 2️⃣ أنميشن الإزاحة الأفقية الموحد (تأثير شلال الدخول الجانبي)
   static Widget slideInX({
     required Widget child,
     required double begin, // -0.3 لليسار، 0.3 لليمين كما في الأصل
@@ -86,10 +79,10 @@ class AppAnimations {
         .fadeIn(duration: const Duration(milliseconds: 600));
   }
 
-  /// 3. أنميشن الإزاحة العمودية (تأثير الشلال الصاعد من الأسفل للأعلى)
+  /// 3️⃣ أنميشن الإزاحة العمودية الموحد (تأثير شلال الصعود الرأسي للأزرار)
   static Widget slideInY({
     required Widget child,
-    required double begin,
+    required double begin, // 0.4 أو 0.3 للصعود
     required Duration delay,
     Duration duration = defaultDuration,
     Curve curve = defaultCurve,
@@ -98,9 +91,9 @@ class AppAnimations {
         .animate(delay: delay)
         .slideY(begin: begin, end: 0, duration: duration, curve: curve)
         .fadeIn(duration: const Duration(milliseconds: 600));
-  }
+  } 
 
-  /// 4. الظهور التدريجي فقط (مثل رابط نسيت كلمة المرور والخط الفاصل)
+  /// 4️⃣ الظهور التدريجي الصامت فقط (بدون حركة إزاحة)
   static Widget fadeIn({
     required Widget child,
     required Duration delay,
@@ -108,4 +101,97 @@ class AppAnimations {
   }) {
     return child.animate(delay: delay).fadeIn(duration: duration);
   }
+
+
+  static Widget headerAnimation({
+  required Widget child,
+  Duration delay = const Duration(milliseconds: 150),
+}) {
+  return child
+      .animate(delay: delay)
+      .slideY(
+        begin: 0.25,
+        end: 0,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutCubic,
+      )
+      .fadeIn(
+        duration: const Duration(milliseconds: 500),
+      );
+}
+
+
+
+static Widget buttonAnimation({
+  required Widget child,
+  Duration delay = const Duration(milliseconds: 400),
+}) {
+  return child
+      .animate(delay: delay)
+      .slideY(
+        begin: 0.35,
+        end: 0,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutBack,
+      )
+      .fadeIn(
+        duration: const Duration(milliseconds: 500),
+      );
+}
+static Widget footerAnimation({
+  required Widget child,
+  Duration delay = const Duration(milliseconds: 500),
+}) {
+  return child
+      .animate(delay: delay)
+      .fadeIn(
+        duration: const Duration(milliseconds: 700),
+      );
+}
+
+
+
+static Widget cardAnimation({
+  required Widget child,
+}) {
+  return child
+      .animate()
+      .scale(
+        begin: const Offset(0.96, 0.96),
+        end: const Offset(1, 1),
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeOutBack,
+      )
+      .fadeIn(
+        duration: const Duration(milliseconds: 500),
+      );
+}
+
+
+
+static Widget pulse({
+  required Widget child,
+}) {
+  return child
+      .animate(
+        onPlay: (controller) => controller.repeat(),
+      )
+      .scale(
+        begin: const Offset(1, 1),
+        end: const Offset(1.04, 1.04),
+        duration: const Duration(milliseconds: 1500),
+      )
+      .then()
+      .scale(
+        begin: const Offset(1.04, 1.04),
+        end: const Offset(1, 1),
+        duration: const Duration(milliseconds: 1500),
+      );
+}
+
+
+  static const Duration buttonScaleDuration = Duration(milliseconds: 140);
+  static const Curve buttonScaleCurve = Curves.easeOutCubic;
+  static const double pressedScale = 0.96;
+  static const double normalScale = 1.0;
 }

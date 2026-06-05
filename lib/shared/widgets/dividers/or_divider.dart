@@ -95,7 +95,7 @@ class OrDivider extends StatelessWidget {
       children: [
         const Expanded(
           child: Divider(
-            color: AppColors.divider,
+            color: AppColors.lightText,
             thickness: 1,
           ),
         ),
@@ -110,7 +110,7 @@ class OrDivider extends StatelessWidget {
         ),
         const Expanded(
           child: Divider(
-            color: AppColors.divider,
+            color: AppColors.lightText,
             thickness: 1,
           ),
         ),

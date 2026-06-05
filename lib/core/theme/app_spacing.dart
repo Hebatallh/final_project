@@ -141,8 +141,7 @@
 // }
 
 
-
-import 'package:flutter/widgets.dart';
+ import 'package:flutter/widgets.dart';
 
 abstract class SpacingTokens {
   double get xs;
@@ -215,19 +214,24 @@ class AppSpacing implements SpacingTokens {
   @override
   SizedBox get verticalXS => const SizedBox(height: xsValue);
   @override
-  SizedBox get verticalSM => const SizedBox(height: smValue);
+  SizedBox get verticalSM => const SizedBox(height: smValue); // تطابق الـ 8 بكسل
   @override
   SizedBox get verticalMD => const SizedBox(height: mdValue);
   @override
   SizedBox get verticalLG => const SizedBox(height: lgValue);
   @override
-  SizedBox get verticalXL => const SizedBox(height: xlValue);
+  SizedBox get verticalXL => const SizedBox(height: xlValue); // تطابق الـ 32 بكسل
   @override
   SizedBox get verticalXXL => const SizedBox(height: xxlValue);
 
-  // قيم مخصصة للحفاظ على أبعاد الصفحة الأصلية حرفياً
+  // 🌟 قيم مخصصة لصفحات المصادقة (Auth Gaps) للحفاظ على أبعاد الصفحة الأصلية حرفياً
+  SizedBox get verticalTopSafeAreaGap => const SizedBox(height: 10);      // تطابق المسافة العلوية 10
+  SizedBox get verticalAuthFormGap => const SizedBox(height: 18);         // تطابق المسافة بين الحقول 18
+  SizedBox get verticalLogoAndTabGap => const SizedBox(height: 20);       // تطابق المسافة 20 بين العناصر
+  SizedBox get verticalToggleToInputGap => const SizedBox(height: 11);    // تعديل لتطابق المسافة 11 الأصلية
+  SizedBox get verticalHeaderToToggleGap => const SizedBox(height: 25);   // تطابق المسافة 25
+  SizedBox get verticalButtonToFooterGap => const SizedBox(height: 35);   // تطابق المسافة 35 في الأسفل
   SizedBox get verticalForgotPasswordGap => const SizedBox(height: 12);
-  SizedBox get verticalToggleToInputGap => const SizedBox(height: 28);
 
   // =========================
   // Horizontal Spaces
@@ -246,12 +250,12 @@ class AppSpacing implements SpacingTokens {
   SizedBox get horizontalXXL => const SizedBox(width: xxlValue);
 
   // =========================
-  // Common Paddings (تم تعديلها لتطابق الأصل بدقة)
+  // Common Paddings (مطابقة للأصل بدقة متناهية)
   // =========================
   
   @override
-  // الصفحة الأصلية تعتمد على حشوة جانبية مقدارها 24 بكسل لراحة العين
-  EdgeInsets get screenPadding => const EdgeInsets.symmetric(horizontal: lgValue, vertical: lgValue);
+  // الحشوة المخصصة لصفحة التسجيل بدقة (حشوة جانبية 24 وعمودية 20)
+  EdgeInsets get screenPadding => const EdgeInsets.symmetric(horizontal: lgValue, vertical: 20.0);
 
   @override
   EdgeInsets get cardPadding => const EdgeInsets.all(lgValue);
@@ -270,8 +274,7 @@ class AppSpacing implements SpacingTokens {
   EdgeInsets get horizontalScreenPadding => const EdgeInsets.symmetric(
         horizontal: lgValue,
       );
-
-  EdgeInsets get verticalScreenPadding => const EdgeInsets.symmetric(
+ EdgeInsets get verticalScreenPadding => const EdgeInsets.symmetric(
         vertical: lgValue,
       );
 

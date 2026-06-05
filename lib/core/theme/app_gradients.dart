@@ -194,8 +194,8 @@ class AppGradients {
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
     colors: [
-      AppColors.primary,
-      AppColors.secondary,
+      AppColors.legacyPrimary,
+      AppColors.legacySecondary,
     ],
   );
 

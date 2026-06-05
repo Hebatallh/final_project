@@ -4,7 +4,7 @@
 // import 'package:finalproject/core/theme/app_colors.dart';
 // import 'package:finalproject/core/theme/text_styles.dart';
 // import 'package:finalproject/core/theme/app_spacing.dart';
-// import 'package:finalproject/shared/widgets/buttons/base_page.dart';
+// import 'package:finalproject/shared/widgets/pages/base_page.dart';
 // import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
 // import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 // import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
@@ -276,7 +276,7 @@
 //             // ─── النص السفلي: "Please wait..." ───
 //             Text(
 //               'Please wait...',
-//               style: AppTextStyles.instance.loadingStatus,
+//               style: AppTextStyles.instance.bodySmall,
 //             ),
 
 //             const SizedBox(height: 8),
@@ -284,7 +284,7 @@
 //             // ─── الإصدار ───
 //             Text(
 //               'v 0.9 BETA',
-//               style: AppTextStyles.instance.loadingVersion,
+//               style: AppTextStyles.instance.headlineMedium,
 //             ),
 
 //             const Spacer(),
@@ -533,7 +533,7 @@
 //               child: Container(
 //                 width: double.infinity,
 //                 height: 4,
-//                 color: AppColors.loadingProgressTrack,
+//                 color: AppColors.legacySecondary,
 //                 child: FractionallySizedBox(
 //                   alignment: Alignment.centerLeft,
 //                   widthFactor: progressAnimation.value,
@@ -554,6 +554,384 @@
 //     );
 //   }
 // }
+
+
+// lib/features/auth/presentation/pages/loading_page.dart
+
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_animations.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
+
+class LoadingPage extends StatefulWidget {
+  const LoadingPage({super.key});
+
+  @override
+  State<LoadingPage> createState() => _LoadingPageState();
+}
+
+class _LoadingPageState extends State<LoadingPage> with TickerProviderStateMixin {
+  late final AnimationController _progressController;
+  late final Animation<double> _progressAnimation;
+  late final AnimationController _ring1Controller;
+  late final AnimationController _ring2Controller;
+  late final AnimationController _ring3Controller;
+  late final AnimationController _pulseController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    );
+    _progressAnimation = CurvedAnimation(
+      parent: _progressController,
+      curve: Curves.easeInOut,
+    );
+    _progressController.forward();
+
+    _ring1Controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 8000),
+    )..repeat();
+    _ring2Controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 5000),
+    )..repeat();
+    _ring3Controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    )..repeat();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _progressController.dispose();
+    _ring1Controller.dispose();
+    _ring2Controller.dispose();
+    _ring3Controller.dispose();
+    _pulseController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return _LoadingView(
+      progressAnimation: _progressAnimation,
+      ring1Controller: _ring1Controller,
+      ring2Controller: _ring2Controller,
+      ring3Controller: _ring3Controller,
+      pulseController: _pulseController,
+    );
+  }
+}
+
+class _LoadingView extends BasePage {
+  final Animation<double> progressAnimation;
+  final AnimationController ring1Controller;
+  final AnimationController ring2Controller;
+  final AnimationController ring3Controller;
+  final AnimationController pulseController;
+
+  const _LoadingView({
+    required this.progressAnimation,
+    required this.ring1Controller,
+    required this.ring2Controller,
+    required this.ring3Controller,
+    required this.pulseController,
+  });
+
+  @override
+  bool get isLoader => true;
+
+  @override
+  Widget buildBody(BuildContext context) {
+    return AppAnimations.fadeIn(
+      delay: 0.ms,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Spacer(flex: 2),
+            _SpineOrbWidget(
+              ring1: ring1Controller,
+              ring2: ring2Controller,
+              ring3: ring3Controller,
+              pulse: pulseController,
+            ),
+            const SizedBox(height: 36),
+            RichText(
+              textAlign: TextAlign.center,
+              text: const TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Spine',
+                    style: TextStyle(
+                      fontFamily: 'Sora',
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'AI',
+                    style: TextStyle(
+ fontFamily: 'Sora',
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primary,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'INTELLIGENT SPINE HEALTH',
+              style: AppTextStyles.instance.labelLarge.copyWith(
+                fontSize: 10,
+                color: Colors.black.withOpacity(0.4),
+                letterSpacing: 2.5,
+              ),
+            ),
+            const Spacer(flex: 3),
+            _AnimatedProgressSection(progressAnimation: progressAnimation),
+            const SizedBox(height: 16),
+            Text(
+              'Please wait...',
+              style: AppTextStyles.instance.bodySmall.copyWith(
+                color: Colors.black.withOpacity(0.7),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'v 0.9 BETA',
+              style: AppTextStyles.instance.headlineMedium.copyWith(
+                color: Colors.white.withOpacity(0.5),
+              ),
+            ),
+            const Spacer(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── دوائر دوارة + أيقونة العمود الفقري ───
+class _SpineOrbWidget extends StatelessWidget {
+  final AnimationController ring1;
+  final AnimationController ring2;
+  final AnimationController ring3;
+  final AnimationController pulse;
+
+  const _SpineOrbWidget({
+    required this.ring1,
+    required this.ring2,
+    required this.ring3,
+    required this.pulse,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 180,
+      height: 180,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          _buildRing(ring1, 180, AppColors.primary.withOpacity(0.18), AppColors.primary),
+          _buildRing(ring2, 140, AppColors.legacyPrimary.withOpacity(0.28), AppColors.legacyPrimary),
+          _buildRing(ring3, 104, AppColors.primary.withOpacity(0.35), AppColors.primary, 6),
+          AnimatedBuilder(
+            animation: pulse,
+            builder: (_, child) {
+              final scale = 1.0 + (pulse.value * 0.06);
+              final glowOpacity = 0.25 + (pulse.value * 0.25);
+              return Transform.scale(
+                scale: scale,
+                child: Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.primary, AppColors.legacyPrimary],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withOpacity(glowOpacity),
+                        blurRadius: 28,
+                        spreadRadius: 4,
+                      ),
+                      BoxShadow(
+                        color: AppColors.legacyPrimary.withOpacity(glowOpacity * 0.6),
+                        blurRadius: 16,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: child,
+                ),
+              );
+            },
+            child: const Center(child: _SpineIconWidget()),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRing(AnimationController controller, double size, Color color, Color dotColor, [double dotSize = 7]) {
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (_, __) => Transform.rotate(
+        angle: controller.value * 2 * math.pi,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: size,
+                height: size,
+ decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: color, width: 1.5),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                child: Container(
+                  width: dotSize,
+                  height: dotSize,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: dotColor,
+                    boxShadow: [
+                      BoxShadow(
+                        color: dotColor.withOpacity(0.8),
+                        blurRadius: 8,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── أيقونة العمود الفقري (فقرات) ───
+class _SpineIconWidget extends StatelessWidget {
+  const _SpineIconWidget();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _vertebra(22),
+        _disc(),
+        _vertebra(20),
+        _disc(),
+        _vertebra(22),
+        _disc(),
+        _vertebra(20),
+      ],
+    );
+  }
+
+  Widget _vertebra(double width) => Container(
+        width: width,
+        height: 5,
+        margin: const EdgeInsets.symmetric(vertical: 0.5),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.95),
+          borderRadius: BorderRadius.circular(2),
+        ),
+      );
+
+  Widget _disc() => Container(
+        width: 14,
+        height: 2.5,
+        margin: const EdgeInsets.symmetric(vertical: 0.5),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.4),
+          borderRadius: BorderRadius.circular(1.5),
+        ),
+      );
+}
+
+// ─── شريط التقدم + النسبة المئوية ───
+class _AnimatedProgressSection extends StatelessWidget {
+  final Animation<double> progressAnimation;
+
+  const _AnimatedProgressSection({required this.progressAnimation});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: progressAnimation,
+      builder: (context, _) {
+        final percent = (progressAnimation.value * 100).toInt();
+        return Column(
+          children: [
+            Text(
+              '$percent%',
+              style: AppTextStyles.instance.displaySmall.copyWith(
+                fontFamily: 'Sora',
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                width: double.infinity,
+                height: 4,
+                color: AppColors.border.withOpacity(0.3),
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: progressAnimation.value,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.primary, AppColors.legacyPrimary],
+                      ),
+                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
 
 
 

@@ -1,25 +1,50 @@
-// lib/features/auth/presentation/controller/register_controller.dart
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:finalproject/core/theme/mixins/loading_guard.dart';
-import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
-import 'package:finalproject/features/auth/presentation/controller/auth_results.dart'; // استيراد الـ Sealed class
+import 'package:flutter/material.dart';
+import 'auth_services.dart';
+import 'auth_results.dart';
+import 'auth_validators.dart';
 
-class RegisterController extends ChangeNotifier with LoadingGuard {
+class RegisterController extends ChangeNotifier {
   final IAuthService _authService;
 
-  // الحالة الحالية
+  RegisterController({IAuthService? authService})
+      : _authService = authService ?? FirebaseAuthService();
+
+  // ==========================================================
+  // 📊 State
+  // ==========================================================
+
   AuthResult<User?> _state = const AuthInitial();
+
   AuthResult<User?> get state => _state;
 
-  RegisterController({IAuthService? authService}) 
-      : _authService = authService ?? FirebaseAuthService();
+  // ==========================================================
+  // 📝 Controllers
+  // ==========================================================
+
+  final TextEditingController usernameController =
+      TextEditingController();
+
+  final TextEditingController emailController =
+      TextEditingController();
+
+  final TextEditingController passwordController =
+      TextEditingController();
+
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
+
+  // ==========================================================
+  // 👁 Password visibility
+  // ==========================================================
 
   bool _passwordObscured = true;
   bool _confirmPasswordObscured = true;
 
   bool get passwordObscured => _passwordObscured;
-  bool get confirmPasswordObscured => _confirmPasswordObscured;
+  bool get confirmPasswordObscured =>
+      _confirmPasswordObscured;
 
   void togglePassword() {
     _passwordObscured = !_passwordObscured;
@@ -27,60 +52,95 @@ class RegisterController extends ChangeNotifier with LoadingGuard {
   }
 
   void toggleConfirmPassword() {
-    _confirmPasswordObscured = !_confirmPasswordObscured;
+    _confirmPasswordObscured =
+        !_confirmPasswordObscured;
     notifyListeners();
   }
 
-  void resetState() {
+  // ==========================================================
+  // 🚀 Register
+  // ==========================================================
+
+  Future<void> register() async {
+    final username = usernameController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+    final confirmPassword =
+        confirmPasswordController.text;
+
+    // Validation
+    final usernameError =
+        AuthValidators.username(username);
+    if (usernameError != null) {
+      _state = AuthFailure(usernameError);
+      notifyListeners();
+      return;
+    }
+
+    final emailError = AuthValidators.email(email);
+    if (emailError != null) {
+      _state = AuthFailure(emailError);
+      notifyListeners();
+      return;
+    }
+
+    final passwordError =
+        AuthValidators.password(password);
+    if (passwordError != null) {
+      _state = AuthFailure(passwordError);
+      notifyListeners();
+      return;
+    }
+
+    if (password != confirmPassword) {
+      _state =
+          const AuthFailure('Passwords do not match.');
+      notifyListeners();
+      return;
+    }
+
+    // Loading
+    _state = const AuthLoading();
+    notifyListeners();
+
+    try {
+      final result =
+          await _authService.signUpWithEmail(
+        username,
+        email,
+        password,
+        confirmPassword,
+      );
+
+      _state = result;
+    } catch (e) {
+      _state = AuthFailure(
+        'Unexpected error: ${e.toString()}',
+      );
+    }
+
+    notifyListeners();
+  }
+
+  // ==========================================================
+  // 🔄 Reset
+  // ==========================================================
+
+  void reset() {
     _state = const AuthInitial();
     notifyListeners();
   }
 
-  /// Register a new account
-Future<void> register({
-  required String name,
-  required String email,
-  required String password,
-  required String confirmPassword,
-}) async {
-  // 1. التحقق محلياً
-  if (password != confirmPassword) {
-    _state = const AuthFailure("Passwords do not match.");
-    notifyListeners();
-    return;
-  }
+  // ==========================================================
+  // 🧹 Dispose
+  // ==========================================================
 
-  _state = const AuthLoading();
-  notifyListeners();
-
-  try {
-    // 2. التواصل مع Firebase مباشرة للحصول على الـ UserCredential (الذي يحتوي على .user)
-    final UserCredential credential = await FirebaseAuth.instance
-        .createUserWithEmailAndPassword(email: email, password: password);
-
-    // 3. هنا نستخدم الكائن الحقيقي من Firebase بأمان
-    if (credential.user != null) {
-      await credential.user!.sendEmailVerification();
-      await FirebaseAuth.instance.signOut();
-      
-      // 4. تحديث الحالة برسالة نجاح واضحة
-      _state = const AuthMessage("Account created! Please check your email to verify.");
-    }
-  } on FirebaseAuthException catch (e) {
-    _state = AuthFailure(_mapAuthError(e.code));
-  } catch (e) {
-    _state = const AuthFailure('An unexpected error occurred.');
-  } finally {
-    notifyListeners();
-  }
-}
-
-  String _mapAuthError(String code) {
-    switch (code) {
-      case 'email-already-in-use': return 'This email is already in use.';
-      case 'invalid-email': return 'Invalid email format.';
-      case 'weak-password': return 'Password is too weak.';
-      default: return 'Registration failed: $code';
-    }
+  @override
+  void dispose() {
+    usernameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
   }
 }

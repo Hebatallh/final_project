@@ -151,7 +151,7 @@ class AuthHeader extends StatelessWidget {
             title,
             textAlign: textAlign,
             style: AppTextStyles.instance.displayMedium.copyWith(
-              color: AppColors.textPrimary,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -166,7 +166,7 @@ class AuthHeader extends StatelessWidget {
             subtitle,
             textAlign: textAlign,
             style: AppTextStyles.instance.bodyMedium.copyWith(
-              color: AppColors.textSecondary,
+              color: AppColors.secondary,
             ),
           ),
         ),

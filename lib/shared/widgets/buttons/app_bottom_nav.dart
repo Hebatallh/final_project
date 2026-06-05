@@ -257,11 +257,13 @@
 //     );
 //   }
 // }
+
+
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_gradients.dart';
 import 'package:finalproject/core/theme/app_shadows.dart';
-import 'package:finalproject/core/theme/app_raduis.dart'; // تم تصحيح مسمى الملف لـ radius
-import 'package:finalproject/core/theme/text_styles.dart'; // تم تصحيح مسمى الملف لـ app_text_styles
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/core/theme/app_icon_styles.dart';
 
 class PrimaryButton extends StatefulWidget {
@@ -284,115 +286,126 @@ class PrimaryButton extends StatefulWidget {
 
 class _PrimaryButtonState extends State<PrimaryButton> {
   bool _isPressed = false;
+  bool _isHovered = false; // للحفاظ على الأنيميشن (اختياري)
 
   void _setPressed(bool value) {
     if (widget.isLoading) return;
     setState(() => _isPressed = value);
   }
 
+  void _setHovered(bool value) {
+    setState(() => _isHovered = value);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedScale(
-      duration: const Duration(milliseconds: 140), // سرعة ارتداد ناعمة ومحاكية للأصل
-      curve: Curves.easeOutCubic,
-      scale: _isPressed ? 0.96 : 1.0, // تأثير انكماش وضغط تفاعلي ممتاز
-      child: Container(
-        width: double.infinity,
-        height: 56, // الارتفاع القياسي الدقيق
-        decoration: BoxDecoration(
-          gradient: AppGradients.brandGradient, // الحفاظ الكامل على ألوان هويتك الأصيلة
-          borderRadius: AppRadius.mdRadius, // انحناء 16 مظهر ناعم وحيوي
-          boxShadow: AppShadows.primaryButton, // الوهج والظل السفلي المشع
-        ),
-        child: ClipRRect(
-          borderRadius: AppRadius.mdRadius, // قص الطبقات الداخلية لمنع تسرب اللمعة خارج الزاوية
-          child: Stack(
-            children: [
-              // 🌟 الطبقة 1: الإضاءة الزجاجية العلوية (Glass Highlight) ليعطي مظهر الـ 3D
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.24), // تدرج أبيض ناعم يعكس الضوء علوياً
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ⚡ الطبقة 2: حزام اللمعة المشع الإضافي في الحافة العلوية (Inner Glow Strike)
-              Positioned(
-                top: -25,
-                left: -20,
-                right: -20,
-                child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.18),
-                        Colors.white.withValues(alpha: 0.03),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // 🎯 الطبقة 3: نصوص محتوى الزر الرئيسي والأيقونة المصاحبة
-              Center(
-                child: widget.isLoading
-                    ? const SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
+    return MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: GestureDetector(
+        onTap: widget.isLoading ? null : widget.onPressed,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOutCubic,
+          scale: _isPressed ? 0.96 : (_isHovered ? 1.02 : 1.0), // تأثير التكبير عند الـ Hover
+          child: Container(
+            width: double.infinity,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: AppGradients.brandGradient,
+              borderRadius: AppRadius.mdRadius,
+              boxShadow: AppShadows.primaryButton,
+            ),
+            child: ClipRRect(
+              borderRadius: AppRadius.mdRadius,
+              child: Stack(
+                children: [
+                  // طبقة الإضاءة الزجاجية العلوية
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withOpacity(0.24),
+                            Colors.transparent,
+                          ],
                         ),
-                      )
-                    : Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.text,
-                            style: AppTextStyles.instance.button.copyWith(
-                              color: Colors.white,
-                              letterSpacing: 0.4,
- ),
-                          ),
-                          if (widget.icon != null) ...[
-                            const SizedBox(width: 8), // المسافة البينية العيارية للسهم
-                            AppIconStyle.instance.small(
-                              widget.icon!,
+                      ),
+                    ),
+                  ),
+
+                  // حزام اللمعة المشع الإضافي
+                  Positioned(
+                    top: -25,
+                    left: -20,
+                    right: -20,
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withOpacity(0.18),
+                            Colors.white.withOpacity(0.03),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // المحتوى
+                  Center(
+                    child: widget.isLoading
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
                               color: Colors.white,
                             ),
-                          ],
-                        ],
-                      ),
-              ),
-
-              // 🌊 الطبقة 4: تأثير الـ Ripple والضغط التفاعلي فوق كل الطبقات بذكاء
-              Positioned.fill(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: widget.isLoading ? null : widget.onPressed,
-                    onTapDown: (_) => _setPressed(true),
-                    onTapUp: (_) => _setPressed(false),
-                    onTapCancel: () => _setPressed(false),
-                    splashColor: Colors.white.withValues(alpha: 0.12),
-                    highlightColor: Colors.white.withValues(alpha: 0.06),
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+widget.text,
+                                style: AppTextStyles.instance.button.copyWith(
+                                  color: Colors.white,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                              if (widget.icon != null) ...[
+                                const SizedBox(width: 8),
+                                AppIconStyle.instance.small(
+                                  widget.icon!,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ],
+                          ),
                   ),
-                ),
+
+                  // طبقة الـ Ripple
+                  Positioned.fill(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: widget.isLoading ? null : widget.onPressed,
+                        splashColor: Colors.white.withOpacity(0.12),
+                        highlightColor: Colors.white.withOpacity(0.06),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

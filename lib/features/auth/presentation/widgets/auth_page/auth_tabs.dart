@@ -59,8 +59,8 @@ class AuthTabs extends StatelessWidget {
             // تطبيق الـ OOP وربط النص بخطوط الهوية الموحدة لحفظ التناسق العريض
             style: AppTextStyles.instance.labelLarge.copyWith(
               color: isSelected
-                  ? AppColors.textPrimary // الأسود الداكن المعتمد للهوية
-                  : AppColors.textSecondary, // الرمادي الفرعي للحالات غير النشطة
+                  ? AppColors.darkText // الأسود الداكن المعتمد للهوية
+                  : AppColors.mediumText, // الرمادي الفرعي للحالات غير النشطة
             ),
           ),
         ),

@@ -64,13 +64,13 @@ abstract class BasePage extends StatelessWidget {
                 screenTitle.isNotEmpty ? screenTitle : appTitle,
                 // تم إصلاح خطأ التسمية واستدعاء الـ displaySmall ولون النصوص الرئيسي
                 style: AppTextStyles.instance.displaySmall.copyWith(
-                  color: AppColors.textPrimary,
+                  color: AppColors.primary,
                 ),
               ),
               backgroundColor: Colors.transparent,
               elevation: 0,
               centerTitle: true,
-              iconTheme: const IconThemeData(color: AppColors.textPrimary), // توحيد لون سهم العودة
+              iconTheme: const IconThemeData(color: AppColors.primary), // توحيد لون سهم العودة
             )
           : null,
 

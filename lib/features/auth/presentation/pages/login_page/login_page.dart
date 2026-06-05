@@ -643,48 +643,49 @@
 //     ).animate(delay: 750.ms).fadeIn(duration: 500.ms);
 //   }
 // }
-
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:provider/provider.dart';
 
-// 1. استدعاء الـ Design Tokens المركزية للمشروع
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_animations.dart';
 
-// 2. استدعاء الطبقة التجريدية المعمارية المخصصة لصفحات الهوية
-import 'package:finalproject/features/auth/presentation/widgets/auth_page/auth_page.dart';
-
-// 3. استدعاء الهيكل والـ Organisms النظيفة المعتمدة
-import 'package:finalproject/features/auth/presentation/widgets/auth_page/auth_shell.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_form.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
-import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart'; // تأكدي من صحة مسارات الأزرار لديكِ
+import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
 import 'package:finalproject/shared/widgets/buttons/social_login_button.dart';
 
-// 4. استدعاء وجهات التنقل المستهدفة
-import 'package:finalproject/features/auth/presentation/pages/intro/intro_page.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_form.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_page/auth_page.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_page/auth_shell.dart';
+
 import 'package:finalproject/features/auth/presentation/pages/Register_page/SignUp.dart';
+import 'package:finalproject/features/auth/presentation/pages/intro/intro_page.dart';
+
+import 'package:finalproject/features/auth/presentation/controller/login_controller.dart';
+import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 
 class SignInPage extends AuthPage {
   const SignInPage({super.key});
 
-  // التحكم بارتفاع الحشوة العلوية للشعار كقيمة افتراضية موروثة
   @override
   double get topPadding => 25;
 
-  // دالة الانتقال الاحترافية من صفحة تسجيل الدخول إلى صفحة التسجيل بالأنيميشن المخصص
   void _navigateToSignUp(BuildContext context) {
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => const SignUpPage(),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const SignUpPage(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          const begin = Offset(1.0, 0.0); // دفع جانبي انسيابي من اليمين لليسار
+          const begin = Offset(1.0, 0.0);
           const end = Offset.zero;
           const curve = Curves.easeInOutCubic;
-          
-          var tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+
+          var tween =
+              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+
           return SlideTransition(
             position: animation.drive(tween),
             child: child,
@@ -697,109 +698,151 @@ class SignInPage extends AuthPage {
 
   @override
   Widget buildAuthBody(BuildContext context) {
-    // حقن هيكل الـ Auth Shell المشترك تلقائياً (الشعار + العناوين الترحيبية + التبويبات)
+    final controller = context.watch<LoginController>();
+
     return AuthShell(
       title: "Welcome Back",
       subtitle: "Sign in to continue your journey",
-      selectedIndex: 0, // الإشارة إلى تبويب تسجيل الدخول كـ Active Tab
+      selectedIndex: 0,
       onTabChanged: (index) {
         if (index == 1) {
-          _navigateToSignUp(context); // الانتقال الفوري لصفحة التسجيل عند النقر على تبويب Sign Up
+          _navigateToSignUp(context);
         }
       },
       child: Column(
         children: [
-          // 1. حقول الإدخال الذكية مع رابط نسيت كلمة المرور (معزولة كـ Organism كامل)
+          /// 🔥 FORM (مربوط فعليًا بالـ controller)
           AuthForm(
-            emailController: TextEditingController(), // يربط لاحقاً بـ الـ Controllers الخاصة بـ Logic/Bloc
-            passwordController: TextEditingController(),
+            emailController: controller.emailController,
+            passwordController: controller.passwordController,
             onForgotPassword: () {
-              // منطق استعادة الحساب لاحقاً
+              // TODO: reset password
             },
           ),
+
+          AppSpacing.instance.verticalXL,
+
+          /// 🔥 BUTTON
+          AppAnimations.buttonAnimation(
+            child: PrimaryButton(
+              text: controller.isLoading ? 'Signing in...' : 'Sign In',
+              icon: Icons.arrow_forward_ios_rounded,
+              onPressed: controller.isLoading
+                  ? null
+                  : () async {
+        final result = await controller.login(
+          controller.emailController.text.trim(),
+          controller.passwordController.text,
+        );
+
+        if (!context.mounted) return;
+
+        result.when(
+          initial: () {},
+          loading: () {},
+          success: (user) {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const IntroPage(),
+              ),
+            );
+          },
+          failure: (message, code) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          },
+              validating: (message) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(message)),
+                );
+              },
+              unauthenticated: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Not authenticated"),
+                  ),
+                );
+              },
+          emailVerificationRequired: (message) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(message)),
+            );
+          },
           
-          const SizedBox(height: 35),
-          
-          // 2. زر الدخول الرئيسي التفاعلي (المحمي بـ Glass Highlight والظل المتوهج كالأصل)
-          PrimaryButton(
-            text: 'Sign In',
-            icon: Icons.arrow_forward_rounded,
-            isLoading: false, // مدعم بجاهزية حالة التحميل
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const IntroPage()),
-              );
+    info: (message) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(message)),
+                );
+              },
+            );
             },
-          ).animate(delay: 550.ms)
-           .slideY(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutBack)
-           .fadeIn(duration: 500.ms),
-          
-          const SizedBox(height: 35),
-          
-          // 3. الخط الفاصل العصري الموحد للـ Design System
-          _buildDivider().animate(delay: 650.ms).fadeIn(duration: 500.ms),
-          
-          AppSpacing.instance.verticalLG, // فراغ 24 بكسل معير هندسياً لراحة العين
- // 4. أزرار التواصل الاجتماعي النظيفة الممنوعة من التكرار البصري
-          _buildSocialButtons().animate(delay: 700.ms)
-                               .slideY(begin: 0.2, end: 0, duration: 600.ms, curve: Curves.easeOut)
-                               .fadeIn(duration: 500.ms),
-          
-          const SizedBox(height: 40),
-          
-          // 5. تذييل الصفحة الذكي للتحويل التفاعلي بنقرات ناعمة خالية من الـ Splash المزعج
-          AuthFooter(
-            text: "Don't have an account? ",
-            actionText: "Sign Up",
-            onTap: () => _navigateToSignUp(context),
-          ).animate(delay: 750.ms).fadeIn(duration: 500.ms),
+            ),
+          ),
+
+          AppSpacing.instance.verticalMD,
+
+          /// 🔥 ERROR UI (اختياري إضافي)
+          if (controller.state is AuthFailure)
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Text(
+                (controller.state as AuthFailure).message,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
+
+          AppSpacing.instance.verticalLG,
+
+          /// divider
+          Row(
+            children: [
+              const Expanded(child: Divider(color: AppColors.border)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'or continue with',
+                  style: AppTextStyles.instance.bodyMedium,
+                ),
+              ),
+              const Expanded(child: Divider(color: AppColors.border)),
+            ],
+          ),
+
+          AppSpacing.instance.verticalMD,
+
+          /// social login
+          Row(
+            children: [
+              Expanded(
+                child: SocialLoginButton(
+                  icon: Symbols.google_home_devices_rounded,
+                  onPressed: () {},
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: SocialLoginButton(
+                  icon: Symbols.brand_awareness,
+                  onPressed: () {},
+                ),
+              ),
+            ],
+          ),
+
+          AppSpacing.instance.verticalXL,
+
+          /// footer
+          AppAnimations.footerAnimation(
+            child: AuthFooter(
+              text: "Don't have an account? ",
+              actionText: "Sign Up",
+              onTap: () => _navigateToSignUp(context),
+            ),
+          ),
         ],
       ),
-    );
-  }
-
-  // MARK: - المكونات البنائية المساعدة الصامتة
-
-  Widget _buildDivider() {
-    return Row(
-      children: [
-        const Expanded(child: Divider(color: AppColors.border, thickness: 1)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(
-            "or continue with",
-            style: AppTextStyles.instance.divider, // استدعاء خط ولون الفواصل المركزي الموحد
-          ),
-        ),
-        const Expanded(child: Divider(color: AppColors.border, thickness: 1)),
-      ],
-    );
-  }
-
-  Widget _buildSocialButtons() {
-    return Row(
-      children: [
-        Expanded(
-          child: SocialLoginButton(
-            icon: Symbols.google_home_devices_rounded,
-            tooltip: 'Google',
-            onPressed: () {
-              // منطق تسجيل دخول جوجل الاحترافي
-            },
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: SocialLoginButton(
-            icon: Symbols.brand_awareness,
-            tooltip: 'Apple',
-            onPressed: () {
-              // منطق تسجيل دخول آبل الاحترافي
-            },
-          ),
-        ),
-      ],
     );
   }
 }

@@ -36,25 +36,28 @@ class AppIconStyle {
   static final AppIconStyle instance = AppIconStyle._();
 
   // =========================
-  // Sizes
+  // Sizes (Design System)
   // =========================
   static const double xs = 16;
   static const double sm = 20;
   static const double md = 24;
   static const double lg = 28;
   static const double xl = 32;
-  static const double xxl = 40; // تم إضافته ليتطابق مع حجم أيقونة الشعار (40)
+  static const double xxl = 40;
 
   // =========================
-  // Colors (semantic)
+  // Colors (Semantic)
   // =========================
   Color get primary => AppColors.primary;
-  Color get secondary => AppColors.textSecondary;
+  Color get secondary => AppColors.lightText;
+  Color get muted => AppColors.inputSuffixIcon;
   Color get disabled => AppColors.border;
   Color get inverse => Colors.white;
+  Color get success => Colors.green;
+  Color get error => Colors.redAccent;
 
   // =========================
-  // Icon builders
+  // Base Icons
   // =========================
   Icon small(IconData icon, {Color? color}) {
     return Icon(icon, size: sm, color: color ?? secondary);
@@ -68,25 +71,96 @@ class AppIconStyle {
     return Icon(icon, size: lg, color: color ?? primary);
   }
 
-  // =========================
-  // Auth-specific icons (تعديل المقاييس لتطابق الأصل بدقة)
-  // =========================
-
-  /// أيقونة البريد الإلكتروني والقفل داخل الحقول (الأصل: 22 ولون رمادي غامق)
-  Icon authPrefix(IconData icon) {
-    return Icon(
-      icon,
-      size: 22, 
-      color: AppColors.textSecondary,
-    );
+  Icon extraLarge(IconData icon, {Color? color}) {
+    return Icon(icon, size: xl, color: color ?? primary);
   }
 
-  /// أيقونة العين لإظهار وإخفاء كلمة المرور (الأصل: 22 ولون رمادي غامق)
-  Icon authVisibility(IconData icon) {
+  // =========================
+  // Auth Icons (Unified Style)
+  // =========================
+
+  Icon email() {
     return Icon(
-      icon,
+      Icons.email_outlined,
       size: 22,
-      color: AppColors.textSecondary,
+      color: muted,
     );
   }
+
+  Icon password() {
+    return Icon(
+      Icons.lock_outline,
+      size: 22,
+      color: muted,
+    );
+  }
+
+  Icon visibility() {
+    return Icon(
+      Icons.visibility_outlined,
+      size: 22,
+      color: muted,
+    );
+  }
+
+  Icon visibilityOff() {
+    return Icon(
+      Icons.visibility_off_outlined,
+      size: 22,
+      color: muted,
+    );
+  }
+
+  // =========================
+  // Status Icons
+  // =========================
+
+  Icon successIcon({double size = 40}) {
+    return Icon(
+      Icons.check_circle_rounded,
+      size: size,
+      color: success,
+    );
+  }
+
+  Icon errorIcon({double size = 40}) {
+    return Icon(
+      Icons.error_rounded,
+      size: size,
+      color: error,
+    );
+  }
+
+  Icon emailVerified({double size = 40}) {
+    return Icon(
+      Icons.mark_email_read_rounded,
+      size: size,
+      color: primary,
+    );
+  }
+
+  Icon loading({double size = 40}) {
+    return Icon(
+      Icons.hourglass_top_rounded,
+      size: size,
+      color: primary,
+    );
+  }
+
+ 
+Icon authPrefix(IconData icon) {
+  return Icon(
+    icon,
+    size: 22,
+    color: muted,
+  );
+} 
+
+Icon authVisibility(IconData icon) {
+  return Icon(
+    icon,
+    size: 22,
+    color: muted,
+  );
+}
 }

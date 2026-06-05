@@ -13,7 +13,7 @@ class InputDecorationAtom {
     return InputDecoration(
       filled: true,
       // التوافق مع التحديث الجديد لكودك الأصلي
-      fillColor: AppColors.inputFill.withValues(alpha: 0.7),
+      fillColor: AppColors.inputBackground.withValues(alpha: 0.7),
 
       hintText: hintText,
       // ربط التلميح بـ OOP الهوية الأصلية بدلاً من رمادي يدوي عشوائي
@@ -43,14 +43,14 @@ class InputDecorationAtom {
       errorBorder: OutlineInputBorder(
         borderRadius: AppRadius.smdRadius,
         borderSide: const BorderSide(
-          color: AppColors.error,
+          color: AppColors.accentBlue,
         ),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: AppRadius.smdRadius,
         borderSide: const BorderSide(
-          color: AppColors.error,
+          color: AppColors.accentBlue,
           width: 1.5,
         ),
       ),
