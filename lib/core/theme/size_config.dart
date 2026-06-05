@@ -1,5 +1,44 @@
 import 'package:flutter/material.dart';
 
+import 'app_colors.dart';
+
+/// Theme-aware color palette for tab screens (profile, progress, etc.).
+extension ScreenColors on BuildContext {
+  ScreenColorPalette get screenColors => ScreenColorPalette(this);
+}
+
+class ScreenColorPalette {
+  final BuildContext _context;
+
+  const ScreenColorPalette(this._context);
+
+  ColorScheme get _cs => Theme.of(_context).colorScheme;
+
+  Color get white => _cs.surface;
+  Color get dark => _cs.onSurface;
+  Color get muted => _cs.onSurfaceVariant;
+  Color get border => _cs.outlineVariant;
+  Color get cardBlue1 => _cs.primary;
+  Color get surface => _cs.surface;
+  Color get red => _cs.error;
+  Color get error => _cs.error;
+
+  Color get bg => _cs.surface;
+  Color get primary => _cs.primary;
+  Color get accent => _cs.secondary;
+  Color get danger => _cs.error;
+  Color get text1 => _cs.onSurface;
+  Color get text2 => _cs.onSurfaceVariant;
+  Color get text3 => AppColors.textHint;
+  Color get textPrimary => _cs.onSurface;
+  Color get textSecondary => _cs.onSurfaceVariant;
+  Color get cardShadow =>
+      _cs.outlineVariant.withValues(alpha: 0.08);
+
+  Color get success => AppColors.success;
+  Color get warning => AppColors.warning;
+}
+
 extension Responsive on BuildContext {
   double get sw => MediaQuery.of(this).size.width;
   double get sh => MediaQuery.of(this).size.height;
