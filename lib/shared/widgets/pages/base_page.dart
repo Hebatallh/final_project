@@ -65,6 +65,7 @@ abstract class BasePage extends StatelessWidget {
           : Theme.of(context).scaffoldBackgroundColor,
       appBar: hasAppBar
           ? AppBar(
+<<<<<<< HEAD
               centerTitle: true,
               backgroundColor: Colors.transparent,
               elevation: 0,
@@ -78,6 +79,19 @@ abstract class BasePage extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
+=======
+              title: Text(
+                screenTitle.isNotEmpty ? screenTitle : appTitle,
+                // تم إصلاح خطأ التسمية واستدعاء الـ displaySmall ولون النصوص الرئيسي
+                style: AppTextStyles.instance.displaySmall.copyWith(
+                  color: AppColors.primary,
+                ),
+              ),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+              iconTheme: const IconThemeData(color: AppColors.primary), // توحيد لون سهم العودة
+>>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
             )
           : null,
       body: useBackgroundGradient

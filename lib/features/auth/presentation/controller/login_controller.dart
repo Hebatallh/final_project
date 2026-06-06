@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'auth_controller.dart';
+import 'auth_results.dart';
+import 'auth_validators.dart';
+
+class LoginController extends AuthController {
+  // Controllers الخاصة بالنموذج
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+
+  bool _isObscured = true;
+
+  bool get isObscured => _isObscured;
+
+  /// تبديل إظهار/إخفاء كلمة المرور
+  void togglePassword() {
+    _isObscured = !_isObscured;
+    notifyListeners();
+  }
+
+  /// تسجيل الدخول
+  Future<AuthResult<User?>> login(
+    String email,
+    String password,
+  ) async {
+    // التحقق المحلي من المدخلات
+    final String? emailError = AuthValidators.loginEmail(email);
+    final String? passwordError = AuthValidators.loginPassword(password);
+
+    if (emailError != null || passwordError != null) {
+      state = AuthFailure<User?>(
+        emailError ?? passwordError!,
+      );
+      notifyListeners();
+      return state;
+    }
+
+    // استدعاء Firebase عبر AuthController
+    await signIn(
+      email.trim(),
+      password,
+    );
+
+    return state;
+  }
+
+  /// هل يحتاج المستخدم لتفعيل البريد الإلكتروني؟
+  bool get needsEmailVerification =>
+      state is AuthEmailVerificationRequired<User?>;
+
+  /// تنظيف الموارد
+  @override
+  void dispose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.dispose();
+  }
+}

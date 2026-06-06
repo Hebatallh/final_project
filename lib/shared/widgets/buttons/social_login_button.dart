@@ -100,7 +100,11 @@ class SocialLoginButton extends StatelessWidget {
           ),
           child: AppIconStyle.instance.medium(
             icon,
+<<<<<<< HEAD
             color: iconColor ?? cs.onSurface,
+=======
+            color: iconColor ?? AppColors.inputSuffixIcon,
+>>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
           ),
         ),
       ),

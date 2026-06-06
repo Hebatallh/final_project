@@ -66,17 +66,18 @@ import 'package:finalproject/core/theme/app_spacing.dart';
 // استدعاء المكونات والـ Widgets الذكية التابعة لمنظومة الـ Atomic المستقرة
 import 'package:finalproject/shared/widgets/inputs/molecules/app_text_field.dart';
 import 'package:finalproject/shared/widgets/inputs/molecules/auth_password_field.dart';
+import 'package:finalproject/shared/widgets/Links/fogot_password.dart';
 
 class AuthForm extends StatelessWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
-  final VoidCallback? onForgotPassword;
+  final VoidCallback onForgotPassword;
 
   const AuthForm({
     super.key,
     required this.emailController,
     required this.passwordController,
-    this.onForgotPassword,
+    required this.onForgotPassword,
   });
 
   @override
@@ -88,7 +89,7 @@ class AuthForm extends StatelessWidget {
         Text(
           "Email",
           // تم تنظيف الـ copyWith اليدوي والاعتماد على الـ OOP النظيف الموحد
-          style: AppTextStyles.instance.titleMedium.copyWith(color: AppColors.textPrimary),
+          style: AppTextStyles.instance.titleMedium.copyWith(color: AppColors.primary),
         ),
 
         const SizedBox(height: 8),
@@ -105,7 +106,7 @@ class AuthForm extends StatelessWidget {
         // ================= PASSWORD =================
         Text(
           "Password",
-          style: AppTextStyles.instance.titleMedium.copyWith(color: AppColors.textPrimary),
+          style: AppTextStyles.instance.titleMedium.copyWith(color: AppColors.primary),
         ),
 
         const SizedBox(height: 8),
@@ -118,22 +119,8 @@ class AuthForm extends StatelessWidget {
         AppSpacing.instance.verticalForgotPasswordGap, // استبدال SizedBox(height: 14) بالفراغ المخصص بدقة لرابط التذكير
 
         // ================= FORGOT PASSWORD =================
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: onForgotPassword,
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              overlayColor: Colors.transparent,
-              splashFactory: NoSplash.splashFactory, // إزالة تأثير الـ Splash المزعج للروابط كالأصل تماماً
-            ),
-            child: Text(
-              "Forgot password?",
-              // تم ربطه بـ Token الروابط المركزي للتطبيق للحفاظ على نوع الخط والوزن واللون الأصيل
-              style: AppTextStyles.instance.link.copyWith(fontSize: 13),
-            ),
-          ),
-        ),
+      ForgotPassword(onTap: onForgotPassword,
+      )
       ],
     );
   }

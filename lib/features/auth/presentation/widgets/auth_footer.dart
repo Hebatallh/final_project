@@ -25,7 +25,7 @@ class AuthFooter extends StatelessWidget {
           text,
           // تم إصلاح خطأ التسمية واستدعاء الـ textSecondary الأصيل مع الحفاظ على مقاس الـ Token
           style: AppTextStyles.instance.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+            color: AppColors.lightText,
           ),
         ),
 
