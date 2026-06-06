@@ -204,7 +204,7 @@ class AppGradients {
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
-      Color(0xFFF8FCFF),
+      Color(0xFFFEFEFE),
       AppColors.background,
     ],
   );

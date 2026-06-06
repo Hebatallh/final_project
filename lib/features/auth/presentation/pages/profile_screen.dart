@@ -1,36 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
 import 'package:finalproject/core/theme/size_config.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/core/theme/theme_controller.dart';
+import 'package:finalproject/shared/widgets/backgrounds/background_gradient.dart';
+import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
 
-// ─────────────────────────────────────────────
-// COLORS
-// ─────────────────────────────────────────────
-class _C {
-  static Color bg(BuildContext c) => Theme.of(c).scaffoldBackgroundColor;
-  static Color white(BuildContext c) => Theme.of(c).colorScheme.surface;
-  static Color dark(BuildContext c) => Theme.of(c).colorScheme.onSurface;
-  static Color muted(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant;
-  static Color border(BuildContext c) => Theme.of(c).dividerColor;
-  static Color cardBlue1(BuildContext c) => Theme.of(c).colorScheme.primary;
-  static Color surface(BuildContext c) => Theme.of(c).colorScheme.surface;
-  static Color red(BuildContext c) => Theme.of(c).colorScheme.error;
-}
-
-// ─────────────────────────────────────────────
-// MODELS
-// ─────────────────────────────────────────────
 class SettingItem {
   final IconData icon;
   final String title;
   final String? subtitle;
   final Color? iconColor;
   final VoidCallback onTap;
-
   const SettingItem({
     required this.icon,
     required this.title,
@@ -44,7 +27,6 @@ class StatItem {
   final String value;
   final String label;
   final bool highlighted;
-
   const StatItem({
     required this.value,
     required this.label,
@@ -58,106 +40,162 @@ class SettingsSection {
   const SettingsSection({required this.label, required this.items});
 }
 
-// ─────────────────────────────────────────────
-// CONTROLLER
-// ─────────────────────────────────────────────
 class ProfileController extends ChangeNotifier {
-
-  // ─── Firebase User ───────────────────────────
   final User? _firebaseUser = FirebaseAuth.instance.currentUser;
 
-  // ─── Guest Check ─────────────────────────────
-  bool get isGuest =>
-      _firebaseUser == null || _firebaseUser.isAnonymous;
-
-  // ─── User Data من Firebase مباشرة ────────────
-  String get userName {
-    if (isGuest) return 'Guest User';
-    return _firebaseUser?.displayName ??
-        _firebaseUser?.email?.split('@').first ??
-        'User';
-  }
-
-  String get userEmail {
-    if (isGuest) return 'Not signed in';
-    return _firebaseUser?.email ?? '';
-  }
-
+  bool get isGuest => _firebaseUser == null || _firebaseUser.isAnonymous;
+  String get userName => isGuest
+      ? 'Guest User'
+      : _firebaseUser?.displayName ??
+            _firebaseUser?.email?.split('@').first ??
+            'User';
+  String get userEmail =>
+      isGuest ? 'Not signed in' : _firebaseUser?.email ?? '';
   String get userInitials {
     if (isGuest) return 'G';
-    final name = userName;
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) {
-      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    }
+    final name = userName.trim();
+    final parts = name.split(' ');
+    if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     return name.isNotEmpty ? name[0].toUpperCase() : 'U';
   }
 
   bool get isEmailVerified => _firebaseUser?.emailVerified ?? false;
-  String get plan        => isGuest ? 'GUEST' : 'PREMIUM PLAN';
-  String get memberSince => _getMemberSince();
-  String get cacheSize   => '124 MB';
-  String get appVersion  => '1.2.0 (Stable Build)';
-
-  String _getMemberSince() {
+  String get plan => isGuest ? 'GUEST' : 'PREMIUM PLAN';
+  String get memberSince {
     if (isGuest) return '';
     final created = _firebaseUser?.metadata.creationTime;
     if (created == null) return '';
-    const months = ['Jan','Feb','Mar','Apr','May','Jun',
-                    'Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return 'Since ${months[created.month - 1]} ${created.year}';
   }
 
-  // ─── Toggle State ────────────────────────────
+  String get cacheSize => '124 MB';
+  String get appVersion => '1.2.0 (Stable Build)';
+
   bool _notificationsOn = true;
-
   bool get notificationsOn => _notificationsOn;
+  void toggleNotifications() {
+    _notificationsOn = !_notificationsOn;
+    notifyListeners();
+  }
 
-  void toggleNotifications() { _notificationsOn = !_notificationsOn; notifyListeners(); }
-
-  // ─── Stats ───────────────────────────────────
   List<StatItem> get stats => const [
     StatItem(value: '12', label: 'TOTAL\nSCANS'),
     StatItem(value: '85', label: 'HEALTH\nSCORE', highlighted: true),
-    StatItem(value: '6',  label: 'MONTH\nSTREAK'),
+    StatItem(value: '6', label: 'MONTH\nSTREAK'),
   ];
 
-  // ─── Settings Sections ───────────────────────
   List<SettingsSection> buildSections(BuildContext context) => [
-    SettingsSection(label: 'ACCOUNT SETTINGS', items: [
-      SettingItem(icon: Icons.person_outline_rounded,   title: 'Personal Information', subtitle: 'Name, email, phone',       onTap: () {}),
-      SettingItem(icon: Icons.credit_card_rounded,      title: 'Subscription',         subtitle: 'Manage your current plan', onTap: () {}),
-    ]),
-    SettingsSection(label: 'PREFERENCES', items: [
-      SettingItem(icon: Icons.shield_outlined,          title: 'Privacy & Security',   subtitle: 'Manage your private data', onTap: () {}),
-    ]),
-    SettingsSection(label: 'SUPPORT', items: [
-      SettingItem(icon: Icons.help_outline_rounded,     title: 'Help Center',          subtitle: 'FAQs and guides',          onTap: () {}),
-      SettingItem(icon: Icons.description_outlined,     title: 'Terms of Service',                                           onTap: () {}),
-    ]),
-    SettingsSection(label: 'CONNECTED APPS', items: [
-      SettingItem(icon: Icons.watch_outlined,           title: 'Wearable Devices',     subtitle: 'Sync data from your watch',onTap: () {}),
-      SettingItem(icon: Icons.favorite_outline_rounded, title: 'Apple Health / Google Fit', subtitle: 'Integrated health metrics', iconColor: _C.red(context), onTap: () {}),
-    ]),
-    SettingsSection(label: 'DATA MANAGEMENT', items: [
-      SettingItem(icon: Icons.file_download_outlined,   title: 'Export Data (PDF/CSV)',                                      onTap: () {}),
-      SettingItem(icon: Icons.delete_outline_rounded,   title: 'Clear Cache',                                               onTap: () {}),
-    ]),
-    SettingsSection(label: 'ABOUT', items: [
-      SettingItem(icon: Icons.auto_awesome_rounded,     title: "What's New",                                                onTap: () {}),
-      SettingItem(icon: Icons.policy_outlined,          title: 'Privacy Policy',                                            onTap: () {}),
-    ]),
+    SettingsSection(
+      label: 'ACCOUNT SETTINGS',
+      items: [
+        SettingItem(
+          icon: Icons.person_outline_rounded,
+          title: 'Personal Information',
+          subtitle: 'Name, email, phone',
+          onTap: () {},
+        ),
+        SettingItem(
+          icon: Icons.credit_card_rounded,
+          title: 'Subscription',
+          subtitle: 'Manage your current plan',
+          onTap: () {},
+        ),
+      ],
+    ),
+    SettingsSection(
+      label: 'PREFERENCES',
+      items: [
+        SettingItem(
+          icon: Icons.shield_outlined,
+          title: 'Privacy & Security',
+          subtitle: 'Manage your private data',
+          onTap: () {},
+        ),
+      ],
+    ),
+    SettingsSection(
+      label: 'SUPPORT',
+      items: [
+        SettingItem(
+          icon: Icons.help_outline_rounded,
+          title: 'Help Center',
+          subtitle: 'FAQs and guides',
+          onTap: () {},
+        ),
+        SettingItem(
+          icon: Icons.description_outlined,
+          title: 'Terms of Service',
+          onTap: () {},
+        ),
+      ],
+    ),
+    SettingsSection(
+      label: 'CONNECTED APPS',
+      items: [
+        SettingItem(
+          icon: Icons.watch_outlined,
+          title: 'Wearable Devices',
+          subtitle: 'Sync data from your watch',
+          onTap: () {},
+        ),
+        SettingItem(
+          icon: Icons.favorite_outline_rounded,
+          title: 'Apple Health / Google Fit',
+          subtitle: 'Integrated health metrics',
+          iconColor: context.screenColors.red,
+          onTap: () {},
+        ),
+      ],
+    ),
+    SettingsSection(
+      label: 'DATA MANAGEMENT',
+      items: [
+        SettingItem(
+          icon: Icons.file_download_outlined,
+          title: 'Export Data (PDF/CSV)',
+          onTap: () {},
+        ),
+        SettingItem(
+          icon: Icons.delete_outline_rounded,
+          title: 'Clear Cache',
+          onTap: () {},
+        ),
+      ],
+    ),
+    SettingsSection(
+      label: 'ABOUT',
+      items: [
+        SettingItem(
+          icon: Icons.auto_awesome_rounded,
+          title: "What's New",
+          onTap: () {},
+        ),
+        SettingItem(
+          icon: Icons.policy_outlined,
+          title: 'Privacy Policy',
+          onTap: () {},
+        ),
+      ],
+    ),
   ];
 
-  // ─── Logout ──────────────────────────────────
-  Future<void> logout() async {
-    await FirebaseAuth.instance.signOut();
-  }
+  Future<void> logout() async => FirebaseAuth.instance.signOut();
 }
 
-// ─────────────────────────────────────────────
-// SCREEN
-// ─────────────────────────────────────────────
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -165,28 +203,36 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => ProfileController(),
-      child: const _ProfileView(),
+      child: const _ProfileBody(),
     );
   }
 }
 
-class _ProfileView extends StatelessWidget {
-  const _ProfileView();
+class _ProfileBody extends StatelessWidget {
+  const _ProfileBody();
 
-  void _showLogoutDialog(BuildContext context) {
+  static void _showLogoutDialog(BuildContext context) {
+    final sc = context.screenColors;
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(context.sp(20))),
-        title: Text('Log Out',
-            style: GoogleFonts.urbanist(fontWeight: FontWeight.bold)),
-        content: Text('Are you sure you want to log out?',
-            style: GoogleFonts.urbanist(color: _C.muted(context))),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.sp(20)),
+        ),
+        title: Text('Log Out', style: AppTextStyles.instance.titleLarge),
+        content: Text(
+          'Are you sure you want to log out?',
+          style: AppTextStyles.instance.bodyMedium.copyWith(color: sc.muted),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel',
-                style: GoogleFonts.urbanist(color: _C.muted(context))),
+            child: Text(
+              'Cancel',
+              style: AppTextStyles.instance.bodyMedium.copyWith(
+                color: sc.muted,
+              ),
+            ),
           ),
           TextButton(
             onPressed: () async {
@@ -200,222 +246,11 @@ class _ProfileView extends StatelessWidget {
                 );
               }
             },
-            child: Text('Log Out',
-                style: GoogleFonts.urbanist(
-                    color: _C.red(context), fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ctrl = context.watch<ProfileController>();
-
-    return Scaffold(
-      backgroundColor: _C.bg(context),
-      body: Stack(
-        children: [
-          const _Background(),
-          SafeArea(
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(context.sp(16), 0, context.sp(16), context.sp(16)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // ── Header ───────────────────────
-                        const _ProfileHeader(),
-                        SizedBox(height: context.sp(16)),
-
-                        // ── Guest Banner ─────────────────
-                        if (ctrl.isGuest) ...[
-                          _GuestBanner(),
-                          SizedBox(height: context.sp(16)),
-                        ],
-
-                        // ── Stats ─────────────────────────
-                        if (!ctrl.isGuest) ...[
-                          _StatsRow(stats: ctrl.stats),
-                          SizedBox(height: context.sp(14)),
-                          const _HealthSummaryCard(),
-                          SizedBox(height: context.sp(20)),
-                        ],
-
-                        // ── Settings (للجميع) ─────────────
-                        ...ctrl.buildSections(context).asMap().entries.map((entry) {
-                          final section = entry.value;
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Account Settings: نضيف Toggles يدوياً
-                              if (section.label == 'ACCOUNT SETTINGS') ...[
-                                _SectionLabel(section.label),
-                                _SettingsCard(children: [
-                                  _SettingsTile(item: section.items[0]),
-                                  const _Divider(),
-                                  _SettingsTile(item: section.items[1]),
-                                  const _Divider(),
-                                  _ToggleTile(
-                                    icon: Icons.notifications_none_rounded,
-                                    title: 'Notifications',
-                                    value: ctrl.notificationsOn,
-                                    onChanged: (_) => ctrl.toggleNotifications(),
-                                  ),
-                                ]),
-                              ] else if (section.label == 'PREFERENCES') ...[
-                                _SectionLabel(section.label),
-                                _SettingsCard(children: [
-                                  _ToggleTile(
-                                    icon: Icons.dark_mode_outlined,
-                                    title: 'Dark Mode',
-                                    value: ThemeController.isDark,
-                                    onChanged: (_) => ThemeController.toggle(),
-                                  ),
-                                  const _Divider(),
-                                  _SettingsTile(item: section.items[0]),
-                                ]),
-                              ] else ...[
-                                _SectionLabel(section.label),
-                                _SettingsCard(
-                                  children: section.items
-                                      .expand((item) => [
-                                            _SettingsTile(item: item),
-                                            if (item != section.items.last)
-                                              const _Divider(),
-                                          ])
-                                      .toList(),
-                                ),
-                              ],
-                              SizedBox(height: context.sp(20)),
-                            ],
-                          );
-                        }),
-
-                        // ── Log Out / Sign In ─────────────
-                        if (!ctrl.isGuest) ...[
-                          GestureDetector(
-                            onTap: () => _showLogoutDialog(context),
-                            child: Center(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.logout_rounded, color: _C.red(context), size: context.sp(18)),
-                                  SizedBox(width: context.sp(6)),
-                                  Text('Log Out',
-                                      style: GoogleFonts.urbanist(
-                                          fontSize: context.sp(15),
-                                          fontWeight: FontWeight.w700,
-                                          color: _C.red(context))),
-                                ],
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: context.sp(12)),
-                          GestureDetector(
-                            onTap: () {},
-                            child: Center(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.delete_forever_rounded, color: _C.muted(context), size: context.sp(14)),
-                                  SizedBox(width: context.sp(4)),
-                                  Text('Delete Account',
-                                      style: GoogleFonts.urbanist(
-                                          fontSize: context.sp(12),
-                                          color: _C.muted(context),
-                                          fontWeight: FontWeight.w500)),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-
-                        SizedBox(height: context.sp(12)),
-                        Center(
-                          child: Text('SPINE SCIENCE',
-                              style: GoogleFonts.urbanist(
-                                  fontSize: context.sp(10),
-                                  color: _C.muted(context).withValues(alpha: 0.6),
-                                  letterSpacing: 2,
-                                  fontWeight: FontWeight.w600)),
-                        ),
-                        SizedBox(height: context.sp(16)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-// GUEST BANNER
-// ─────────────────────────────────────────────
-class _GuestBanner extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(context.sp(20)),
-      decoration: BoxDecoration(
-        color: _C.surface(context),
-        borderRadius: BorderRadius.circular(context.sp(20)),
-        border: Border.all(color: _C.border(context)),
-        boxShadow: [
-          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
-          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
-        ],
-      ),
-      child: Column(
-        children: [
-          Icon(Icons.lock_outline_rounded, size: context.sp(40), color: _C.cardBlue1(context)),
-          SizedBox(height: context.sp(12)),
-          Text(
-            'You\'re browsing as a Guest',
-            style: GoogleFonts.urbanist(
-                fontSize: context.sp(15), fontWeight: FontWeight.bold, color: _C.muted(context),),
-          ),
-          SizedBox(height: context.sp(6)),
-          Text(
-            'Sign in to access your full profile,\nhealth history and personalized plan.',
-            textAlign: TextAlign.center,
-            style: GoogleFonts.urbanist(fontSize: context.sp(12), color: _C.muted(context)),
-          ),
-          SizedBox(height: context.sp(16)),
-          // ── Sign In Button ──────────────────
-          GestureDetector(
-            onTap: () => Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (_) => const SignInPage()),
-              (route) => false,
-            ),
-            child: Container(
-              width: double.infinity,
-              height: context.sp(48),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Theme.of(context).colorScheme.primary.withValues(alpha: 0.8), _C.cardBlue1(context)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                borderRadius: BorderRadius.circular(context.sp(18)),
-              ),
-              child: Center(
-                child: Text(
-                  'Sign In / Create Account',
-                  style: GoogleFonts.urbanist(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.w700,
-                      color: _C.white(context)),
-                ),
+            child: Text(
+              'Log Out',
+              style: AppTextStyles.instance.bodyMedium.copyWith(
+                color: sc.red,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -423,77 +258,85 @@ class _GuestBanner extends StatelessWidget {
       ),
     );
   }
-}
 
-// ─────────────────────────────────────────────
-// PROFILE HEADER
-// ─────────────────────────────────────────────
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildHeader(BuildContext context, ProfileController ctrl) {
     final cs = Theme.of(context).colorScheme;
-    final ctrl = context.watch<ProfileController>();
-
+    final sc = context.screenColors;
     return Container(
       padding: EdgeInsets.all(context.sp(16)),
       decoration: BoxDecoration(
-       gradient: LinearGradient(
-                colors: [
-              cs.primary.withValues(alpha: 0.8),
-              cs.primary.withValues(alpha: 0.4),
-                   ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-                   ),
+        gradient: LinearGradient(
+          colors: [
+            cs.primary.withValues(alpha: 0.8),
+            cs.primary.withValues(alpha: 0.4),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(context.sp(12)),
         boxShadow: [
-          BoxShadow(color: cs.primary.withValues(alpha: 0.3), blurRadius: context.sp(20), offset: Offset(0, context.sp(8))),
-          BoxShadow(color: cs.primary.withValues(alpha: 0.12), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
+          BoxShadow(
+            color: cs.primary.withValues(alpha: 0.3),
+            blurRadius: context.sp(20),
+            offset: Offset(0, context.sp(8)),
+          ),
+          BoxShadow(
+            color: cs.primary.withValues(alpha: 0.12),
+            blurRadius: context.sp(6),
+            offset: Offset(0, context.sp(2)),
+          ),
         ],
       ),
       child: Column(
         children: [
           Row(
             children: [
-              Text('Profile',
-                  style: GoogleFonts.urbanist(
-                      fontSize: context.sp(24), fontWeight: FontWeight.bold, color: cs.onPrimary)),
+              Text(
+                'Profile',
+                style: AppTextStyles.instance.headlineSmall.copyWith(
+                  color: cs.onPrimary,
+                ),
+              ),
               const Spacer(),
               Container(
-                width: context.sp(38), height: context.sp(38),
+                width: context.sp(38),
+                height: context.sp(38),
                 decoration: BoxDecoration(
-                    color: cs.onPrimary.withValues(alpha: 0.12),
-                    shape: BoxShape.circle),
-                child: Icon(Icons.settings_rounded, color: cs.onPrimary, size: context.sp(20)),
+                  color: cs.onPrimary.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.settings_rounded,
+                  color: cs.onPrimary,
+                  size: context.sp(20),
+                ),
               ),
             ],
           ),
           SizedBox(height: context.sp(16)),
           Container(
-              padding: EdgeInsets.all(context.sp(16)),
-  decoration: BoxDecoration(
-    color: cs.surface,
-    borderRadius: BorderRadius.circular(context.sp(18)),
-    boxShadow: [
-      BoxShadow(color: cs.shadow.withValues(alpha: 0.08), blurRadius: context.sp(20), offset: Offset(0, context.sp(8))),
-      BoxShadow(color: cs.shadow.withValues(alpha: 0.04), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
-    ],
-  ),
-  child: Row(
+            padding: EdgeInsets.all(context.sp(16)),
+            decoration: BoxDecoration(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(context.sp(18)),
+              boxShadow: Elevation.card(cs.surface, cs.shadow),
+            ),
+            child: Row(
               children: [
-                // Avatar
                 Container(
-                  width: context.sp(60), height: context.sp(60),
+                  width: context.sp(60),
+                  height: context.sp(60),
                   decoration: BoxDecoration(
-  color: cs.primary.withValues(alpha: 0.15),
-  borderRadius: BorderRadius.circular(context.sp(16)),
-),
+                    color: cs.primary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(context.sp(16)),
+                  ),
                   child: Center(
-                    child: Text(ctrl.userInitials,
-                        style: GoogleFonts.urbanist(
-                            fontSize: context.sp(18), fontWeight: FontWeight.bold, color: cs.primary)),
+                    child: Text(
+                      ctrl.userInitials,
+                      style: AppTextStyles.instance.headlineSmall.copyWith(
+                        color: cs.primary,
+                      ),
+                    ),
                   ),
                 ),
                 SizedBox(width: context.sp(12)),
@@ -501,40 +344,59 @@ class _ProfileHeader extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(ctrl.userName,
-                          style: GoogleFonts.urbanist(
-                              fontSize: context.sp(18), fontWeight: FontWeight.bold, color: cs.onSurface)),
+                      Text(
+                        ctrl.userName,
+                        style: AppTextStyles.instance.titleLarge.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       SizedBox(height: context.sp(2)),
-                      Text(ctrl.userEmail,
-                          style: GoogleFonts.urbanist(
-                              fontSize: context.sp(13), color: cs.onSurface.withValues(alpha: 0.8))),
+                      Text(
+                        ctrl.userEmail,
+                        style: AppTextStyles.instance.bodyMedium.copyWith(
+                          color: cs.onSurface.withValues(alpha: 0.8),
+                        ),
+                      ),
                       SizedBox(height: context.sp(6)),
                       Row(
                         children: [
                           Container(
-                            width: context.sp(7), height: context.sp(7),
+                            width: context.sp(7),
+                            height: context.sp(7),
                             decoration: BoxDecoration(
-                              color: ctrl.isGuest ? cs.onSurfaceVariant : cs.tertiary,
+                              color: ctrl.isGuest
+                                  ? cs.onSurfaceVariant
+                                  : cs.tertiary,
                               shape: BoxShape.circle,
                             ),
                           ),
                           SizedBox(width: context.sp(5)),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: context.sp(8), vertical: context.sp(3)),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.sp(8),
+                              vertical: context.sp(3),
+                            ),
                             decoration: BoxDecoration(
                               color: cs.primaryContainer.withValues(alpha: 0.5),
                               borderRadius: BorderRadius.circular(100),
                             ),
-                            child: Text(ctrl.plan,
-                                style: GoogleFonts.urbanist(
-                                    fontSize: context.sp(9), fontWeight: FontWeight.bold,
-                                    color: cs.primary, letterSpacing: 0.5)),
+                            child: Text(
+                              ctrl.plan,
+                              style: AppTextStyles.instance.labelSmall.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: cs.primary,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
                           ),
                           if (ctrl.memberSince.isNotEmpty) ...[
                             SizedBox(width: context.sp(6)),
-                            Text(ctrl.memberSince,
-                                style: GoogleFonts.urbanist(
-                                    fontSize: context.sp(9), color:  _C.muted(context).withValues(alpha: 0.7))),
+                            Text(
+                              ctrl.memberSince,
+                              style: AppTextStyles.instance.labelSmall.copyWith(
+                                color: sc.muted.withValues(alpha: 0.7),
+                              ),
+                            ),
                           ],
                         ],
                       ),
@@ -548,289 +410,500 @@ class _ProfileHeader extends StatelessWidget {
       ),
     );
   }
-}
 
-// ─────────────────────────────────────────────
-// STATS ROW
-// ─────────────────────────────────────────────
-class _StatsRow extends StatelessWidget {
-  final List<StatItem> stats;
-  const _StatsRow({required this.stats});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _settingsIcon(IconData icon, Color color, BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: context.sp(14)),
+      width: context.sp(38),
+      height: context.sp(38),
       decoration: BoxDecoration(
-        color: _C.surface(context),
-        borderRadius: BorderRadius.circular(context.sp(20)),
-        border: Border.all(color: _C.border(context)),
-        boxShadow: [
-          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
-          BoxShadow(color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
-        ],
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(context.sp(10)),
       ),
-      child: Row(
-        children: stats.expand((s) => [
-          _StatCell(item: s),
-          if (s != stats.last) Container(width: 1, height: context.sp(40), color: _C.border(context)),
-        ]).toList(),
-      ),
+      child: Icon(icon, size: context.sp(18), color: color),
     );
   }
-}
-
-class _StatCell extends StatelessWidget {
-  final StatItem item;
-  const _StatCell({required this.item});
 
   @override
   Widget build(BuildContext context) {
+    final ctrl = context.watch<ProfileController>();
+    final sc = context.screenColors;
     final cs = Theme.of(context).colorScheme;
-    return Expanded(
-      child: Container(
-        padding: item.highlighted ? EdgeInsets.symmetric(vertical: context.sp(8)) : EdgeInsets.zero,
-        decoration: item.highlighted
-            ? BoxDecoration(
-                gradient: LinearGradient(
-                    colors: [cs.primary, cs.secondary],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight),
-                borderRadius: BorderRadius.circular(context.sp(14)))
-            : null,
-        child: Column(
-          children: [
-            Text(item.value,
-                style: GoogleFonts.urbanist(
-                    fontSize: context.sp(26),
-                    fontWeight: FontWeight.bold,
-                    color: item.highlighted ? _C.white(context) : _C.dark(context))),
-            SizedBox(height: context.sp(2)),
-            Text(item.label,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.urbanist(
-                    fontSize: context.sp(9),
-                    fontWeight: FontWeight.w600,
-                    color: item.highlighted ? _C.white(context).withValues(alpha: 0.85) : _C.muted(context),
-                    letterSpacing: 0.4)),
-          ],
-        ),
-      ),
-    );
-  }
-}
+    final shadow = Elevation.card(cs.surface, cs.shadow);
 
-// ─────────────────────────────────────────────
-// HEALTH SUMMARY CARD
-// ─────────────────────────────────────────────
-class _HealthSummaryCard extends StatelessWidget {
-  const _HealthSummaryCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: () {},
-      child: Container(
-        padding: EdgeInsets.all(context.sp(16)),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-              colors: [cs.primary.withValues(alpha: 0.8), cs.primary],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(context.sp(18)),
-          boxShadow: [
-            BoxShadow(color: cs.primary.withValues(alpha: 0.3), blurRadius: context.sp(16), offset: Offset(0, context.sp(6))),
-            BoxShadow(color: cs.primary.withValues(alpha: 0.12), blurRadius: context.sp(6), offset: Offset(0, context.sp(2))),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: context.sp(42), height: context.sp(42),
-              decoration: BoxDecoration(
-                  color: cs.onPrimary.withValues(alpha: 0.12), shape: BoxShape.circle),
-              child: Icon(Icons.bolt_rounded, color: cs.onPrimary, size: context.sp(24)),
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: BackgroundGradient(
+        useSafeArea: false,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              context.sp(16),
+              0,
+              context.sp(16),
+              context.sp(16),
             ),
-            SizedBox(width: context.sp(12)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Health Summary Report',
-                      style: GoogleFonts.urbanist(
-                          fontSize: context.sp(14), fontWeight: FontWeight.bold, color: cs.onPrimary)),
-                  SizedBox(height: context.sp(2)),
-                  Text('Detailed spine health history',
-                      style: GoogleFonts.urbanist(
-                          fontSize: context.sp(11), color: cs.onPrimary.withValues(alpha: 0.8))),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(context, ctrl),
+                SizedBox(height: context.sp(16)),
+
+                if (ctrl.isGuest) ...[
+                  Container(
+                    padding: EdgeInsets.all(context.sp(20)),
+                    decoration: BoxDecoration(
+                      color: sc.surface,
+                      borderRadius: BorderRadius.circular(context.sp(20)),
+                      border: Border.all(color: sc.border),
+                      boxShadow: shadow,
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: context.sp(40),
+                          color: cs.primary,
+                        ),
+                        SizedBox(height: context.sp(12)),
+                        Text(
+                          "You're browsing as a Guest",
+                          style: AppTextStyles.instance.titleLarge.copyWith(
+                            color: sc.muted,
+                          ),
+                        ),
+                        SizedBox(height: context.sp(6)),
+                        Text(
+                          "Sign in to access your full profile,\nhealth history and personalized plan.",
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.instance.bodySmall.copyWith(
+                            color: sc.muted,
+                          ),
+                        ),
+                        SizedBox(height: context.sp(16)),
+                        PrimaryButton(
+                          text: 'Sign In / Create Account',
+                          onPressed: () => Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SignInPage(),
+                            ),
+                            (route) => false,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: context.sp(16)),
                 ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: cs.onPrimary, size: context.sp(22)),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
-// ─────────────────────────────────────────────
-// SHARED WIDGETS
-// ─────────────────────────────────────────────
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel(this.text);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(left: context.sp(4), bottom: context.sp(8)),
-      child: Text(text,
-          style: GoogleFonts.urbanist(
-              fontSize: context.sp(10), fontWeight: FontWeight.w700,
-              color: _C.muted(context), letterSpacing: 1.2)),
-    );
-  }
-}
-
-class _SettingsCard extends StatelessWidget {
-  final List<Widget> children;
-  const _SettingsCard({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: _C.surface(context),
-        borderRadius: BorderRadius.circular(context.sp(18)),
-        border: Border.all(color: _C.border(context)),
-        boxShadow: [
-          BoxShadow(color: cs.shadow.withValues(alpha: 0.04), blurRadius: context.sp(12), offset: Offset(0, context.sp(4))),
-          BoxShadow(color: cs.shadow.withValues(alpha: 0.03), blurRadius: context.sp(4), offset: Offset(0, context.sp(1))),
-        ],
-      ),
-      child: Column(children: children),
-    );
-  }
-}
-
-class _SettingsTile extends StatelessWidget {
-  final SettingItem item;
-  const _SettingsTile({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: item.onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: context.sp(16), vertical: context.sp(13)),
-        child: Row(
-          children: [
-            Container(
-              width: context.sp(38), height: context.sp(38),
-              decoration: BoxDecoration(
-                color: (item.iconColor ?? _C.cardBlue1(context)).withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(context.sp(10)),
-              ),
-              child: Icon(item.icon, size: context.sp(18), color: item.iconColor ?? _C.cardBlue1(context)),
-            ),
-            SizedBox(width: context.sp(12)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.title,
-                      style: GoogleFonts.urbanist(
-                          fontSize: context.sp(14), fontWeight: FontWeight.w600, color: _C.dark(context))),
-                  if (item.subtitle != null) ...[
-                    SizedBox(height: context.sp(2)),
-                    Text(item.subtitle!,
-                        style: GoogleFonts.urbanist(fontSize: context.sp(11), color: _C.muted(context))),
-                  ],
+                if (!ctrl.isGuest) ...[
+                  Container(
+                    padding: EdgeInsets.symmetric(vertical: context.sp(14)),
+                    decoration: BoxDecoration(
+                      color: sc.surface,
+                      borderRadius: BorderRadius.circular(context.sp(20)),
+                      border: Border.all(color: sc.border),
+                      boxShadow: shadow,
+                    ),
+                    child: Row(
+                      children: () {
+                        final items = <Widget>[];
+                        for (final stat in ctrl.stats) {
+                          final isLast = stat == ctrl.stats.last;
+                          final hl = stat.highlighted;
+                          items.add(
+                            Expanded(
+                              child: Container(
+                                padding: hl
+                                    ? EdgeInsets.symmetric(
+                                        vertical: context.sp(8),
+                                      )
+                                    : EdgeInsets.zero,
+                                decoration: hl
+                                    ? BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [cs.primary, cs.secondary],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        ),
+                                        borderRadius: BorderRadius.circular(
+                                          context.sp(14),
+                                        ),
+                                      )
+                                    : null,
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      stat.value,
+                                      style: AppTextStyles.instance.displaySmall
+                                          .copyWith(
+                                            fontSize: context.sp(26),
+                                            fontWeight: FontWeight.bold,
+                                            color: hl ? Colors.white : sc.dark,
+                                          ),
+                                    ),
+                                    SizedBox(height: context.sp(2)),
+                                    Text(
+                                      stat.label,
+                                      textAlign: TextAlign.center,
+                                      style: AppTextStyles.instance.labelSmall
+                                          .copyWith(
+                                            fontWeight: FontWeight.w600,
+                                            color: hl
+                                                ? Colors.white.withValues(
+                                                    alpha: 0.85,
+                                                  )
+                                                : sc.muted,
+                                            letterSpacing: 0.4,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                          if (!isLast) {
+                            items.add(
+                              Container(
+                                width: 1,
+                                height: context.sp(40),
+                                color: sc.border,
+                              ),
+                            );
+                          }
+                        }
+                        return items;
+                      }(),
+                    ),
+                  ),
+                  SizedBox(height: context.sp(14)),
+                  GestureDetector(
+                    onTap: () {},
+                    child: Container(
+                      padding: EdgeInsets.all(context.sp(16)),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            cs.primary.withValues(alpha: 0.8),
+                            cs.primary,
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(context.sp(18)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: cs.primary.withValues(alpha: 0.3),
+                            blurRadius: context.sp(16),
+                            offset: Offset(0, context.sp(6)),
+                          ),
+                          BoxShadow(
+                            color: cs.primary.withValues(alpha: 0.12),
+                            blurRadius: context.sp(6),
+                            offset: Offset(0, context.sp(2)),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: context.sp(42),
+                            height: context.sp(42),
+                            decoration: BoxDecoration(
+                              color: cs.onPrimary.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.bolt_rounded,
+                              color: cs.onPrimary,
+                              size: context.sp(24),
+                            ),
+                          ),
+                          SizedBox(width: context.sp(12)),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Health Summary Report',
+                                  style: AppTextStyles.instance.titleMedium
+                                      .copyWith(
+                                        color: cs.onPrimary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                ),
+                                SizedBox(height: context.sp(2)),
+                                Text(
+                                  'Detailed spine health history',
+                                  style: AppTextStyles.instance.bodySmall
+                                      .copyWith(
+                                        color: cs.onPrimary.withValues(
+                                          alpha: 0.8,
+                                        ),
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: cs.onPrimary,
+                            size: context.sp(22),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: context.sp(20)),
                 ],
-              ),
+
+                ...ctrl.buildSections(context).asMap().entries.map((entry) {
+                  final section = entry.value;
+                  final isAccount = section.label == 'ACCOUNT SETTINGS';
+                  final isPrefs = section.label == 'PREFERENCES';
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: context.sp(20)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: context.sp(4),
+                            bottom: context.sp(8),
+                          ),
+                          child: Text(
+                            section.label,
+                            style: AppTextStyles.instance.labelSmall.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: sc.muted,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                        ),
+                        Card(
+                          margin: EdgeInsets.zero,
+                          child: Column(
+                            children: [
+                              if (isAccount) ...[
+                                ListTile(
+                                  leading: _settingsIcon(
+                                    section.items[0].icon,
+                                    section.items[0].iconColor ?? cs.primary,
+                                    context,
+                                  ),
+                                  title: Text(
+                                    section.items[0].title,
+                                    style: AppTextStyles.instance.titleMedium,
+                                  ),
+                                  subtitle: section.items[0].subtitle != null
+                                      ? Text(
+                                          section.items[0].subtitle!,
+                                          style: AppTextStyles
+                                              .instance
+                                              .bodySmall
+                                              .copyWith(color: sc.muted),
+                                        )
+                                      : null,
+                                  trailing: Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: context.sp(18),
+                                    color: sc.muted,
+                                  ),
+                                  onTap: section.items[0].onTap,
+                                ),
+                                const Divider(),
+                                ListTile(
+                                  leading: _settingsIcon(
+                                    section.items[1].icon,
+                                    section.items[1].iconColor ?? cs.primary,
+                                    context,
+                                  ),
+                                  title: Text(
+                                    section.items[1].title,
+                                    style: AppTextStyles.instance.titleMedium,
+                                  ),
+                                  subtitle: section.items[1].subtitle != null
+                                      ? Text(
+                                          section.items[1].subtitle!,
+                                          style: AppTextStyles
+                                              .instance
+                                              .bodySmall
+                                              .copyWith(color: sc.muted),
+                                        )
+                                      : null,
+                                  trailing: Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: context.sp(18),
+                                    color: sc.muted,
+                                  ),
+                                  onTap: section.items[1].onTap,
+                                ),
+                                const Divider(),
+                                SwitchListTile(
+                                  secondary: _settingsIcon(
+                                    Icons.notifications_none_rounded,
+                                    cs.primary,
+                                    context,
+                                  ),
+                                  title: Text(
+                                    'Notifications',
+                                    style: AppTextStyles.instance.titleMedium,
+                                  ),
+                                  value: ctrl.notificationsOn,
+                                  onChanged: (_) => ctrl.toggleNotifications(),
+                                ),
+                              ] else if (isPrefs) ...[
+                                SwitchListTile(
+                                  secondary: _settingsIcon(
+                                    Icons.dark_mode_outlined,
+                                    cs.primary,
+                                    context,
+                                  ),
+                                  title: Text(
+                                    'Dark Mode',
+                                    style: AppTextStyles.instance.titleMedium,
+                                  ),
+                                  value: ThemeController.isDark,
+                                  onChanged: (_) => ThemeController.toggle(),
+                                ),
+                                const Divider(),
+                                ListTile(
+                                  leading: _settingsIcon(
+                                    section.items[0].icon,
+                                    section.items[0].iconColor ?? cs.primary,
+                                    context,
+                                  ),
+                                  title: Text(
+                                    section.items[0].title,
+                                    style: AppTextStyles.instance.titleMedium,
+                                  ),
+                                  subtitle: section.items[0].subtitle != null
+                                      ? Text(
+                                          section.items[0].subtitle!,
+                                          style: AppTextStyles
+                                              .instance
+                                              .bodySmall
+                                              .copyWith(color: sc.muted),
+                                        )
+                                      : null,
+                                  trailing: Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: context.sp(18),
+                                    color: sc.muted,
+                                  ),
+                                  onTap: section.items[0].onTap,
+                                ),
+                              ] else ...[
+                                ...section.items.asMap().entries.map((e) {
+                                  final i = e.value;
+                                  final isLast =
+                                      e.key == section.items.length - 1;
+                                  return Column(
+                                    children: [
+                                      ListTile(
+                                        leading: _settingsIcon(
+                                          i.icon,
+                                          i.iconColor ?? cs.primary,
+                                          context,
+                                        ),
+                                        title: Text(
+                                          i.title,
+                                          style: AppTextStyles
+                                              .instance
+                                              .titleMedium,
+                                        ),
+                                        subtitle: i.subtitle != null
+                                            ? Text(
+                                                i.subtitle!,
+                                                style: AppTextStyles
+                                                    .instance
+                                                    .bodySmall
+                                                    .copyWith(color: sc.muted),
+                                              )
+                                            : null,
+                                        trailing: Icon(
+                                          Icons.chevron_right_rounded,
+                                          size: context.sp(18),
+                                          color: sc.muted,
+                                        ),
+                                        onTap: i.onTap,
+                                      ),
+                                      if (!isLast) const Divider(),
+                                    ],
+                                  );
+                                }),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+
+                if (!ctrl.isGuest) ...[
+                  GestureDetector(
+                    onTap: () => _showLogoutDialog(context),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.logout_rounded,
+                            color: sc.red,
+                            size: context.sp(18),
+                          ),
+                          SizedBox(width: context.sp(6)),
+                          Text(
+                            'Log Out',
+                            style: AppTextStyles.instance.titleLarge.copyWith(
+                              color: sc.red,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: context.sp(12)),
+                  GestureDetector(
+                    onTap: () {},
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.delete_forever_rounded,
+                            color: sc.muted,
+                            size: context.sp(14),
+                          ),
+                          SizedBox(width: context.sp(4)),
+                          Text(
+                            'Delete Account',
+                            style: AppTextStyles.instance.bodySmall.copyWith(
+                              color: sc.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                SizedBox(height: context.sp(12)),
+                Center(
+                  child: Text(
+                    'SPINE SCIENCE',
+                    style: AppTextStyles.instance.labelSmall.copyWith(
+                      color: sc.muted.withValues(alpha: 0.6),
+                      letterSpacing: 2,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                SizedBox(height: context.sp(16)),
+              ],
             ),
-            Icon(Icons.chevron_right_rounded, size: context.sp(18), color: _C.muted(context)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ToggleTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _ToggleTile({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.sp(16), vertical: context.sp(8)),
-      child: Row(
-        children: [
-          Container(
-            width: context.sp(38), height: context.sp(38),
-            decoration: BoxDecoration(
-              color: _C.cardBlue1(context).withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(context.sp(10)),
-            ),
-            child: Icon(icon, size: context.sp(18), color: _C.cardBlue1(context)),
           ),
-          SizedBox(width: context.sp(12)),
-          Expanded(
-            child: Text(title,
-                style: GoogleFonts.urbanist(
-                    fontSize: context.sp(14), fontWeight: FontWeight.w600, color: _C.dark(context))),
-          ),
-          CupertinoSwitch(
-            value: value,
-            onChanged: onChanged,
-            activeTrackColor: _C.cardBlue1(context),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) {
-    return Divider(height: 1, indent: context.sp(66), endIndent: context.sp(16), color: _C.border(context));
-  }
-}
-
-// ─────────────────────────────────────────────
-// BOTTOM NAV
-// ─────────────────────────────────────────────
-// ─────────────────────────────────────────────
-// BACKGROUND
-// ─────────────────────────────────────────────
-class _Background extends StatelessWidget {
-  const _Background();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF0F8FF), Color(0xFFEDE8FF), Color(0xFFEEF8FF)],
         ),
       ),
     );

@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
-import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_services.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
-import 'package:finalproject/features/auth/presentation/pages/recommendations_screen.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/shared/widgets/navigation/main_shell.dart';
 
 class LoadingPage extends StatefulWidget {
   const LoadingPage({super.key});
@@ -139,8 +139,8 @@ class _LoadingPageState extends State<LoadingPage>
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const RecommendationsScreen(),
-        transitionsBuilder: (_, animation, __, child) =>
+        pageBuilder: (_, _, _) => const MainShell(),
+        transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
         transitionDuration: const Duration(milliseconds: 500),
       ),
@@ -151,8 +151,8 @@ class _LoadingPageState extends State<LoadingPage>
     Navigator.pushReplacement(
       context,
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => const SignInPage(),
-        transitionsBuilder: (_, animation, __, child) =>
+        pageBuilder: (_, _, _) => const SignInPage(),
+        transitionsBuilder: (_, animation, _, child) =>
             FadeTransition(opacity: animation, child: child),
         transitionDuration: const Duration(milliseconds: 500),
       ),
@@ -191,8 +191,10 @@ class _LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFF04070F),
+      backgroundColor: cs.surface,
       body: FadeTransition(
         opacity: CurvedAnimation(parent: fadeInController, curve: Curves.easeOut),
         child: Padding(
@@ -210,51 +212,55 @@ class _LoadingView extends StatelessWidget {
               const SizedBox(height: 36),
               RichText(
                 textAlign: TextAlign.center,
-                text: const TextSpan(
+                text: TextSpan(
                   children: [
                     TextSpan(
                       text: 'Spine',
-                      style: TextStyle(
-                        fontFamily: 'Sora',
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                        letterSpacing: -1,
+                      style: GoogleFonts.urbanist(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w700,
+                        color: cs.onSurface,
+                        letterSpacing: -0.5,
                       ),
                     ),
                     TextSpan(
                       text: 'AI',
-                      style: TextStyle(
-                        fontFamily: 'Sora',
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF38BDF8),
-                        letterSpacing: -1,
+                      style: GoogleFonts.urbanist(
+                        fontSize: 36,
+                        fontWeight: FontWeight.w700,
+                        color: cs.primary,
+                        letterSpacing: -0.5,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 6),
-              const Text(
+              const SizedBox(height: 8),
+              Text(
                 'INTELLIGENT SPINE HEALTH',
-                style: TextStyle(
-                  fontSize: 10,
-                  color: Color(0x66FFFFFF),
-                  letterSpacing: 2.5,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.urbanist(
+                  fontSize: 13,
+                  color: cs.onSurface,
+                  letterSpacing: 1.8,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const Spacer(flex: 3),
               _AnimatedProgressSection(progressAnimation: progressAnimation),
               const SizedBox(height: 16),
               Text('Please wait...',
-                  style: AppTextStyles.instance.bodySmall
-                      .copyWith(color: Colors.white70)),
+                  style: GoogleFonts.urbanist(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: cs.onSurface,
+                  )),
               const SizedBox(height: 8),
               Text('v 0.9 BETA',
-                  style: AppTextStyles.instance.bodySmall
-                      .copyWith(color: Colors.white38)),
+                  style: GoogleFonts.urbanist(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: cs.onSurface.withValues(alpha: 0.6),
+                  )),
               const Spacer(),
             ],
           ),
@@ -287,36 +293,36 @@ class _SpineOrbWidget extends StatelessWidget {
         children: [
           AnimatedBuilder(
             animation: ring1,
-            builder: (_, __) => Transform.rotate(
-              angle: ring1.value * 2 * math.pi,
-              child: _Ring(
-                size: 180,
-                color: const Color(0xFF38BDF8).withValues(alpha: 0.18),
-                dotColor: const Color(0xFF38BDF8),
-              ),
-            ),
-          ),
-          AnimatedBuilder(
-            animation: ring2,
-            builder: (_, __) => Transform.rotate(
-              angle: -ring2.value * 2 * math.pi,
-              child: _Ring(
-                size: 140,
-                color: const Color(0xFF7C3AED).withValues(alpha: 0.28),
-                dotColor: const Color(0xFF7C3AED),
-              ),
-            ),
-          ),
-          AnimatedBuilder(
-            animation: ring3,
-            builder: (_, __) => Transform.rotate(
-              angle: ring3.value * 2 * math.pi,
-              child: _Ring(
-                size: 104,
-                color: const Color(0xFF38BDF8).withValues(alpha: 0.35),
-                dotColor: const Color(0xFF38BDF8),
-                dotSize: 6,
-              ),
+builder: (_, _) => Transform.rotate(
+               angle: ring1.value * 2 * math.pi,
+               child: _Ring(
+                 size: 180,
+                 color: AppColors.loadingGlowBlue.withValues(alpha: 0.18),
+                 dotColor: AppColors.loadingGlowBlue,
+               ),
+             ),
+           ),
+           AnimatedBuilder(
+             animation: ring2,
+             builder: (_, _) => Transform.rotate(
+               angle: -ring2.value * 2 * math.pi,
+               child: _Ring(
+                 size: 140,
+                 color: AppColors.loadingGlowPurple.withValues(alpha: 0.28),
+                 dotColor: AppColors.loadingGlowPurple,
+               ),
+             ),
+           ),
+           AnimatedBuilder(
+             animation: ring3,
+             builder: (_, _) => Transform.rotate(
+               angle: ring3.value * 2 * math.pi,
+               child: _Ring(
+                 size: 104,
+                 color: AppColors.loadingGlowBlue.withValues(alpha: 0.35),
+                 dotColor: AppColors.loadingGlowBlue,
+                 dotSize: 6,
+               ),
             ),
           ),
           AnimatedBuilder(
@@ -331,20 +337,20 @@ class _SpineOrbWidget extends StatelessWidget {
                   height: 72,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFF38BDF8), Color(0xFF7C3AED)],
+                      colors: [AppColors.loadingGlowBlue, AppColors.loadingGlowPurple],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF38BDF8)
+                        color: AppColors.loadingGlowBlue
                             .withValues(alpha: glowOpacity),
                         blurRadius: 28,
                         spreadRadius: 4,
                       ),
                       BoxShadow(
-                        color: const Color(0xFF7C3AED)
+                        color: AppColors.loadingGlowPurple
                             .withValues(alpha: glowOpacity * 0.6),
                         blurRadius: 16,
                         spreadRadius: 2,
@@ -421,6 +427,7 @@ class _SpineIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: List.generate(5, (i) {
@@ -430,7 +437,7 @@ class _SpineIconWidget extends StatelessWidget {
           height: 4,
           margin: const EdgeInsets.symmetric(vertical: 1),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: cs.onSurface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(2),
           ),
         );
@@ -446,9 +453,10 @@ class _AnimatedProgressSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return AnimatedBuilder(
       animation: progressAnimation,
-      builder: (_, __) {
+      builder: (_, _) {
         return Column(
           children: [
             ClipRRect(
@@ -456,16 +464,16 @@ class _AnimatedProgressSection extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 height: 4,
-                color: AppColors.loadingProgressTrack,
+                color: cs.onSurface.withValues(alpha: 0.15),
                 child: FractionallySizedBox(
                   alignment: Alignment.centerLeft,
                   widthFactor: progressAnimation.value,
                   child: Container(
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF38BDF8), Color(0xFF7C3AED)],
+                        colors: [AppColors.loadingGlowBlue, AppColors.loadingGlowPurple],
                       ),
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                     ),
                   ),
                 ),
@@ -474,8 +482,8 @@ class _AnimatedProgressSection extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '${(progressAnimation.value * 100).toInt()}%',
-              style: const TextStyle(
-                color: Color(0xAAFFFFFF),
+              style: TextStyle(
+                color: cs.onSurface.withValues(alpha: 0.67),
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),

@@ -32,16 +32,16 @@ class PersonalizationHeader extends StatelessWidget {
           children: [
             Text(
               'Personalization',
-              style: AppTextStyles.instance.bodyMedium.copyWith(
-                color: cs.onSurfaceVariant,
-                letterSpacing: 0.3,
+              style: AppTextStyles.instance.labelLarge.copyWith(
+                color: cs.primary,
+                letterSpacing: 0.5,
               ),
             ),
             Text(
               'Step $currentStep of $totalSteps',
-              style: AppTextStyles.instance.bodyMedium.copyWith(
-                color: cs.onSurfaceVariant,
-                letterSpacing: 0.3,
+              style: AppTextStyles.instance.labelLarge.copyWith(
+                color: cs.onSurface,
+                letterSpacing: 0.5,
               ),
             ),
           ],
@@ -121,17 +121,18 @@ class PersonalizationHeader extends StatelessWidget {
                   children: List.generate(totalSteps, (index) {
                     final isCompleted = index < (currentStep - 1);
                     final isActive = index == (currentStep - 1);
+                    final stepNum = index + 1;
 
                     Color dotColor;
                     if (isActive) {
-                      dotColor = cs.secondary;
-                    } else if (isCompleted) {
                       dotColor = cs.primary;
+                    } else if (isCompleted) {
+                      dotColor = cs.primary.withValues(alpha: 0.6);
                     } else {
                       dotColor = cs.outlineVariant;
                     }
 
-                    final size = isActive ? 14.0 : 10.0;
+                    final size = 28.0;
 
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 220),
@@ -140,15 +141,29 @@ class PersonalizationHeader extends StatelessWidget {
                       height: size,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: dotColor,
+                        color: isActive || isCompleted ? cs.primary : Colors.transparent,
+                        border: Border.all(
+                          color: dotColor,
+                          width: isActive ? 2.5 : 2,
+                        ),
                         boxShadow: isActive
                             ? [
                                 BoxShadow(
-                                  color: cs.secondary.withValues(alpha: 0.35),
+                                  color: cs.primary.withValues(alpha: 0.35),
                                   blurRadius: 12,
                                 ),
                               ]
                             : null,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$stepNum',
+                          style: TextStyle(
+                            color: isActive || isCompleted ? Colors.white : cs.onSurfaceVariant,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     );
                   }),
@@ -199,7 +214,7 @@ class PersonalizationStepScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final sp = AppSpacing.instance;
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -212,8 +227,9 @@ class PersonalizationStepScaffold extends StatelessWidget {
                 title: title,
                 subtitle: subtitle,
               ),
+              sp.verticalLG,
               Expanded(child: content),
-              if (bottom != null) bottom!,
+              ?bottom,
               sp.verticalMD,
               AppButton(
                 text: 'Continue',

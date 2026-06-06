@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:finalproject/shared/widgets/buttons/app_button.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 
 class EmailVerificationPage extends StatefulWidget {
   final String? email; // لتمرير بريد المستخدم وعرضه في الرسالة
@@ -84,7 +86,11 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                 const SizedBox(height: 35),
                 
                 // 5. خيار إعادة إرسال الرمز للمستخدم
-                _buildResendSection(),
+                AuthFooter(
+                  text: "Didn't receive the code? ",
+                  actionText: "Resend",
+                  onTap: () {},
+                ).animate(delay: 800.ms).fadeIn(duration: 500.ms),
               ],
             ),
           ),
@@ -98,7 +104,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   Widget _buildAnimatedLogo() {
     final cs = Theme.of(context).colorScheme;
     final gradient = LinearGradient(
-      colors: [cs.primary, const Color(0xFF00E5FF)],
+      colors: [cs.primary, cs.secondary],
       begin: Alignment.centerLeft,
       end: Alignment.centerRight,
     );
@@ -242,144 +248,18 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   }
 
   Widget _buildSubmitButton() {
-    final cs = Theme.of(context).colorScheme;
-    final gradient = LinearGradient(
-      colors: [cs.primary, const Color(0xFF00E5FF)],
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-    );
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOut,
-      width: double.infinity,
+    return AppButton(
+      text: 'Verify Code',
+      icon: Icons.check_circle_outline_rounded,
       height: 56,
-      decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: cs.onPrimary.withValues(alpha: 0.18),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: cs.primary.withValues(alpha: 0.30),
-            blurRadius: 24,
-            spreadRadius: 0,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Stack(
-          children: [
-            // طبقة الإضاءة الزجاجية العلوية (Glass Highlight)
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      cs.onPrimary.withValues(alpha: 0.22),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // اللمعة ثلاثية الأبعاد الممتدة في الأعلى
-            Positioned(
-              top: -30,
-              left: -20,
-              right: -20,
-              child: Container(
-                height: 60,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      cs.onPrimary.withValues(alpha: 0.15),
-                      cs.onPrimary.withValues(alpha: 0.04),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // محتوى نص الزر والأيقونة المصاحبة له
-            Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Verify Code',
-                    style: TextStyle(
-                      color: cs.onPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.check_circle_outline_rounded,
-                    color: cs.onPrimary,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
-
-            // تأثير الـ Ripple التفاعلي عند الضغط
-            Positioned.fill(
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  splashColor: cs.onPrimary.withValues(alpha: 0.10),
-                  highlightColor: cs.onPrimary.withValues(alpha: 0.05),
-                  onTap: () {
-                    // تجميع الرمز المدخل وإرساله للتأكيد
-                    String otpCode = _controllers.map((e) => e.text).join();
-                    print("Verification OTP Code: $otpCode");
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      borderRadius: 16,
+      onTap: () {
+        // TODO: verify OTP code
+      },
     )
         .animate(delay: 700.ms)
         .slideY(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutBack)
         .fadeIn(duration: 500.ms);
   }
 
-  Widget _buildResendSection() {
-    final cs = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          "Didn't receive the code? ",
-          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 14),
-        ),
-        GestureDetector(
-          onTap: () {
-            // كود إعادة إرسال الباسورد للبريد هنا
-          },
-          child: Text(
-            "Resend",
-            style: TextStyle(
-              color: cs.primary,
-              fontWeight: FontWeight.w700,
-              fontSize: 14,
-            ),
-          ),
-        ),
-      ],
-    ).animate(delay: 800.ms).fadeIn(duration: 500.ms);
-  }
 }

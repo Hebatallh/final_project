@@ -1,83 +1,201 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
-class _HomeColors {
-  _HomeColors._();
-  static const primary     = Color(0xFF1A73E8);
-  static const primaryDark = Color(0xFF0D47A1);
-  static const cyan        = Color(0xFF00C2FF);
-  static const surface     = Color(0xFFFFFFFF);
-  static const background  = Color(0xFFF2F5FA);
-  static const textPrimary = Color(0xFF0D1B2A);
-  static const textSecond  = Color(0xFF6B7A99);
-  static const success     = Color(0xFF22C55E);
-  static const cardShadow  = Color(0x14000000);
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/size_config.dart';
+
+// ── أضف هذا الـ import لصفحة Intelligence Center ──
+import 'package:finalproject/features/auth/presentation/pages/intelligence_center_screen.dart';
+
+Future<String>? _cu;
+Future<String> _un() => _cu ??= () async {
+      final u = FirebaseAuth.instance.currentUser;
+      if (u == null) return 'User';
+      return (await FirebaseFirestore.instance
+                  .collection('users')
+                  .doc(u.uid)
+                  .get())
+              .data()?['username'] as String? ??
+          'User';
+    }();
+
+String _in(String n) {
+  final p = n.trim().split(' ');
+  return p.length >= 2
+      ? '${p[0][0]}${p[1][0]}'.toUpperCase()
+      : n.isNotEmpty
+          ? n[0].toUpperCase()
+          : 'U';
 }
 
-// ─────────────────────────────────────────────
-//  HOME PAGE
-// ─────────────────────────────────────────────
-class HomePage extends StatefulWidget {
+class HomePage extends BasePage {
   const HomePage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
-}
+  Widget buildBody(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final sp = AppSpacing.instance;
+    return FutureBuilder<String>(
+      future: _un(),
+      builder: (_, s) {
+        final n = s.data ?? 'User';
+        return SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: sp.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              sp.verticalLG,
+              _bar(context, n, cs, sp),
+              sp.verticalLG,
+              _health(cs),
+              sp.verticalLG,
+              _hdr('Quick Actions', null, cs),
+              sp.verticalSM,
+              Row(
+                children: [
+                  Expanded(
+                    child: _act(
+                      context,
+                      Icons.document_scanner_outlined,
+                      'New Scan',
+                      'Upload X-ray or MRI',
+                      cs,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _act(
+                      context,
+                      Icons.lightbulb_outline_rounded,
+                      'Daily Tips',
+                      'Personalised advice',
+                      cs,
+                    ),
+                  ),
+                ],
+              ),
+              sp.verticalLG,
 
-class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _scoreCtrl;
-  late Animation<double> _scoreAnim;
+              // ══════════════════════════════════════════
+              // Intelligence Center Banner
+              // ══════════════════════════════════════════
+              _intelligenceBanner(context, cs),
+              sp.verticalLG,
 
-  @override
-  void initState() {
-    super.initState();
-    _scoreCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
+              _hdr('Recent Analysis', 'View All', cs),
+              sp.verticalSM,
+              _analysis(cs),
+              const SizedBox(height: 100),
+            ],
+          ),
+        );
+      },
     );
-    _scoreAnim = CurvedAnimation(
-      parent: _scoreCtrl,
-      curve: Curves.easeOutCubic,
-    );
-    _scoreCtrl.forward();
   }
 
-  @override
-  void dispose() {
-    _scoreCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _HomeColors.background,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
+  // ─── Intelligence Center Banner ──────────────────────────
+  Widget _intelligenceBanner(BuildContext context, ColorScheme cs) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        PageRouteBuilder(
+          pageBuilder: (_, animation, _) =>
+              const IntelligenceCenterScreen(),
+          transitionsBuilder: (_, animation, _, child) {
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(1.0, 0.0),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              )),
+              child: child,
+            );
+          },
+          transitionDuration: const Duration(milliseconds: 350),
+        ),
+      ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF1565C0), Color(0xFF0097A7)],
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+          ),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: [
+            BoxShadow(
+              color: cs.primary.withValues(alpha: 0.35),
+              blurRadius: 18,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
           children: [
+            // Icon container
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.dashboard_customize_outlined,
+                color: Colors.white,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 14),
+
+            // Text
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 20),
-                    _buildTopBar(),
-                    const SizedBox(height: 24),
-                    _buildHealthScoreCard(),
-                    const SizedBox(height: 24),
-                    _buildSectionHeader('Quick Actions', null),
-                    const SizedBox(height: 12),
-                    _buildQuickActions(),
-                    const SizedBox(height: 24),
-                    _buildSectionHeader('Recent Analysis', 'View All'),
-                    const SizedBox(height: 12),
-                    _buildRecentAnalysis(),
-                    const SizedBox(height: 100),
-                  ],
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Intelligence Center',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    'Analytics, AI insights & global stats',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Arrow
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.15),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 13,
+                color: Colors.white,
               ),
             ),
           ],
@@ -86,8 +204,8 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  // ── Top Bar ────────────────────────────────
-  Widget _buildTopBar() {
+  // ─── App Bar Row ──────────────────────────────────────────
+  Widget _bar(BuildContext context, String n, ColorScheme cs, AppSpacing sp) {
     return Row(
       children: [
         Expanded(
@@ -96,89 +214,60 @@ class _HomePageState extends State<HomePage>
             children: [
               Text(
                 'Good morning',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: _HomeColors.textSecond,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: 0.2,
+                style: AppTextStyles.instance.labelLarge.copyWith(
+                  color: cs.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 2),
+              sp.verticalXS,
               Text(
-                'Sarah Johnson',
-                style: const TextStyle(
-                  fontSize: 22,
+                n,
+                style: AppTextStyles.instance.titleLarge.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: _HomeColors.textPrimary,
+                  fontSize: 22,
                   letterSpacing: -0.5,
+                  color: cs.onSurface,
                 ),
               ),
             ],
           ),
         ),
-        // Notification Bell
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: _HomeColors.surface,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: _HomeColors.cardShadow,
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
+        _cir(
+          40,
+          cs.surface,
+          shadows: Elevation.level2(cs.surface, cs.shadow),
           child: Stack(
             children: [
-              const Center(
+              Center(
                 child: Icon(
                   Icons.notifications_outlined,
                   size: 20,
-                  color: _HomeColors.textPrimary,
+                  color: cs.onSurface,
                 ),
               ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFF4757),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+              Positioned(top: 8, right: 8, child: _dot(8, AppColors.error)),
             ],
           ),
         ),
-        const SizedBox(width: 10),
-        // Avatar
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [_HomeColors.primary, _HomeColors.cyan],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+        sp.horizontalSM,
+        _cir(
+          40,
+          null,
+          shadows: [
+            BoxShadow(
+              color: cs.primary.withValues(alpha: 0.35),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
             ),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: _HomeColors.primary.withOpacity(0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+          ],
+          gradient: const LinearGradient(
+            colors: [Color(0xFF1A73E8), Color(0xFF00C2FF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          child: const Center(
+          child: Center(
             child: Text(
-              'SJ',
-              style: TextStyle(
+              _in(n),
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w700,
                 fontSize: 13,
@@ -191,93 +280,77 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  // ── Health Score Card ──────────────────────
-  Widget _buildHealthScoreCard() {
-    return Container(
-      width: double.infinity,
-      height: 140,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1565C0), Color(0xFF00B4DB)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: _HomeColors.primary.withOpacity(0.4),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          // Decorative circles
-          Positioned(
-            top: -20,
-            right: 60,
-            child: Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
-              ),
+  // ─── Health Score Card ────────────────────────────────────
+  Widget _health(ColorScheme cs) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 1400),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, _) {
+        final s = (v * 85).round();
+        return Container(
+          height: 140,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF1565C0), Color(0xFF00B4DB)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-          ),
-          Positioned(
-            bottom: -30,
-            right: -10,
-            child: Container(
-              width: 130,
-              height: 130,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: cs.primary.withValues(alpha: 0.4),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
               ),
-            ),
+            ],
           ),
-          // Content
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                // Left: label + score
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.18),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'Spine Health Score',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.3,
+          child: Stack(
+            children: [
+              Positioned(
+                top: -20,
+                right: 60,
+                child: _cir(100, Colors.white.withValues(alpha: 0.06)),
+              ),
+              Positioned(
+                bottom: -30,
+                right: -10,
+                child: _cir(130, Colors.white.withValues(alpha: 0.05)),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              'Spine Health Score',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      AnimatedBuilder(
-                        animation: _scoreAnim,
-                        builder: (_, __) {
-                          final val = (_scoreAnim.value * 85).round();
-                          return Row(
+                          const SizedBox(height: 10),
+                          Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                '$val',
+                                '$s',
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 48,
@@ -298,80 +371,82 @@ class _HomePageState extends State<HomePage>
                                 ),
                               ),
                             ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 6),
-                      Row(
-                        children: [
-                          Container(
-                            width: 8,
-                            height: 8,
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF4ADE80),
-                              shape: BoxShape.circle,
-                            ),
                           ),
-                          const SizedBox(width: 5),
-                          const Text(
-                            'Good spine health',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                            ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              _dot(8, AppColors.success),
+                              const SizedBox(width: 5),
+                              const Text(
+                                'Good spine health',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
+                    ),
+                    SizedBox(
+                      width: 100,
+                      height: 100,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          CustomPaint(
+                            size: const Size(100, 100),
+                            painter: _Ring(v * 0.85),
+                          ),
+                          const Icon(
+                            Icons.favorite_outline_rounded,
+                            color: Colors.white,
+                            size: 30,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                // Right: circular chart
-                AnimatedBuilder(
-                  animation: _scoreAnim,
-                  builder: (_, __) => _ScoreRing(
-                    progress: _scoreAnim.value * 0.85,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  // ── Section Header ─────────────────────────
-  Widget _buildSectionHeader(String title, String? action) {
+  // ─── Section Header ───────────────────────────────────────
+  Widget _hdr(String t, String? a, ColorScheme cs) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(
-          title,
-          style: const TextStyle(
-            fontSize: 16,
+          t,
+          style: AppTextStyles.instance.titleLarge.copyWith(
             fontWeight: FontWeight.w700,
-            color: _HomeColors.textPrimary,
+            color: cs.onSurface,
             letterSpacing: -0.3,
           ),
         ),
-        if (action != null)
+        if (a != null)
           GestureDetector(
             onTap: () {},
             child: Row(
               children: [
                 Text(
-                  action,
-                  style: const TextStyle(
-                    fontSize: 13,
+                  a,
+                  style: AppTextStyles.instance.labelLarge.copyWith(
+                    color: cs.primary,
                     fontWeight: FontWeight.w600,
-                    color: _HomeColors.primary,
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.arrow_forward_ios_rounded,
                   size: 12,
-                  color: _HomeColors.primary,
+                  color: cs.primary,
                 ),
               ],
             ),
@@ -380,75 +455,17 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  // ── Quick Actions ──────────────────────────
-  Widget _buildQuickActions() {
-    return Row(
-      children: [
-        Expanded(
-          child: _QuickActionCard(
-            icon: Icons.document_scanner_outlined,
-            title: 'New Scan',
-            subtitle: 'Upload X-ray or MRI',
-            onTap: () {},
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _QuickActionCard(
-            icon: Icons.lightbulb_outline_rounded,
-            title: 'Daily Tips',
-            subtitle: 'Personalised advice',
-            onTap: () {},
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ── Recent Analysis ────────────────────────
-  Widget _buildRecentAnalysis() {
-    return _AnalysisCard(
-      title: 'Lumbar Spine X-Ray',
-      date: 'May 20, 2025',
-      status: 'Normal',
-      statusColor: _HomeColors.success,
-      onTap: () {},
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-//  QUICK ACTION CARD
-// ─────────────────────────────────────────────
-class _QuickActionCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  const _QuickActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  // ─── Quick Action Card ────────────────────────────────────
+  Widget _act(
+      BuildContext context, IconData icon, String t, String sub, ColorScheme cs) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {},
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: _HomeColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: _HomeColors.cardShadow,
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: Elevation.level3(cs.surface, cs.shadow),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,117 +474,83 @@ class _QuickActionCard extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: _HomeColors.primary.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
+                color: cs.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: Icon(icon, color: _HomeColors.primary, size: 22),
+              child: Icon(icon, color: cs.primary, size: 22),
             ),
             const SizedBox(height: 14),
             Text(
-              title,
-              style: const TextStyle(
+              t,
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
-                color: _HomeColors.textPrimary,
+                color: cs.onSurface,
                 letterSpacing: -0.2,
               ),
             ),
             const SizedBox(height: 3),
             Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 11,
-                color: _HomeColors.textSecond,
-                fontWeight: FontWeight.w400,
-              ),
+              sub,
+              style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant),
             ),
           ],
         ),
       ),
     );
   }
-}
 
-// ─────────────────────────────────────────────
-//  ANALYSIS CARD
-// ─────────────────────────────────────────────
-class _AnalysisCard extends StatelessWidget {
-  final String title;
-  final String date;
-  final String status;
-  final Color statusColor;
-  final VoidCallback onTap;
-
-  const _AnalysisCard({
-    required this.title,
-    required this.date,
-    required this.status,
-    required this.statusColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
+  // ─── Recent Analysis Card ─────────────────────────────────
+  Widget _analysis(ColorScheme cs) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {},
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: _HomeColors.surface,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: _HomeColors.cardShadow,
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: Elevation.level3(cs.surface, cs.shadow),
         ),
         child: Row(
           children: [
-            // Icon
             Container(
               width: 48,
               height: 48,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    _HomeColors.primary.withOpacity(0.15),
-                    _HomeColors.cyan.withOpacity(0.1),
+                    cs.primary.withValues(alpha: 0.15),
+                    cs.secondary.withValues(alpha: 0.1),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.smd),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.monitor_heart_outlined,
-                color: _HomeColors.primary,
+                color: cs.primary,
                 size: 24,
               ),
             ),
             const SizedBox(width: 14),
-            // Info
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title,
-                    style: const TextStyle(
+                    'Lumbar Spine X-Ray',
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: _HomeColors.textPrimary,
+                      color: cs.onSurface,
                       letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    date,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: _HomeColors.textSecond,
-                    ),
+                    'May 20, 2025',
+                    style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
                   ),
                   const SizedBox(height: 8),
                   Container(
@@ -576,15 +559,15 @@ class _AnalysisCard extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.12),
+                      color: AppColors.success.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      status,
+                      'Normal',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: statusColor,
+                        color: AppColors.success,
                         letterSpacing: 0.2,
                       ),
                     ),
@@ -592,18 +575,17 @@ class _AnalysisCard extends StatelessWidget {
                 ],
               ),
             ),
-            // Chevron
             Container(
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: _HomeColors.background,
+                color: cs.surfaceContainerLow.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 14,
-                color: _HomeColors.textSecond,
+                color: cs.onSurfaceVariant,
               ),
             ),
           ],
@@ -611,45 +593,46 @@ class _AnalysisCard extends StatelessWidget {
       ),
     );
   }
-}
 
-// ─────────────────────────────────────────────
-//  SCORE RING
-// ─────────────────────────────────────────────
-class _ScoreRing extends StatelessWidget {
-  const _ScoreRing({required this.progress});
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 100,
-      height: 100,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          CustomPaint(
-            size: const Size(100, 100),
-            painter: _RingPainter(progress: progress),
-          ),
-          const Icon(Icons.favorite_outline_rounded, color: Colors.white, size: 30),
-        ],
+  // ─── Helpers ──────────────────────────────────────────────
+  Widget _cir(
+    double s,
+    Color? c, {
+    List<BoxShadow>? shadows,
+    Gradient? gradient,
+    Widget? child,
+  }) {
+    return Container(
+      width: s,
+      height: s,
+      decoration: BoxDecoration(
+        color: c,
+        gradient: gradient,
+        shape: BoxShape.circle,
+        boxShadow: shadows,
       ),
+      child: child,
     );
   }
+
+  Widget _dot(double s, Color c) => Container(
+        width: s,
+        height: s,
+        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+      );
 }
 
-class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.progress});
-  final double progress;
+// ─── Ring Painter ─────────────────────────────────────────────
+class _Ring extends CustomPainter {
+  _Ring(this.p);
+  final double p;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 8;
-
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
+  void paint(Canvas c, Size s) {
+    final o = Offset(s.width / 2, s.height / 2);
+    final r = s.width / 2 - 8;
+    c.drawArc(
+      Rect.fromCircle(center: o, radius: r),
       -math.pi / 2,
       2 * math.pi,
       false,
@@ -659,11 +642,10 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round,
     );
-
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
+    c.drawArc(
+      Rect.fromCircle(center: o, radius: r),
       -math.pi / 2,
-      2 * math.pi * progress,
+      2 * math.pi * p,
       false,
       Paint()
         ..color = Colors.white
@@ -674,5 +656,5 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+  bool shouldRepaint(_Ring o) => o.p != p;
 }

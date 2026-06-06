@@ -11,7 +11,7 @@ void main() async {
   await RiveNative.init();
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  print("Firebase connected successfully");
+  // Firebase connected successfully
 
   await ThemeController.init();
 

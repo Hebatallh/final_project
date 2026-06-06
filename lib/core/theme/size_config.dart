@@ -37,6 +37,9 @@ class ScreenColorPalette {
 
   Color get success => AppColors.success;
   Color get warning => AppColors.warning;
+  Color get green => _cs.tertiary;
+  Color get surfaceAlpha => _cs.surface.withValues(alpha: 0.83);
+  Color get progressTrack => _cs.surfaceContainerHighest;
 }
 
 extension Responsive on BuildContext {

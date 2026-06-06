@@ -2,26 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
-// ─────────────────────────────────────────────
-// COLORS
-// ─────────────────────────────────────────────
-class _C {
-  static Color bg(BuildContext c) => Theme.of(c).scaffoldBackgroundColor;
-  static Color card(BuildContext c) => Theme.of(c).colorScheme.surface;
-  static Color cardBlue1(BuildContext c) => Theme.of(c).colorScheme.primary;
-  static Color purple(BuildContext c) => Theme.of(c).colorScheme.secondary;
-  static Color dark(BuildContext c) => Theme.of(c).colorScheme.onSurface;
-  static Color muted(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant;
-  static Color white(BuildContext c) => Theme.of(c).colorScheme.surface;
-  static Color surfaceAlpha(BuildContext c) => Theme.of(c).colorScheme.surface.withValues(alpha: 0.83);
-  static Color border(BuildContext c) => Theme.of(c).dividerColor;
-  static Color green(BuildContext c) => Theme.of(c).colorScheme.tertiary;
-  static Color progressTrack(BuildContext c) => Theme.of(c).colorScheme.surfaceContainerHighest;
-  static Color accent(BuildContext c) => Theme.of(c).colorScheme.primary;
-  static Color textPrimary(BuildContext c) => Theme.of(c).colorScheme.onSurface;
-  static Color textSecondary(BuildContext c) => Theme.of(c).colorScheme.onSurfaceVariant;
-}
-
+import 'package:finalproject/core/theme/size_config.dart';
+import 'package:finalproject/features/auth/presentation/widgets/condition_tag_widget.dart';
 // ─────────────────────────────────────────────
 // DATA MODEL
 // ─────────────────────────────────────────────
@@ -236,7 +218,7 @@ late final ConfettiController _confettiController;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _C.bg(context),
+      backgroundColor: context.screenColors.bg,
       body: Stack(
   children: [
     const _Background(),
@@ -310,14 +292,30 @@ late final ConfettiController _confettiController;
 
                   const SizedBox(height: 14),
 
-                  _FilterRow(
-                    filters: _filters,
-                    active: _activeFilter,
-                    onSelect: (f) {
-                      setState(() {
-                        _activeFilter = f;
-                      });
-                    },
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _filters.map((f) {
+                        final isActive = f == _activeFilter;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ConditionTagWidget(
+                            label: f,
+                            isSelected: isActive,
+                            isNone: f == 'All',
+                            onTap: () => setState(() => _activeFilter = f),
+                            showBorder: false,
+                            activeGradient: LinearGradient(colors: [context.screenColors.cardBlue1, context.screenColors.accent]),
+                            activeTextColor: context.screenColors.white,
+                            inactiveTextColor: context.screenColors.muted,
+                            inactiveBackgroundColor: context.screenColors.surfaceAlpha,
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            borderRadius: 100,
+                            shrinkWrap: true,
+                          ),
+                        );
+                      }).toList(),
+                    ),
                   ),
 
                   const SizedBox(height: 14),
@@ -350,7 +348,193 @@ late final ConfettiController _confettiController;
   );
   }
 }
- 
+
+// ─────────────────────────────────────────────
+// PROGRESS BAR (inline)
+// ─────────────────────────────────────────────
+class _ProgressBar extends StatelessWidget {
+  final double value;
+  final Color color;
+  final double height;
+  final bool solid;
+  final Color? trackColor;
+
+  const _ProgressBar({
+    required this.value,
+    required this.color,
+    this.height = 6,
+    this.solid = false,
+    this.trackColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(height),
+      child: Stack(
+        children: [
+          Container(height: height, color: trackColor ?? color.withValues(alpha: 0.12)),
+          FractionallySizedBox(
+            widthFactor: value.clamp(0, 1),
+            child: Container(
+              height: height,
+              decoration: BoxDecoration(
+                gradient: solid ? null : LinearGradient(
+                  colors: [color, color.withValues(alpha: 0.7)],
+                ),
+                color: solid ? color : null,
+                borderRadius: BorderRadius.circular(height),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// ACHIEVEMENT CARD (inline)
+// ─────────────────────────────────────────────
+class _AchievementCard extends StatelessWidget {
+  const _AchievementCard({required this.item});
+
+  final _Achievement item;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      width: 140,
+      margin: const EdgeInsets.only(right: 10),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        color: item.unlocked ? cs.tertiaryContainer : cs.surfaceContainerHighest,
+        border: Border.all(
+          color: item.unlocked ? cs.tertiary : cs.outlineVariant,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(item.icon, color: item.unlocked ? cs.tertiary : cs.onSurfaceVariant, size: 26),
+          const SizedBox(height: 10),
+          Text(
+            item.title,
+            style: GoogleFonts.urbanist(
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              color: context.screenColors.dark,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.desc,
+            style: GoogleFonts.urbanist(fontSize: 10, color: context.screenColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// PROGRESS ROW (inline)
+// ─────────────────────────────────────────────
+class _ProgressRow extends StatelessWidget {
+  const _ProgressRow({
+    required this.label,
+    required this.value,
+    required this.progress,
+  });
+
+  final String label;
+  final String value;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              style: GoogleFonts.urbanist(fontSize: 11, color: context.screenColors.muted),
+            ),
+            const Spacer(),
+            Text(
+              value,
+              style: GoogleFonts.urbanist(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: context.screenColors.cardBlue1,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(100),
+          child: Container(
+            height: 5,
+            color: const Color(0xFFEEF2FF),
+            child: FractionallySizedBox(
+              alignment: Alignment.centerLeft,
+              widthFactor: progress,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [context.screenColors.cardBlue1, context.screenColors.accent],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// TAG CHIP (inline)
+// ─────────────────────────────────────────────
+class _Tag extends StatelessWidget {
+  const _Tag({required this.icon, required this.label, required this.color});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: GoogleFonts.urbanist(
+              fontSize: 10,
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ─────────────────────────────────────────────
 // BACKGROUND
 // ─────────────────────────────────────────────
@@ -385,14 +569,14 @@ class _TopBar extends StatelessWidget {
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            color: _C.surfaceAlpha(context),
+            color: context.screenColors.surfaceAlpha,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: _C.border(context)),
+            border: Border.all(color: context.screenColors.border),
           ),
           child: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 15,
-            color: _C.cardBlue1(context),
+            color: context.screenColors.cardBlue1,
           ),
         ),
 
@@ -403,7 +587,7 @@ class _TopBar extends StatelessWidget {
           style: GoogleFonts.urbanist(
             fontSize: 18,
             fontWeight: FontWeight.w800,
-            color: _C.dark(context),
+            color: context.screenColors.dark,
           ),
         ),
       ],
@@ -429,10 +613,10 @@ class _AppleFitnessLevelCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: _C.card(context),
+        color: context.screenColors.surface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
-          color: _C.border(context).withValues(alpha: 0.5),
+          color: context.screenColors.border.withValues(alpha: 0.5),
         ),
       ),
       child: Row(
@@ -449,15 +633,15 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                   child: CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 4,
-                    backgroundColor: _C.progressTrack(context),
+                    backgroundColor: context.screenColors.progressTrack,
                     valueColor:
-                        AlwaysStoppedAnimation<Color>(_C.accent(context)),
+                        AlwaysStoppedAnimation<Color>(context.screenColors.accent),
                   ),
                 ),
                 Text(
                   '$level',
                   style: GoogleFonts.urbanist(
-                    color: _C.textPrimary(context),
+                    color: context.screenColors.textPrimary,
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
@@ -475,7 +659,7 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                 Text(
                   'Fitness Level $level',
                   style: GoogleFonts.urbanist(
-                    color: _C.textPrimary(context),
+                    color: context.screenColors.textPrimary,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -486,7 +670,7 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                 Text(
                   '${xp % (level * 100)} / ${level * 100} XP',
                   style: GoogleFonts.urbanist(
-                    color: _C.textSecondary(context),
+                    color: context.screenColors.textSecondary,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
@@ -498,9 +682,9 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: _C.progressTrack(context),
+                    backgroundColor: context.screenColors.progressTrack,
                     valueColor:
-                        AlwaysStoppedAnimation<Color>(_C.accent(context)),
+                        AlwaysStoppedAnimation<Color>(context.screenColors.accent),
                     minHeight: 6,
                   ),
                 ),
@@ -544,9 +728,9 @@ class _HeatmapCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _C.surfaceAlpha(context),
+        color: context.screenColors.surfaceAlpha,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _C.border(context)),
+        border: Border.all(color: context.screenColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -556,7 +740,7 @@ class _HeatmapCard extends StatelessWidget {
             style: GoogleFonts.urbanist(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: _C.dark(context),
+              color: context.screenColors.dark,
             ),
           ),
 
@@ -583,7 +767,7 @@ class _HeatmapCard extends StatelessWidget {
                     "D${e.key + 1}",
                     style: GoogleFonts.urbanist(
                       fontSize: 9,
-                      color: _C.muted(context),
+                      color: context.screenColors.muted,
                     ),
                   ),
                 ],
@@ -687,66 +871,6 @@ class _ReminderCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// AchievementCard
-// ─────────────────────────────────────────────
-class _AchievementCard extends StatelessWidget {
-  const _AchievementCard({required this.item});
-
-  final _Achievement item;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      width: 140,
-      margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: item.unlocked
-            ? cs.tertiaryContainer
-            : cs.surfaceContainerHighest,
-        border: Border.all(
-          color: item.unlocked
-              ? cs.tertiary
-              : cs.outlineVariant,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            item.icon,
-            color: item.unlocked
-                ? cs.tertiary
-                : cs.onSurfaceVariant,
-            size: 26,
-          ),
-
-          const SizedBox(height: 10),
-
-          Text(
-            item.title,
-            style: GoogleFonts.urbanist(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: _C.dark(context),
-            ),
-          ),
-
-          const SizedBox(height: 4),
-
-          Text(
-            item.desc,
-            style: GoogleFonts.urbanist(fontSize: 10, color: _C.muted(context)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
 // LEVEL CARD
 // ─────────────────────────────────────────────
 class _LevelCard extends StatelessWidget {
@@ -826,80 +950,14 @@ class _LevelCard extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          ClipRRect(
-            borderRadius: BorderRadius.circular(100),
-            child: Container(
-              height: 8,
-              color: onGradient.withValues(alpha: 0.2),
-              child: FractionallySizedBox(
-                alignment: Alignment.centerLeft,
-                widthFactor: progress.clamp(0, 1),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: onGradient,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-              ),
-            ),
+          _ProgressBar(
+            value: progress,
+            color: onGradient,
+            height: 8,
+            solid: true,
+            trackColor: onGradient.withValues(alpha: 0.2),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
-// FILTER ROW
-// ─────────────────────────────────────────────
-class _FilterRow extends StatelessWidget {
-  const _FilterRow({
-    required this.filters,
-    required this.active,
-    required this.onSelect,
-  });
-
-  final List<String> filters;
-  final String active;
-  final ValueChanged<String> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: filters.map((f) {
-          final isActive = f == active;
-
-          return Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: GestureDetector(
-              onTap: () => onSelect(f),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  gradient: isActive
-                      ? LinearGradient(colors: [_C.cardBlue1(context), _C.purple(context)])
-                      : null,
-                  color: isActive ? null : _C.surfaceAlpha(context),
-                  borderRadius: BorderRadius.circular(100),
-                ),
-                child: Text(
-                  f,
-                  style: GoogleFonts.urbanist(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: isActive ? _C.white(context) : _C.muted(context),
-                  ),
-                ),
-              ),
-            ),
-          );
-        }).toList(),
       ),
     );
   }
@@ -1021,22 +1079,12 @@ class _DailyChallengeCard extends StatelessWidget {
 
           const SizedBox(height: 9),
 
-          ClipRRect(
-            borderRadius: BorderRadius.circular(100),
-            child: Container(
-              height: 10,
-              color: Colors.white.withValues(alpha: 0.18),
-              child: FractionallySizedBox(
-                alignment: Alignment.centerLeft,
-                widthFactor: progress.clamp(0, 1),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(100),
-                  ),
-                ),
-              ),
-            ),
+          _ProgressBar(
+            value: progress,
+            color: Colors.white,
+            height: 10,
+            solid: true,
+            trackColor: Colors.white.withValues(alpha: 0.18),
           ),
 
           const SizedBox(height: 10),
@@ -1094,9 +1142,9 @@ class _ProgressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: _C.surfaceAlpha(context),
+        color: context.screenColors.surfaceAlpha,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: _C.border(context)),
+        border: Border.all(color: context.screenColors.border),
       ),
       child: Column(
         children: [
@@ -1148,7 +1196,7 @@ class _ProgressCard extends StatelessWidget {
             style: GoogleFonts.urbanist(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: _C.dark(context),
+              color: context.screenColors.dark,
             ),
           ),
 
@@ -1185,67 +1233,6 @@ class _ProgressCard extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────
-// PROGRESS ROW
-// ─────────────────────────────────────────────
-class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({
-    required this.label,
-    required this.value,
-    required this.progress,
-  });
-
-  final String label;
-  final String value;
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Text(
-              label,
-              style: GoogleFonts.urbanist(fontSize: 11, color: _C.muted(context)),
-            ),
-
-            const Spacer(),
-
-            Text(
-              value,
-              style: GoogleFonts.urbanist(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: _C.cardBlue1(context),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 6),
-
-        ClipRRect(
-          borderRadius: BorderRadius.circular(100),
-          child: Container(
-            height: 5,
-            color: const Color(0xFFEEF2FF),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: progress,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [_C.cardBlue1(context), _C.purple(context)]),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// ─────────────────────────────────────────────
 // EXERCISE CARD
 // ─────────────────────────────────────────────
 class _ExerciseCard extends StatelessWidget {
@@ -1258,9 +1245,9 @@ class _ExerciseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: _C.surfaceAlpha(context),
+        color: context.screenColors.surfaceAlpha,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: _C.border(context)),
+        border: Border.all(color: context.screenColors.border),
       ),
       child: Column(
         children: [
@@ -1286,17 +1273,17 @@ class _ExerciseCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: _C.green(context).withValues(alpha: 0.15),
+                          color: context.screenColors.green.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.check, color: _C.green(context), size: 12),
+                            Icon(Icons.check, color: context.screenColors.green, size: 12),
                             SizedBox(width: 4),
                             Text(
                               'Done',
                               style: GoogleFonts.urbanist(
-                                color: _C.green(context),
+                                color: context.screenColors.green,
                                 fontSize: 10,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -1320,7 +1307,7 @@ class _ExerciseCard extends StatelessWidget {
                   style: GoogleFonts.urbanist(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: _C.dark(context),
+                    color: context.screenColors.dark,
                   ),
                 ),
 
@@ -1331,7 +1318,7 @@ class _ExerciseCard extends StatelessWidget {
                     _Tag(
                       icon: Icons.access_time_rounded,
                       label: exercise.duration,
-                      color: _C.cardBlue1(context),
+                      color: context.screenColors.cardBlue1,
                     ),
 
                     const SizedBox(width: 6),
@@ -1339,7 +1326,7 @@ class _ExerciseCard extends StatelessWidget {
                     _Tag(
                       icon: Icons.fitness_center_rounded,
                       label: exercise.level,
-                      color: _C.green(context),
+                      color: context.screenColors.green,
                     ),
                   ],
                 ),
@@ -1356,7 +1343,7 @@ class _ExerciseCard extends StatelessWidget {
                       gradient: exercise.done
                           ? null
                           : LinearGradient(
-                              colors: [_C.cardBlue1(context), _C.purple(context)],
+                              colors: [context.screenColors.cardBlue1, context.screenColors.accent],
                             ),
                       color: exercise.done ? const Color(0xFFF0F4FF) : null,
                       borderRadius: BorderRadius.circular(14),
@@ -1369,7 +1356,7 @@ class _ExerciseCard extends StatelessWidget {
                           style: GoogleFonts.urbanist(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: exercise.done ? _C.cardBlue1(context) : _C.white(context),
+                            color: exercise.done ? context.screenColors.cardBlue1 : context.screenColors.white,
                           ),
                         ),
 
@@ -1380,7 +1367,7 @@ class _ExerciseCard extends StatelessWidget {
                               ? Icons.refresh_rounded
                               : Icons.arrow_forward_rounded,
                           size: 16,
-                          color: exercise.done ? _C.cardBlue1(context) : _C.white(context),
+                          color: exercise.done ? context.screenColors.cardBlue1 : context.screenColors.white,
                         ),
                       ],
                     ),
@@ -1395,42 +1382,6 @@ class _ExerciseCard extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────
-// TAG
-// ─────────────────────────────────────────────
-class _Tag extends StatelessWidget {
-  const _Tag({required this.icon, required this.label, required this.color});
 
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(100),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 10, color: color),
-
-          const SizedBox(width: 4),
-
-          Text(
-            label,
-            style: GoogleFonts.urbanist(
-              fontSize: 10,
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 

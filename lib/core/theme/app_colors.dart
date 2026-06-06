@@ -88,7 +88,7 @@ class AppColors {
   // Background Colors
   // =========================
 
-  static const Color background = Color(0xFFF8FAFC);
+  static const Color background = Color(0xFFFBFCFD);
   static const Color surface = Colors.white;
   static const Color inputFill = Color(0xFFF1F5F9);
 
@@ -129,6 +129,18 @@ class AppColors {
   static const Color loadingTextFaint = Color(0x66FFFFFF);
   static const Color loadingProgressTrack = Color(0x3DFFFFFF);
   static const Color loadingProgressValue = Color(0xFFFFFFFF);
+  static const Color loadingGlowBlue = Color(0xFF38BDF8);
+  static const Color loadingGlowPurple = Color(0xFF7C3AED);
+
+  // ─── Scan / Progress Tracking ──────────────────────────
+  static const Color scanCyan = Color(0xFF00D4FF);
+  static const Color scanViolet = Color(0xFF7B61FF);
+  static const Color scanMint = Color(0xFF00F5C4);
+  static const Color scanCardDark = Color(0xFF0E1620);
+  static const Color scanLineBlue = Color(0xFF5B8BBD);
+  static const Color scanIconBlue = Color(0xFF5B8DEF);
+  static const Color scanCardSurface = Color(0xFF1E2A3A);
+  static const Color scanProgressActive = Color(0xFFE05A7A);
 
   // ─── Personalization ────────────────────────────────────
   static const Color personalizationBg       = Color(0xFFF2F3F7);
@@ -149,15 +161,15 @@ class AppColorsDark {
   static const Color primary = Color(0xFF4FC3F7);
   static const Color secondary = Color(0xFF00E5FF);
 
-  static const Color textPrimary = Color(0xFFE8EDF2);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textHint = Color(0xFF64748B);
+  static const Color textPrimary = Color(0xFFF0F0F0);
+  static const Color textSecondary = Color(0xFFA0A0A0);
+  static const Color textHint = Color(0xFF6B6B6B);
 
-  static const Color background = Color(0xFF0F1720);
-  static const Color surface = Color(0xFF1E293B);
-  static const Color inputFill = Color(0xFF1A2332);
+  static const Color background = Color(0xFF0D1117);
+  static const Color surface = Color(0xFF161B22);
+  static const Color inputFill = Color(0xFF1C2128);
 
-  static const Color border = Color(0xFF2D3748);
+  static const Color border = Color(0xFF30363D);
   static const Color divider = border;
 
   static const Color tabActive = primary;
@@ -180,6 +192,17 @@ class AppColorsDark {
   static const Color loadingTextFaint = Color(0x66FFFFFF);
   static const Color loadingProgressTrack = Color(0x3DFFFFFF);
   static const Color loadingProgressValue = Color(0xFFFFFFFF);
+  static const Color loadingGlowBlue = Color(0xFF38BDF8);
+  static const Color loadingGlowPurple = Color(0xFF7C3AED);
+
+  static const Color scanCyan = Color(0xFF00D4FF);
+  static const Color scanViolet = Color(0xFF9B7BFF);
+  static const Color scanMint = Color(0xFF00F5C4);
+  static const Color scanCardDark = Color(0xFF080D14);
+  static const Color scanLineBlue = Color(0xFF5B8BBD);
+  static const Color scanIconBlue = Color(0xFF5B8DEF);
+  static const Color scanCardSurface = Color(0xFF1E2A3A);
+  static const Color scanProgressActive = Color(0xFFE05A7A);
 
   static const Color personalizationBg       = Color(0xFF1A1F2E);
   static const Color personalizationCard     = Color(0xFF252B3D);

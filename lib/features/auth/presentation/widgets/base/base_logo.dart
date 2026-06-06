@@ -120,7 +120,7 @@ abstract class BaseLogo extends StatelessWidget {
         fit: fit,
         width: size,
         height: size,
-        errorBuilder: (_, __, ___) => const Icon(
+        errorBuilder: (_, _, _) => const Icon(
           Icons.image_not_supported_outlined,
           size: 40,
         ),

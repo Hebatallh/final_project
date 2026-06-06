@@ -133,9 +133,9 @@ abstract class TextTokens {
   TextStyle get labelLarge;
   TextStyle get labelMedium;
   TextStyle get labelSmall;
-
   TextStyle get inputText;
   TextStyle get hintText;
+
 
   TextStyle get button;
   TextStyle get link;
@@ -234,13 +234,10 @@ class AppTextStyles implements TextTokens {
       );
 
   @override
-  /// تم ضبطه ليتوافق مع نصوص المساعدة الفرعية ونصوص التبديل (14 بكسل)
-  @override
   TextStyle get bodyMedium => _base.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w500,
         height: 1.4,
-        color: AppColors.textSecondary,
       );
 
   @override
@@ -248,7 +245,6 @@ class AppTextStyles implements TextTokens {
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.3,
-        color: AppColors.textSecondary,
       );
 
   // ==========================================================
@@ -268,7 +264,6 @@ class AppTextStyles implements TextTokens {
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.3,
-        color: AppColors.textSecondary,
       );
 
   @override
@@ -276,7 +271,6 @@ class AppTextStyles implements TextTokens {
         fontSize: 10,
         fontWeight: FontWeight.w500,
         height: 1.3,
-        color: AppColors.textSecondary,
       );
 
   // ==========================================================

@@ -12,7 +12,7 @@ import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart
 import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
 import 'package:finalproject/shared/widgets/buttons/social_login_button.dart';
 import 'package:finalproject/features/auth/presentation/pages/intro/intro_page.dart';
-import 'package:finalproject/features/auth/presentation/pages/Register_page/SignUp.dart';
+import 'package:finalproject/features/auth/presentation/pages/Register_page/sign_up.dart';
 
 class SignInPage extends AuthPage {
   const SignInPage({super.key});
