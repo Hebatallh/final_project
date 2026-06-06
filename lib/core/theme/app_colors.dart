@@ -102,18 +102,9 @@ abstract final class AppColors {
   static const Color mediumText = Color(0xFF475569);         // النصوص المتوسطة وشرح العناوين
   static const Color lightText = Color(0xFF94A3B8);          // نصوص الـ Hint Text داخل الحقول
 
-<<<<<<< HEAD
   static const Color background = Color(0xFFFBFCFD);
   static const Color surface = Colors.white;
   static const Color inputFill = Color(0xFFF1F5F9);
-=======
-  // ==========================================
-  // 🎨 Icons & Borders
-  // ==========================================
-  static const Color mutedIcon = Color(0xFF64748B);          // الأيقونات الهادئة الأمامية
-  static const Color inputSuffixIcon = Color(0xFF64748B);    // 👈 أيقونة العين الجانبية لإظهار كلمة المرور
-  static const Color border = Color(0xFFE2E8F0);             // الحدود وخلفية الـ Toggle Tabs
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
 
   // ==========================================
   // 🔮 Glow & Translucent Effects (الألوان الفوسفورية بـ Alpha)
@@ -123,7 +114,6 @@ abstract final class AppColors {
   static const Color glowBlue = Color(0x5538BDF8);
 
 
-<<<<<<< HEAD
   // =========================
   // Navigation
   // =========================
@@ -237,6 +227,3 @@ class AppColorsDark {
   static const Color summaryTextBlue         = Color(0xFFA0C4F0);
   static const Color summaryLabelBlue        = Color(0xFF7A9FC0);
 }
-=======
-}
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d

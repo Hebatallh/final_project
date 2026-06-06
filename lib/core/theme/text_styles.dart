@@ -180,12 +180,8 @@ class AppTextStyles implements TextTokens {
         fontSize: 28,
         fontWeight: FontWeight.w900,
         letterSpacing: -0.5,
-<<<<<<< HEAD
-        height: 1.35,
-=======
         height: 1.25,
         color: AppColors.legacyDarkText, // الربط المباشر مع الهوية الأصلية لحماية التصميم
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
       );
 
   // ==========================================================
@@ -239,18 +235,12 @@ class AppTextStyles implements TextTokens {
       );
 
   @override
-<<<<<<< HEAD
-=======
   /// مضبوط بدقة ليطابق نصوص الشرح المساعدة مثل "Sign up to start your journey" (14 بكسل ولون متوسط متناسق)
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
   TextStyle get bodyMedium => _base.copyWith(
         fontSize: 14,
         fontWeight: FontWeight.w500,
         height: 1.4,
-<<<<<<< HEAD
-=======
         color: AppColors.mediumText, // يستهلك كلاس الألوان الحديث مباشرة
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
       );
 
   @override
@@ -258,10 +248,7 @@ class AppTextStyles implements TextTokens {
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.3,
-<<<<<<< HEAD
-=======
         color: AppColors.mediumText,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
       );
 
   // ==========================================================
@@ -280,10 +267,7 @@ class AppTextStyles implements TextTokens {
         fontSize: 12,
         fontWeight: FontWeight.w500,
         height: 1.3,
-<<<<<<< HEAD
-=======
         color: AppColors.mediumText,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
       );
 
   @override
@@ -291,10 +275,7 @@ class AppTextStyles implements TextTokens {
         fontSize: 10,
         fontWeight: FontWeight.w500,
         height: 1.3,
-<<<<<<< HEAD
-=======
         color: AppColors.lightText,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
       );
 
   // ==========================================================
