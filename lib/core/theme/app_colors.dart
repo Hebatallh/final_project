@@ -116,6 +116,13 @@ abstract final class AppColors {
   static const Color glowSecondary = Color(0x667C4DFF);
   static const Color glowBlue = Color(0x5538BDF8);
 
+  static const Color success = Color(0xFF26A69A);
+static const Color error = Color(0xFFEF5350);
+static const Color intelGradStart = Color(0xFF1565C0);
+static const Color gradTeal = Color(0xFF00BCD4);
+static const Color gradCyan = Color(0xFF1976D2);
+static const Color warning = Color(0xFFFFA726);
+
 
   // =========================
   // Navigation

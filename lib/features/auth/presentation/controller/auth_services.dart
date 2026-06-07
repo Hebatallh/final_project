@@ -4,10 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'auth_results.dart';
 
 abstract class IAuthService {
-  Future<AuthResult<User?>> signInWithEmail(
-    String email,
-    String password,
-  );
+  Future<AuthResult<User?>> signInWithEmail(String email, String password);
 
   Future<AuthResult<User?>> signUpWithEmail(
     String username,
@@ -18,9 +15,7 @@ abstract class IAuthService {
 
   Future<void> signOut();
 
-  Future<AuthResult<void>> sendPasswordResetEmail(
-    String email,
-  );
+  Future<AuthResult<void>> sendPasswordResetEmail(String email);
 
   Future<AuthResult<User?>> sendEmailVerification();
 
@@ -126,10 +121,7 @@ class FirebaseAuthService implements IAuthService {
 
       await user.reload();
 
-      final allUsers = await _firestore
-          .collection('users')
-          .limit(1)
-          .get();
+      final allUsers = await _firestore.collection('users').limit(1).get();
 
       final role = allUsers.docs.isEmpty ? 'admin' : 'user';
 
@@ -144,6 +136,7 @@ class FirebaseAuthService implements IAuthService {
 
       if (!user.emailVerified) {
         await user.sendEmailVerification();
+        await user.reload();
       }
 
       return AuthEmailVerificationRequired<User?>(
@@ -216,14 +209,22 @@ class FirebaseAuthService implements IAuthService {
 
   String _mapFirebaseError(String code) {
     switch (code) {
-      case 'user-not-found': return 'No user found with this email.';
-      case 'wrong-password': return 'Wrong password provided.';
-      case 'email-already-in-use': return 'This email is already registered.';
-      case 'weak-password': return 'Password is too weak.';
-      case 'invalid-email': return 'Invalid email format.';
-      case 'invalid-credential': return 'Invalid credentials.';
-      case 'too-many-requests': return 'Too many requests. Try again later.';
-      default: return 'Authentication failed: $code';
+      case 'user-not-found':
+        return 'No user found with this email.';
+      case 'wrong-password':
+        return 'Wrong password provided.';
+      case 'email-already-in-use':
+        return 'This email is already registered.';
+      case 'weak-password':
+        return 'Password is too weak.';
+      case 'invalid-email':
+        return 'Invalid email format.';
+      case 'invalid-credential':
+        return 'Invalid credentials.';
+      case 'too-many-requests':
+        return 'Too many requests. Try again later.';
+      default:
+        return 'Authentication failed: $code';
     }
   }
 }

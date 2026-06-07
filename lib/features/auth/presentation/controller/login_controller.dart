@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'auth_controller.dart';
 import 'auth_results.dart';
 import 'auth_validators.dart';
+import '../../../auth/presentation/controller/auth_services.dart'; // تأكد من المسار الصحيح
 
 class LoginController extends AuthController {
   // Controllers الخاصة بالنموذج
@@ -25,7 +26,7 @@ class LoginController extends AuthController {
     String email,
     String password,
   ) async {
-    // التحقق المحلي من المدخلات
+    // 1. التحقق المحلي من المدخلات
     final String? emailError = AuthValidators.loginEmail(email);
     final String? passwordError = AuthValidators.loginPassword(password);
 
@@ -37,18 +38,28 @@ class LoginController extends AuthController {
       return state;
     }
 
-    // استدعاء Firebase عبر AuthController
+    // 2. استدعاء Firebase عبر AuthController (هذا يستدعي signIn)
     await signIn(
       email.trim(),
       password,
     );
 
+    // 3. إرجاع الحالة النهائية (للواجهة)
     return state;
+  }
+
+  /// 🔥 دالة للتحقق مما إذا كان المستخدم مسؤولاً (Admin)
+  Future<bool> isAdmin() async {
+    // استخدام authService الموروث من AuthController
+    return await authService.isAdmin();
   }
 
   /// هل يحتاج المستخدم لتفعيل البريد الإلكتروني؟
   bool get needsEmailVerification =>
       state is AuthEmailVerificationRequired<User?>;
+      
+  /// هل تم تسجيل الدخول بنجاح؟
+  bool get isLoggedIn => state is AuthSuccess<User?>;
 
   /// تنظيف الموارد
   @override

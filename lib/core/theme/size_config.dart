@@ -29,7 +29,11 @@ class ScreenColorPalette {
   Color get danger => _cs.error;
   Color get text1 => _cs.onSurface;
   Color get text2 => _cs.onSurfaceVariant;
+<<<<<<< HEAD
   Color get text3 => AppColors.textHint;
+=======
+  Color get text3 => AppColors.mutedIcon;
+>>>>>>> 58301c8178f51e1d8996bba2f2d13219ec78fdd8
   Color get textPrimary => _cs.onSurface;
   Color get textSecondary => _cs.onSurfaceVariant;
   Color get cardShadow =>

@@ -562,16 +562,41 @@
 //         ),
 //       ],
 //     ).animate(delay: 800.ms).fadeIn(duration: 500.ms);
+<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
+=======
+//   }
+// }
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_animations.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
+
+import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
+
+import 'package:finalproject/features/auth/presentation/widgets/auth_logo.dart';
+import 'package:finalproject/features/auth/presentation/widgets/auth_page/auth_tabs.dart';
+>>>>>>> 58301c8178f51e1d8996bba2f2d13219ec78fdd8:lib/features/auth/presentation/pages/Register_page/SignUp.dart
 import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import '../login_page/login_page.dart';
 import '../intro/intro_page.dart';
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
+<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/core/theme/app_animations.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
+=======
+import '../email/EmailVerificationPage.dart';
+import '../login_page/login_page.dart';
+
+import '../../controller/auth_results.dart';
+>>>>>>> 58301c8178f51e1d8996bba2f2d13219ec78fdd8:lib/features/auth/presentation/pages/Register_page/SignUp.dart
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -585,6 +610,7 @@ class _SignUpPageState extends State<SignUpPage> {
   bool obscurePassword = true;
   bool obscureConfirmPassword = true;
 
+<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
   // العودة لصفحة تسجيل الدخول بالأنيميشن العكسي
 void _navigateToSignIn() {
     if (Navigator.of(context).canPop()) {
@@ -606,6 +632,42 @@ void _navigateToSignIn() {
             );
           },
           transitionDuration: const Duration(milliseconds: 600),
+=======
+  @override
+  void initState() {
+    super.initState();
+    controller = RegisterController();
+    controller.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSignUp() async {
+    await controller.register();
+
+    final state = controller.state;
+
+    if (!mounted) return;
+
+    if (state is AuthEmailVerificationRequired || state is AuthSuccess) {
+      // ✅ بعد التسجيل، ننتقل إلى صفحة تسجيل الدخول (بدلاً من VerifyEmailPage)
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const SignInPage()),
+      );
+    }
+
+    if (state is AuthFailure) {
+      final failure = state as AuthFailure;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(failure.message),
+          backgroundColor: Colors.redAccent,
+>>>>>>> 58301c8178f51e1d8996bba2f2d13219ec78fdd8:lib/features/auth/presentation/pages/Register_page/SignUp.dart
         ),
       );
     }
@@ -657,6 +719,7 @@ void _navigateToSignIn() {
                   ),
                 ),
 
+<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
                 const SizedBox(height: 11),
                 
                 // 3. حقول الإدخال الأربعة (تأثير الشلال صعوداً من الأسفل للأعلى)
@@ -668,6 +731,36 @@ void _navigateToSignIn() {
                 const SizedBox(height: 35),
                 
                 // 5. نص تحويل المستخدم السفلي للعودة لشاشة الدخول
+=======
+                AppSpacing.instance.verticalXL,
+
+                // التبويبات
+                AuthTabs(
+                  selectedIndex: 1,
+                  onChanged: (index) {
+                    if (index == 0) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+                ),
+
+                AppSpacing.instance.verticalXL,
+                // النموذج
+                SignUpForm(controller: controller),
+
+                AppSpacing.instance.verticalXL,
+
+                // الزر
+                PrimaryButton(
+                  text: isLoading ? 'Creating Account...' : 'Sign Up',
+                  icon: Icons.arrow_forward_ios_rounded,
+                  onPressed: isLoading ? null : _handleSignUp,
+                ),
+
+                AppSpacing.instance.verticalXL,
+
+                // التذييل
+>>>>>>> 58301c8178f51e1d8996bba2f2d13219ec78fdd8:lib/features/auth/presentation/pages/Register_page/SignUp.dart
                 AuthFooter(
                   text: "Already have an account? ",
                   actionText: "Sign In",
@@ -679,6 +772,7 @@ void _navigateToSignIn() {
       ),
     );
   }
+<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
 
   // MARK: - بناء الأجزاء البرمجية للواجهة (UI Components)
 
@@ -997,3 +1091,6 @@ void _navigateToSignIn() {
         .fadeIn(duration: 500.ms);
   }
 }
+=======
+}
+>>>>>>> 58301c8178f51e1d8996bba2f2d13219ec78fdd8:lib/features/auth/presentation/pages/Register_page/SignUp.dart
