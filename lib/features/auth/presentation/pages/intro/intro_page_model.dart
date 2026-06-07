@@ -7,7 +7,6 @@ class IntroPageModel {
   final String label;
   final IconData icon;
   final LinearGradient gradient;
-  final LinearGradient backgroundGradient;
   final int pageIndex;
 
   IntroPageModel({
@@ -16,7 +15,6 @@ class IntroPageModel {
     required this.label,
     required this.icon,
     required this.gradient,
-    required this.backgroundGradient,
     required this.pageIndex,
   });
 }
@@ -43,14 +41,8 @@ class IntroPageRepository {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFF1E88E5),
-          Color(0xFF0D47A1),
-        ],
-      ),
-      backgroundGradient: const LinearGradient(
-        colors: [
-          Colors.white,
-          Colors.white,
+          Color(0xFFBB86FC),
+          Color(0xFF7C4DFF),
         ],
       ),
       pageIndex: 0,
@@ -67,14 +59,8 @@ class IntroPageRepository {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFF26C6DA),
-          Color(0xFF00838F),
-        ],
-      ),
-      backgroundGradient: const LinearGradient(
-        colors: [
-          Colors.white,
-          Colors.white,
+          Color(0xFF9B6FFF),
+          Color(0xFF6B3FFF),
         ],
       ),
       pageIndex: 1,
@@ -91,14 +77,8 @@ class IntroPageRepository {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFF29B6F6),
-          Color(0xFF1565C0),
-        ],
-      ),
-      backgroundGradient: const LinearGradient(
-        colors: [
-          Colors.white,
-          Colors.white,
+          Color(0xFFCE93D8),
+          Color(0xFF7B61FF),
         ],
       ),
       pageIndex: 2,
@@ -123,10 +103,4 @@ class IntroPageRepository {
         );
   }
 
-  LinearGradient getBackgroundGradientByIndex(int index) {
-    return getPageByIndex(index)?.backgroundGradient ??
-        const LinearGradient(
-          colors: [Colors.white, Colors.white],
-        );
-  }
 }

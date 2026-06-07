@@ -3,6 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:confetti/confetti.dart';
 import 'package:finalproject/core/theme/size_config.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 import 'package:finalproject/features/auth/presentation/widgets/condition_tag_widget.dart';
 // ─────────────────────────────────────────────
 // DATA MODEL
@@ -108,14 +112,21 @@ final List<_Exercise> _allExercises = [
 // ─────────────────────────────────────────────
 // SCREEN
 // ─────────────────────────────────────────────
-class RecommendationsScreen extends StatefulWidget {
+class RecommendationsScreen extends BasePageStateful {
   const RecommendationsScreen({super.key});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get usePageAnimation => false;
+  @override
+  bool get useSafeArea => false;
 
   @override
   State<RecommendationsScreen> createState() => _RecommendationsScreenState();
 }
 
-class _RecommendationsScreenState extends State<RecommendationsScreen> {
+class _RecommendationsScreenState extends BasePageState<RecommendationsScreen> {
   String _activeFilter = 'All';
 
   int xp = 0;
@@ -216,136 +227,133 @@ late final ConfettiController _confettiController;
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.screenColors.bg,
-      body: Stack(
-  children: [
-    const _Background(),
+  Widget buildBody(BuildContext context) {
+    return Stack(
+      children: [
+        const _Background(),
 
-    Align(
-      alignment: Alignment.topCenter,
-      child: ConfettiWidget(
-        confettiController: _confettiController,
-        blastDirectionality: BlastDirectionality.explosive,
-        shouldLoop: false,
-        emissionFrequency: 0.03,
-        numberOfParticles: 25,
-        gravity: 0.18,
-        maxBlastForce: 20,
-        minBlastForce: 8,
-        colors: const [
-          Color(0xFF4A8DF4),
-          Color(0xFF7C4DFF),
-          Color(0xFF10B981),
-          Color(0xFFFFB800),
-          Color(0xFFFF5E62),
-        ],
-      ),
-    ),
-
-    SafeArea(
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const _TopBar(),
-
-                  const SizedBox(height: 14),
-
-                  if (showReminder)
-                    _ReminderCard(
-                      onStart: () {
-                        setState(() {
-                          showReminder = false;
-                        });
-                      },
-                    ),
-                    _AppleFitnessLevelCard(
-                        level: level,
-                        xp: xp,
-                      ),
-
-                  const SizedBox(height: 14),
-
-                  _LevelCard(level: level, xp: xp),
-
-                  const SizedBox(height: 12),
-
-                  _ProgressCard(
-                    done: _allExercises.where((e) => e.done).length,
-                    total: _allExercises.length,
-                    streak: streak,
-                    weeklyProgress: overallProgress,
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  _DailyChallengeCard(
-                    completed: dailyCompleted,
-                    progress: dailyChallengeProgress,
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: _filters.map((f) {
-                        final isActive = f == _activeFilter;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ConditionTagWidget(
-                            label: f,
-                            isSelected: isActive,
-                            isNone: f == 'All',
-                            onTap: () => setState(() => _activeFilter = f),
-                            showBorder: false,
-                            activeGradient: LinearGradient(colors: [context.screenColors.cardBlue1, context.screenColors.accent]),
-                            activeTextColor: context.screenColors.white,
-                            inactiveTextColor: context.screenColors.muted,
-                            inactiveBackgroundColor: context.screenColors.surfaceAlpha,
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            borderRadius: 100,
-                            shrinkWrap: true,
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  ..._filtered.map(
-                    (ex) => Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: _ExerciseCard(
-                        exercise: ex,
-                        onTap: () => _toggleExercise(ex),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  _HeatmapCard(data: heatmap),
-
-                  const SizedBox(height: 14),
-                ],
-              ),
-            ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: ConfettiWidget(
+            confettiController: _confettiController,
+            blastDirectionality: BlastDirectionality.explosive,
+            shouldLoop: false,
+            emissionFrequency: 0.03,
+            numberOfParticles: 25,
+            gravity: 0.18,
+            maxBlastForce: 20,
+            minBlastForce: 8,
+            colors: const [
+              Color(0xFF4A8DF4),
+              AppColors.secondary,
+              Color(0xFF10B981),
+              Color(0xFFFFB800),
+              Color(0xFFFF5E62),
+            ],
           ),
+        ),
 
-        ],
-      ),
-    ),
-  ],
-    ),
-  );
+        SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _TopBar(),
+
+                      AppSpacing.instance.verticalTopSafeAreaGap,
+
+                      if (showReminder)
+                        _ReminderCard(
+                          onStart: () {
+                            setState(() {
+                              showReminder = false;
+                            });
+                          },
+                        ),
+                        _AppleFitnessLevelCard(
+                            level: level,
+                            xp: xp,
+                          ),
+
+                      const SizedBox(height: 14),
+
+                      _LevelCard(level: level, xp: xp),
+
+                      const SizedBox(height: 12),
+
+                      _ProgressCard(
+                        done: _allExercises.where((e) => e.done).length,
+                        total: _allExercises.length,
+                        streak: streak,
+                        weeklyProgress: overallProgress,
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      _DailyChallengeCard(
+                        completed: dailyCompleted,
+                        progress: dailyChallengeProgress,
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: _filters.map((f) {
+                            final isActive = f == _activeFilter;
+                            return Padding(
+                              padding: EdgeInsets.only(right: AppSpacing.instance.sm),
+                              child: ConditionTagWidget(
+                                label: f,
+                                isSelected: isActive,
+                                isNone: f == 'All',
+                                onTap: () => setState(() => _activeFilter = f),
+                                showBorder: false,
+                                activeGradient: LinearGradient(colors: [context.screenColors.cardBlue1, context.screenColors.accent]),
+                                activeTextColor: context.screenColors.white,
+                                inactiveTextColor: context.screenColors.muted,
+                                inactiveBackgroundColor: context.screenColors.surfaceAlpha,
+                                padding: EdgeInsets.symmetric(horizontal: AppSpacing.instance.md, vertical: AppSpacing.instance.sm),
+                                borderRadius: 100,
+                                shrinkWrap: true,
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      ..._filtered.map(
+                        (ex) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _ExerciseCard(
+                            exercise: ex,
+                            onTap: () => _toggleExercise(ex),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 14),
+
+                      _HeatmapCard(data: heatmap),
+
+                      const SizedBox(height: 14),
+                    ],
+                  ),
+                ),
+              ),
+
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -409,7 +417,7 @@ class _AchievementCard extends StatelessWidget {
       margin: const EdgeInsets.only(right: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         color: item.unlocked ? cs.tertiaryContainer : cs.surfaceContainerHighest,
         border: Border.all(
           color: item.unlocked ? cs.tertiary : cs.outlineVariant,
@@ -479,7 +487,7 @@ class _ProgressRow extends StatelessWidget {
           borderRadius: BorderRadius.circular(100),
           child: Container(
             height: 5,
-            color: const Color(0xFFEEF2FF),
+            color: context.screenColors.progressTrack,
             child: FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: progress,
@@ -511,7 +519,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.instance.sm, vertical: AppSpacing.instance.xs),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(100),
@@ -520,7 +528,7 @@ class _Tag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 10, color: color),
-          const SizedBox(width: 4),
+          AppSpacing.instance.horizontalXS,
           Text(
             label,
             style: GoogleFonts.urbanist(
@@ -543,12 +551,15 @@ class _Background extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFFF0F8FF), Color(0xFFEDE8FF), Color(0xFFEEF8FF)],
+          colors: isDark
+              ? [const Color(0xFF1A1A2E), const Color(0xFF12121F), const Color(0xFF1E1E2E)]
+              : [const Color(0xFFF0F8FF), const Color(0xFFEDE8FF), const Color(0xFFEEF8FF)],
         ),
       ),
     );
@@ -570,7 +581,7 @@ class _TopBar extends StatelessWidget {
           height: 38,
           decoration: BoxDecoration(
             color: context.screenColors.surfaceAlpha,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.smRadius,
             border: Border.all(color: context.screenColors.border),
           ),
           child: Icon(
@@ -679,7 +690,7 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppRadius.xsRadius,
                   child: LinearProgressIndicator(
                     value: progress,
                     backgroundColor: context.screenColors.progressTrack,
@@ -704,22 +715,27 @@ class _HeatmapCard extends StatelessWidget {
 
   const _HeatmapCard({required this.data});
 
-  Color _getColor(int value) {
+  Color _getColor(BuildContext context, int value) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (isDark) {
+      switch (value) {
+        case 0: return const Color(0xFF2A2A3E);
+        case 1: return const Color(0xFF3D2A5E);
+        case 2: return const Color(0xFF5A3A8E);
+        case 3: return const Color(0xFF7A4ABE);
+        case 4: return const Color(0xFF9A5AEE);
+        case 5: return const Color(0xFFBA6AFF);
+        default: return const Color(0xFF2A2A3E);
+      }
+    }
     switch (value) {
-      case 0:
-        return const Color(0xFFE5E7EB);
-      case 1:
-        return const Color(0xFFBFDBFE);
-      case 2:
-        return const Color(0xFF60A5FA);
-      case 3:
-        return const Color(0xFF3B82F6);
-      case 4:
-        return const Color(0xFF2563EB);
-      case 5:
-        return const Color(0xFF1D4ED8);
-      default:
-        return const Color(0xFFE5E7EB);
+      case 0: return const Color(0xFFE5E7EB);
+      case 1: return const Color(0xFFE8D5FF);
+      case 2: return const Color(0xFFCEA5FF);
+      case 3: return const Color(0xFFB075FF);
+      case 4: return const Color(0xFF9B4DFF);
+      case 5: return const Color(0xFF7C2AFF);
+      default: return const Color(0xFFE5E7EB);
     }
   }
 
@@ -756,7 +772,7 @@ class _HeatmapCard extends StatelessWidget {
                     height: 18,
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     decoration: BoxDecoration(
-                      color: _getColor(e.value),
+                      color: _getColor(context, e.value),
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -980,7 +996,7 @@ class _DailyChallengeCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.lgRadius,
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1061,7 +1077,7 @@ class _DailyChallengeCard extends StatelessWidget {
                         size: 14,
                       ),
 
-                      const SizedBox(width: 4),
+                        AppSpacing.instance.horizontalXS,
 
                       Text(
                         'Completed',
@@ -1153,7 +1169,7 @@ class _ProgressCard extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               gradient: LinearGradient(colors: [cs.primary, cs.secondary]),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: AppRadius.mdRadius,
             ),
             child: Row(
               children: [
@@ -1274,12 +1290,12 @@ class _ExerciseCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: context.screenColors.green.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: AppRadius.xsRadius,
                         ),
                         child: Row(
                           children: [
                             Icon(Icons.check, color: context.screenColors.green, size: 12),
-                            SizedBox(width: 4),
+                            AppSpacing.instance.horizontalXS,
                             Text(
                               'Done',
                               style: GoogleFonts.urbanist(
@@ -1345,8 +1361,8 @@ class _ExerciseCard extends StatelessWidget {
                           : LinearGradient(
                               colors: [context.screenColors.cardBlue1, context.screenColors.accent],
                             ),
-                      color: exercise.done ? const Color(0xFFF0F4FF) : null,
-                      borderRadius: BorderRadius.circular(14),
+                      color: exercise.done ? context.screenColors.cardBlue1.withValues(alpha: 0.12) : null,
+                      borderRadius: AppRadius.smdRadius,
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,

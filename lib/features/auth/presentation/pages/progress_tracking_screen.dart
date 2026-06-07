@@ -4,7 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:finalproject/core/theme/size_config.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/shared/widgets/backgrounds/background_gradient.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 
 // ════════════════════════════════════════════════════════════════════════════
 // DATA MODELS
@@ -132,7 +135,7 @@ abstract class BaseProgressWidget extends StatelessWidget {
       padding: EdgeInsets.all(context.sp(20)),
       decoration: BoxDecoration(
         color: context.screenColors.surface,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: AppRadius.lgRadius,
         border: Border.all(
           color: context.screenColors.border,
         ),
@@ -571,10 +574,11 @@ class _LineChartState extends State<_LineChart>
       },
       child: AnimatedBuilder(
         animation: _anim,
-        builder: (_, _) => CustomPaint(
+        builder: (ctx, _) => CustomPaint(
           painter: _ChartPainter(
             data: widget.data,
             progress: _anim.value,
+            dotFillColor: Theme.of(ctx).colorScheme.surface,
             hoveredIndex: _hoveredIndex,
           ),
           size: Size.infinite,
@@ -588,11 +592,13 @@ class _ChartPainter extends CustomPainter {
   const _ChartPainter({
     required this.data,
     required this.progress,
+    required this.dotFillColor,
     this.hoveredIndex,
   });
 
   final List<SpineScorePoint> data;
   final double progress;
+  final Color dotFillColor;
   final int? hoveredIndex;
 
   @override
@@ -663,7 +669,7 @@ class _ChartPainter extends CustomPainter {
     for (int i = 0; i < pts.length; i++) {
       final isHovered = hoveredIndex == i;
       canvas.drawCircle(
-          pts[i], isHovered ? 7 : 4, Paint()..color = AppColors.surface);
+          pts[i], isHovered ? 7 : 4, Paint()..color = dotFillColor);
       canvas.drawCircle(
           pts[i],
           isHovered ? 5 : 3,
@@ -945,7 +951,7 @@ class _ScanItem extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: context.screenColors.bg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         border: Border.all(color: context.screenColors.border),
       ),
       child: Row(
@@ -1160,7 +1166,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
               height: 40,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.07),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: AppRadius.smRadius,
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.1),
                   width: 1,
@@ -1250,7 +1256,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
                   height: 380,
                   decoration: BoxDecoration(
                     color: _darkCard,
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: AppRadius.lgRadius,
                     border: Border.all(
                       color: _cyan.withValues(alpha: 0.2),
                       width: 1,
@@ -1490,7 +1496,7 @@ class _CameraScanOverlayState extends State<_CameraScanOverlay>
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               color: _darkCard,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: AppRadius.lgRadius,
               border: Border.all(color: _mint.withValues(alpha: 0.2), width: 1),
               boxShadow: [
                 BoxShadow(
@@ -1979,28 +1985,28 @@ class WeeklyStatsWidget extends StatelessWidget {
         Row(
           children: [
             Expanded(
-                child: _buildStatCard(Icons.bar_chart_rounded, '50.0K')),
+                child: _buildStatCard(context, Icons.bar_chart_rounded, '50.0K')),
             const SizedBox(width: 10),
             Expanded(
-                child: _buildStatCard(
+                child: _buildStatCard(context,
                     Icons.calendar_today_rounded, '53.8K')),
             const SizedBox(width: 10),
             Expanded(
                 child:
-                    _buildStatCard(Icons.trending_up_rounded, '3.2%')),
+                    _buildStatCard(context, Icons.trending_up_rounded, '3.2%')),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildStatCard(IconData icon, String value) {
+  Widget _buildStatCard(BuildContext context, IconData icon, String value) {
     const iconColor = AppColors.scanIconBlue;
     return Container(
       height: 80,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: context.screenColors.surface,
+        borderRadius: AppRadius.mdRadius,
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 10, offset: const Offset(0, 3)),
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 1)),
@@ -2014,7 +2020,7 @@ class WeeklyStatsWidget extends StatelessWidget {
             height: 32,
             decoration: BoxDecoration(
                 color: iconColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8)),
+                borderRadius: AppRadius.xsRadius),
             child: Icon(icon, color: iconColor, size: 18),
           ),
           const SizedBox(height: 6),
@@ -2022,7 +2028,7 @@ class WeeklyStatsWidget extends StatelessWidget {
               style: GoogleFonts.urbanist(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary)),
+                  color: context.screenColors.text1)),
         ],
       ),
     );
@@ -2050,13 +2056,13 @@ class BeforeAfterWidget extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _buildBodyCard(isAfter: false)),
+            Expanded(child: _buildBodyCard(context, isAfter: false)),
             const SizedBox(width: 10),
             Container(
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.screenColors.surface,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -2069,26 +2075,26 @@ class BeforeAfterWidget extends StatelessWidget {
                   color: AppColors.scanIconBlue, size: 18),
             ),
             const SizedBox(width: 10),
-            Expanded(child: _buildBodyCard(isAfter: true)),
+            Expanded(child: _buildBodyCard(context, isAfter: true)),
           ],
         ),
       ],
     );
   }
 
-  Widget _buildBodyCard({required bool isAfter}) {
+  Widget _buildBodyCard(BuildContext context, {required bool isAfter}) {
     return Container(
       height: 160,
       decoration: BoxDecoration(
         color: AppColors.scanCardSurface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 10, offset: const Offset(0, 4)),
           BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 4, offset: const Offset(0, 1)),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -2271,18 +2277,18 @@ class PostureChartWidget extends StatelessWidget {
       height: 200,
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: context.screenColors.surface,
+        borderRadius: AppRadius.mdRadius,
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 10, offset: const Offset(0, 3)),
           BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 1)),
         ],
       ),
-      child: const Center(
+      child: Center(
         child: Text(
           'PostureChartWidget\n(Placeholder)',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+          style: TextStyle(color: context.screenColors.text2, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -2292,17 +2298,24 @@ class PostureChartWidget extends StatelessWidget {
 // ════════════════════════════════════════════════════════════════════════════
 // MAIN SCREEN
 // ════════════════════════════════════════════════════════════════════════════
-class ProgressTrackingScreen extends StatefulWidget {
+class ProgressTrackingScreen extends BasePageStateful {
   final bool autoOpenCamera;
 
   const ProgressTrackingScreen({super.key, this.autoOpenCamera = false});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get usePageAnimation => false;
+  @override
+  bool get useSafeArea => false;
 
   @override
   State<ProgressTrackingScreen> createState() =>
       _ProgressTrackingScreenState();
 }
 
-class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
+class _ProgressTrackingScreenState extends BasePageState<ProgressTrackingScreen> {
   String _selectedRange = '6M';
   bool _showCamera = false;
   List<ScanResult> _scanResults = List.from(_scanHistory);
@@ -2339,7 +2352,7 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
         backgroundColor: context.screenColors.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12)),
+            borderRadius: AppRadius.smRadius),
         margin: const EdgeInsets.all(16),
       ),
     );
@@ -2367,61 +2380,59 @@ class _ProgressTrackingScreenState extends State<ProgressTrackingScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: BackgroundGradient(
-        useSafeArea: false,
-        child: Stack(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Column(
-                children: [
-                  _buildAppBar(),
-                  Expanded(
-                    child: ListView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
-                      children: [
-                        _ScoreCard(score: _overallScore, trend: 1.3),
-                        _ChartCard(
-                          data: _chartData,
-                          selectedRange: _selectedRange,
-                          onRangeChanged: (r) =>
-                              setState(() => _selectedRange = r),
-                        ),
-                        _MetricsGrid(metrics: _metrics),
-                        _ScanHistoryCard(
-                          results: _scanResults,
-                          onScan: _openCamera,
-                        ),
-                        const SizedBox(height: 16),
-                        const PostureChartWidget(),
-                        const SizedBox(height: 16),
-                        const BeforeAfterWidget(),
-                        const SizedBox(height: 16),
-                        const WeeklyStatsWidget(),
-                        const SizedBox(height: 100),
-                      ],
-                    ),
+  Widget buildBody(BuildContext context) {
+    return BackgroundGradient(
+      useSafeArea: false,
+      child: Stack(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _buildAppBar(),
+                Expanded(
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 8),
+                    children: [
+                      _ScoreCard(score: _overallScore, trend: 1.3),
+                      _ChartCard(
+                        data: _chartData,
+                        selectedRange: _selectedRange,
+                        onRangeChanged: (r) =>
+                            setState(() => _selectedRange = r),
+                      ),
+                      _MetricsGrid(metrics: _metrics),
+                      _ScanHistoryCard(
+                        results: _scanResults,
+                        onScan: _openCamera,
+                      ),
+                      AppSpacing.instance.verticalMD,
+                      const PostureChartWidget(),
+                      AppSpacing.instance.verticalMD,
+                      const BeforeAfterWidget(),
+                      AppSpacing.instance.verticalMD,
+                      const WeeklyStatsWidget(),
+                      const SizedBox(height: 100),
+                    ],
                   ),
-                ],
+                ),
+              ],
+            ),
+          ),
+
+          if (_showCamera)
+            Positioned.fill(
+              child: _CameraScanOverlay(
+                onClose: _closeCamera,
+                onComplete: _onScanComplete,
               ),
             ),
-
-            if (_showCamera)
-              Positioned.fill(
-                child: _CameraScanOverlay(
-                  onClose: _closeCamera,
-                  onComplete: _onScanComplete,
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
+
 

@@ -66,7 +66,7 @@ import 'package:finalproject/core/theme/app_spacing.dart';
 // استدعاء المكونات والـ Widgets الذكية التابعة لمنظومة الـ Atomic المستقرة
 import 'package:finalproject/shared/widgets/inputs/molecules/app_text_field.dart';
 import 'package:finalproject/shared/widgets/inputs/molecules/auth_password_field.dart';
-import 'package:finalproject/shared/widgets/Links/fogot_password.dart';
+import 'package:finalproject/shared/widgets/links/forgot_password.dart';
 
 class AuthForm extends StatelessWidget {
   final TextEditingController emailController;

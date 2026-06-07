@@ -13,12 +13,7 @@ class InputDecorationAtom {
     final cs = Theme.of(context).colorScheme;
     return InputDecoration(
       filled: true,
-<<<<<<< HEAD
       fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.7),
-=======
-      // التوافق مع التحديث الجديد لكودك الأصلي
-      fillColor: AppColors.inputBackground.withValues(alpha: 0.7),
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
 
       hintText: hintText,
       hintStyle: AppTextStyles.instance.hintText,
@@ -45,25 +40,15 @@ class InputDecorationAtom {
 
       errorBorder: OutlineInputBorder(
         borderRadius: AppRadius.smdRadius,
-<<<<<<< HEAD
         borderSide: BorderSide(
           color: cs.error,
-=======
-        borderSide: const BorderSide(
-          color: AppColors.accentBlue,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
         ),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: AppRadius.smdRadius,
-<<<<<<< HEAD
         borderSide: BorderSide(
           color: cs.error,
-=======
-        borderSide: const BorderSide(
-          color: AppColors.accentBlue,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
           width: 1.5,
         ),
       ),

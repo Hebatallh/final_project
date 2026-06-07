@@ -55,16 +55,17 @@ import 'package:shimmer/shimmer.dart';
 import 'dart:math' as math;
 
 // ─── Color Palette ───────────────────────────────────────────
-const kPrimary = Color(0xFF1976D2);
-const kAccent = Color(0xFF00BCD4);
-const kBg = Color(0xFFF0F4F8);
-const kCard = Colors.white;
 const kGreen = Color(0xFF26A69A);
 const kRed = Color(0xFFEF5350);
-const kText = Color(0xFF1A2332);
-const kTextLight = Color(0xFF8899AA);
-const kGradientStart = Color(0xFF1565C0);
-const kGradientEnd = Color(0xFF00BCD4);
+const kPrimary = Color(0xFF7C4DFF);
+const kAccent = Color(0xFFBB86FC);
+const kGradientStart = Color(0xFF7C4DFF);
+const kGradientEnd = Color(0xFFBB86FC);
+
+Color kText(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFFE8E8F0) : const Color(0xFF1A2332);
+Color kTextLight(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF9E9EBE) : const Color(0xFF8899AA);
+Color kBg(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF12121F) : const Color(0xFFF0F4F8);
+Color kCard(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF1E1E2E) : Colors.white;
 
 // ─── Data Models ─────────────────────────────────────────────
 class ClinicStats {
@@ -79,7 +80,7 @@ class ClinicStats {
   final int globalCountries;
   final int totalScans;
 
-  const ClinicStats({
+  ClinicStats({
     required this.activeUsers,
     required this.scansToday,
     required this.aiAccuracy,
@@ -108,7 +109,7 @@ class ClinicStats {
   }
 
   // Fallback demo data
-  factory ClinicStats.demo() => const ClinicStats(
+  factory ClinicStats.demo() => ClinicStats(
         activeUsers: 48200,
         scansToday: 3410,
         aiAccuracy: 97.4,
@@ -129,7 +130,7 @@ class AiInsight {
   final String severity; // high | medium | info
   final DateTime timestamp;
 
-  const AiInsight({
+  AiInsight({
     required this.id,
     required this.title,
     required this.description,
@@ -152,7 +153,7 @@ class AiInsight {
       case 'high':
         return kRed;
       case 'medium':
-        return const Color(0xFFFFA726);
+        return Color(0xFFFFA726);
       default:
         return kPrimary;
     }
@@ -161,7 +162,7 @@ class AiInsight {
 
 // ─── Main Screen ─────────────────────────────────────────────
 class IntelligenceCenterScreen extends StatefulWidget {
-  const IntelligenceCenterScreen({super.key});
+  IntelligenceCenterScreen({super.key});
 
   @override
   State<IntelligenceCenterScreen> createState() =>
@@ -189,7 +190,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
     super.initState();
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1000),
+      duration: Duration(milliseconds: 1000),
     )..forward();
 
     _initStreams();
@@ -220,7 +221,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: kBg,
+      backgroundColor: kBg(context),
       body: SafeArea(
         child: Column(
           children: [
@@ -239,44 +240,44 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                   return RefreshIndicator(
                     color: kPrimary,
                     onRefresh: () async {
-                      await Future.delayed(const Duration(seconds: 1));
+                      await Future.delayed(Duration(seconds: 1));
                     },
                     child: ListView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                      padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
                       children: [
                         // ── Stats Grid ──
                         _buildStatsGrid(stats, isLoading),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
 
                         // ── Scan Activity Chart ──
                         _buildActivityCard(),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
 
                         // ── Conditions + Region Row ──
                         Row(
                           children: [
                             Expanded(child: _buildConditionsCard()),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Expanded(child: _buildRegionsCard()),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
 
                         // ── NEW: Live Feed ──
                         _buildLiveFeedCard(),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
 
                         // ── AI Insights ──
                         _buildInsightsSection(),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
 
                         // ── NEW: Top Conditions Trend ──
                         _buildTrendCard(),
-                        const SizedBox(height: 16),
+                        SizedBox(height: 16),
 
                         // ── Global Footer Banner ──
                         _buildGlobalBanner(stats),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8),
                       ],
                     ),
                   );
@@ -292,8 +293,8 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
   // ─── Header ────────────────────────────────────────────────
   Widget _buildHeader() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      color: kBg,
+      padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+      color: kBg(context),
       child: Row(
         children: [
           GestureDetector(
@@ -302,41 +303,41 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: kCard,
+                color: kCard(context),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.08),
                     blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    offset: Offset(0, 2),
                   ),
                 ],
               ),
-              child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 16, color: kText),
+              child: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 16, color: kText(context)),
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Clinic Overview',
                   style: TextStyle(
                       fontSize: 12,
-                      color: kTextLight,
+                      color: kTextLight(context),
                       letterSpacing: 0.4)),
-              const Text('Intelligence Center',
+              Text('Intelligence Center',
                   style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: kText,
+                      color: kText(context),
                       letterSpacing: -0.3)),
             ],
           ),
-          const Spacer(),
+          Spacer(),
           // Live indicator
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: kGreen.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
@@ -344,8 +345,8 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
             child: Row(
               children: [
                 _LiveDot(),
-                const SizedBox(width: 5),
-                const Text('Live',
+                SizedBox(width: 5),
+                Text('Live',
                     style: TextStyle(
                         fontSize: 12,
                         color: kGreen,
@@ -353,7 +354,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: 8),
           // Export button (NEW)
           GestureDetector(
             onTap: _showExportSheet,
@@ -361,17 +362,17 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               width: 38,
               height: 38,
               decoration: BoxDecoration(
-                color: kCard,
+                color: kCard(context),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.08),
                     blurRadius: 8,
-                    offset: const Offset(0, 2),
+                    offset: Offset(0, 2),
                   ),
                 ],
               ),
-              child: const Icon(Icons.ios_share_rounded,
+              child: Icon(Icons.ios_share_rounded,
                   size: 17, color: kPrimary),
             ),
           ),
@@ -415,8 +416,8 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
 
     return GridView.builder(
       shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      physics: NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 12,
         crossAxisSpacing: 12,
@@ -464,14 +465,14 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Scan Activity',
+                        Text('Scan Activity',
                             style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: kText)),
-                        const Text('Last 7 days',
+                                color: kText(context))),
+                        Text('Last 7 days',
                             style:
-                                TextStyle(fontSize: 12, color: kTextLight)),
+                                TextStyle(fontSize: 12, color: kTextLight(context))),
                       ],
                     ),
                   ),
@@ -482,9 +483,9 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                       return GestureDetector(
                         onTap: () => setState(() => _selectedRange = r),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(left: 4),
-                          padding: const EdgeInsets.symmetric(
+                          duration: Duration(milliseconds: 200),
+                          margin: EdgeInsets.only(left: 4),
+                          padding: EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: sel ? kPrimary : Colors.transparent,
@@ -494,20 +495,20 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                               style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: sel ? Colors.white : kTextLight)),
+                                  color: sel ? Colors.white : kTextLight(context))),
                         ),
                       );
                     }).toList(),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   Text('+${growth.toInt()}%',
-                      style: const TextStyle(
+                      style: TextStyle(
                           color: kGreen,
                           fontSize: 14,
                           fontWeight: FontWeight.w700)),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               SizedBox(
                 height: 110,
                 child: LineChart(
@@ -517,29 +518,29 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                       drawVerticalLine: false,
                       horizontalInterval: 50,
                       getDrawingHorizontalLine: (_) => FlLine(
-                        color: kBg,
+                        color: kBg(context),
                         strokeWidth: 1,
                       ),
                     ),
                     titlesData: FlTitlesData(
                       leftTitles:
-                          const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          AxisTitles(sideTitles: SideTitles(showTitles: false)),
                       rightTitles:
-                          const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          AxisTitles(sideTitles: SideTitles(showTitles: false)),
                       topTitles:
-                          const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          AxisTitles(sideTitles: SideTitles(showTitles: false)),
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
                           getTitlesWidget: (value, meta) {
-                            const days = ['Tue','Wed','Thu','Fri','Sat','Sun','Mon'];
+                            final days = ['Tue','Wed','Thu','Fri','Sat','Sun','Mon'];
                             final i = value.toInt();
-                            if (i < 0 || i >= days.length) return const SizedBox();
+                            if (i < 0 || i >= days.length) return SizedBox();
                             return Padding(
-                              padding: const EdgeInsets.only(top: 6),
+                              padding: EdgeInsets.only(top: 6),
                               child: Text(days[i],
-                                  style: const TextStyle(
-                                      fontSize: 10, color: kTextLight)),
+                                  style: TextStyle(
+                                      fontSize: 10, color: kTextLight(context))),
                             );
                           },
                           reservedSize: 24,
@@ -584,7 +585,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                         getTooltipItems: (spots) => spots
                             .map((s) => LineTooltipItem(
                                   '${s.y.toInt()} scans',
-                                  const TextStyle(
+                                  TextStyle(
                                       color: Colors.white,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600),
@@ -618,12 +619,12 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Conditions',
+              Text('Conditions',
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: kText)),
-              const SizedBox(height: 12),
+                      color: kText(context))),
+              SizedBox(height: 12),
               SizedBox(
                 height: 100,
                 child: PieChart(
@@ -650,11 +651,11 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               _LegendRow(color: kPrimary, label: 'Normal', value: '$normal%'),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               _LegendRow(color: kAccent, label: 'Mild', value: '$mild%'),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               _LegendRow(color: kRed, label: 'Severe', value: '$severe%'),
             ],
           ),
@@ -679,26 +680,26 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('By Region',
+              Text('By Region',
                   style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: kText)),
-              const SizedBox(height: 12),
+                      color: kText(context))),
+              SizedBox(height: 12),
               SizedBox(
                 height: 100,
                 child: BarChart(
                   BarChartData(
                     alignment: BarChartAlignment.spaceAround,
                     maxY: maxVal * 1.3,
-                    gridData: const FlGridData(show: false),
+                    gridData: FlGridData(show: false),
                     borderData: FlBorderData(show: false),
                     titlesData: FlTitlesData(
-                      leftTitles: const AxisTitles(
+                      leftTitles: AxisTitles(
                           sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(
+                      topTitles: AxisTitles(
                           sideTitles: SideTitles(showTitles: false)),
-                      rightTitles: const AxisTitles(
+                      rightTitles: AxisTitles(
                           sideTitles: SideTitles(showTitles: false)),
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
@@ -706,10 +707,10 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                           getTitlesWidget: (v, m) {
                             final keys = data.keys.toList();
                             final i = v.toInt();
-                            if (i >= keys.length) return const SizedBox();
+                            if (i >= keys.length) return SizedBox();
                             return Text(keys[i],
-                                style: const TextStyle(
-                                    fontSize: 9, color: kTextLight));
+                                style: TextStyle(
+                                    fontSize: 9, color: kTextLight(context)));
                           },
                           reservedSize: 18,
                         ),
@@ -721,13 +722,13 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                         barRods: [
                           BarChartRodData(
                             toY: e.value.value.toDouble(),
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.bottomCenter,
                               end: Alignment.topCenter,
                               colors: [kPrimary, kAccent],
                             ),
                             width: 18,
-                            borderRadius: const BorderRadius.vertical(
+                            borderRadius: BorderRadius.vertical(
                                 top: Radius.circular(6)),
                           ),
                         ],
@@ -762,22 +763,22 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
             children: [
               Row(
                 children: [
-                  const Text('Live Scan Feed',
+                  Text('Live Scan Feed',
                       style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: kText)),
-                  const Spacer(),
+                          color: kText(context))),
+                  Spacer(),
                   _LiveDot(),
-                  const SizedBox(width: 5),
-                  const Text('Real-time',
+                  SizedBox(width: 5),
+                  Text('Real-time',
                       style: TextStyle(
                           fontSize: 11,
                           color: kGreen,
                           fontWeight: FontWeight.w500)),
                 ],
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               if (items.isEmpty)
                 ..._demoLiveFeedItems()
               else
@@ -823,23 +824,23 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                   width: 28,
                   height: 28,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                         colors: [kGradientStart, kGradientEnd]),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: const Icon(Icons.psychology_rounded,
+                  child: Icon(Icons.psychology_rounded,
                       size: 16, color: Colors.white),
                 ),
-                const SizedBox(width: 8),
-                const Text('AI Insights',
+                SizedBox(width: 8),
+                Text('AI Insights',
                     style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: kText)),
-                const Spacer(),
+                        color: kText(context))),
+                Spacer(),
                 GestureDetector(
                   onTap: () {},
-                  child: const Text('See All',
+                  child: Text('See All',
                       style: TextStyle(
                           fontSize: 12,
                           color: kPrimary,
@@ -847,7 +848,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             ...insights.map((i) => _InsightCard(insight: i)),
           ],
         );
@@ -861,21 +862,21 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Weekly Condition Trend',
+          Text('Weekly Condition Trend',
               style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: kText)),
-          const SizedBox(height: 4),
-          const Text('Comparison vs last week',
-              style: TextStyle(fontSize: 12, color: kTextLight)),
-          const SizedBox(height: 16),
+                  color: kText(context))),
+          SizedBox(height: 4),
+          Text('Comparison vs last week',
+              style: TextStyle(fontSize: 12, color: kTextLight(context))),
+          SizedBox(height: 16),
           _TrendRow(label: 'Lumbar', value: 0.72, delta: '+8%', color: kRed),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _TrendRow(label: 'Cervical', value: 0.45, delta: '+3%', color: kPrimary),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _TrendRow(label: 'Thoracic', value: 0.31, delta: '-2%', color: kGreen),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           _TrendRow(label: 'Scoliosis', value: 0.18, delta: '+1%', color: kAccent),
         ],
       ),
@@ -885,9 +886,9 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
   // ─── Global Banner ─────────────────────────────────────────
   Widget _buildGlobalBanner(ClinicStats stats) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           colors: [kGradientStart, kGradientEnd],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
@@ -897,7 +898,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
           BoxShadow(
             color: kPrimary.withValues(alpha: 0.35),
             blurRadius: 20,
-            offset: const Offset(0, 8),
+            offset: Offset(0, 8),
           ),
         ],
       ),
@@ -910,29 +911,29 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.language_rounded,
+            child: Icon(Icons.language_rounded,
                 color: Colors.white, size: 22),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Global Coverage',
+              Text('Global Coverage',
                   style: TextStyle(
                       color: Colors.white70,
                       fontSize: 11,
                       fontWeight: FontWeight.w500)),
               Text(
                 '${stats.globalCountries} Countries · ${_formatNumber(stats.totalScans)} Scans',
-                style: const TextStyle(
+                style: TextStyle(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.w700),
               ),
             ],
           ),
-          const Spacer(),
-          const Icon(Icons.arrow_forward_ios_rounded,
+          Spacer(),
+          Icon(Icons.arrow_forward_ios_rounded,
               color: Colors.white54, size: 14),
         ],
       ),
@@ -947,13 +948,13 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
   }
 
   List<FlSpot> _demoActivitySpots() => [
-        const FlSpot(0, 120),
-        const FlSpot(1, 145),
-        const FlSpot(2, 138),
-        const FlSpot(3, 162),
-        const FlSpot(4, 155),
-        const FlSpot(5, 189),
-        const FlSpot(6, 201),
+        FlSpot(0, 120),
+        FlSpot(1, 145),
+        FlSpot(2, 138),
+        FlSpot(3, 162),
+        FlSpot(4, 155),
+        FlSpot(5, 189),
+        FlSpot(6, 201),
       ];
 
   List<AiInsight> _demoInsights() => [
@@ -969,14 +970,14 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
           title: 'Posture model updated',
           description: 'New v3.2 improves detection by 4%',
           severity: 'info',
-          timestamp: DateTime.now().subtract(const Duration(hours: 2)),
+          timestamp: DateTime.now().subtract(Duration(hours: 2)),
         ),
         AiInsight(
           id: '3',
           title: 'Peak scan hours',
           description: 'Most activity between 7–9 PM',
           severity: 'info',
-          timestamp: DateTime.now().subtract(const Duration(hours: 5)),
+          timestamp: DateTime.now().subtract(Duration(hours: 5)),
         ),
       ];
 
@@ -991,34 +992,34 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               width: 40, height: 4,
-              margin: const EdgeInsets.only(bottom: 20),
+              margin: EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
                 color: Colors.grey[300],
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const Text('Export Report',
+            Text('Export Report',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: kText)),
-            const SizedBox(height: 20),
+                    color: kText(context))),
+            SizedBox(height: 20),
             _ExportOption(icon: Icons.picture_as_pdf_rounded, label: 'Export as PDF', color: kRed),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             _ExportOption(icon: Icons.table_chart_rounded, label: 'Export as CSV', color: kGreen),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             _ExportOption(icon: Icons.share_rounded, label: 'Share Summary', color: kPrimary),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
           ],
         ),
       ),
@@ -1035,7 +1036,7 @@ class _StatCardData {
   final double delta;
   final Color color;
 
-  const _StatCardData({
+  _StatCardData({
     required this.icon,
     required this.value,
     required this.label,
@@ -1048,7 +1049,7 @@ class _AnimatedStatCard extends StatefulWidget {
   final _StatCardData data;
   final Duration delay;
 
-  const _AnimatedStatCard({required this.data, required this.delay});
+  _AnimatedStatCard({required this.data, required this.delay});
 
   @override
   State<_AnimatedStatCard> createState() => _AnimatedStatCardState();
@@ -1063,7 +1064,7 @@ class _AnimatedStatCardState extends State<_AnimatedStatCard>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
+        vsync: this, duration: Duration(milliseconds: 600));
     _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
     Future.delayed(widget.delay, () {
       if (mounted) _ctrl.forward();
@@ -1082,7 +1083,7 @@ class _AnimatedStatCardState extends State<_AnimatedStatCard>
       opacity: _anim,
       child: SlideTransition(
         position: Tween<Offset>(
-                begin: const Offset(0, 0.2), end: Offset.zero)
+                begin: Offset(0, 0.2), end: Offset.zero)
             .animate(_anim),
         child: _StatCardContent(data: widget.data),
       ),
@@ -1093,7 +1094,7 @@ class _AnimatedStatCardState extends State<_AnimatedStatCard>
 class _StatCardContent extends StatelessWidget {
   final _StatCardData data;
 
-  const _StatCardContent({required this.data});
+  _StatCardContent({required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -1103,15 +1104,15 @@ class _StatCardContent extends StatelessWidget {
         : (isNeg ? kRed : kGreen);
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCard,
+        color: kCard(context),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 12,
-            offset: const Offset(0, 3),
+            offset: Offset(0, 3),
           ),
         ],
       ),
@@ -1127,21 +1128,21 @@ class _StatCardContent extends StatelessWidget {
             ),
             child: Icon(data.icon, size: 17, color: data.color),
           ),
-          const Spacer(),
+          Spacer(),
           Text(data.value,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: kText,
+                  color: kText(context),
                   letterSpacing: -0.5)),
-          const SizedBox(height: 2),
+          SizedBox(height: 2),
           Row(
             children: [
               Expanded(
                 child: Text(data.label,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11,
-                        color: kTextLight,
+                        color: kTextLight(context),
                         fontWeight: FontWeight.w400)),
               ),
               Row(
@@ -1153,7 +1154,7 @@ class _StatCardContent extends StatelessWidget {
                     size: 13,
                     color: deltaColor,
                   ),
-                  const SizedBox(width: 2),
+                  SizedBox(width: 2),
                   Text(
                     '${isNeg ? '' : '+'}${data.delta}%',
                     style: TextStyle(
@@ -1174,20 +1175,20 @@ class _StatCardContent extends StatelessWidget {
 class _SectionCard extends StatelessWidget {
   final Widget child;
 
-  const _SectionCard({required this.child});
+  _SectionCard({required this.child});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: kCard,
+        color: kCard(context),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 14,
-            offset: const Offset(0, 4),
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -1201,7 +1202,7 @@ class _LegendRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _LegendRow(
+  _LegendRow(
       {required this.color, required this.label, required this.value});
 
   @override
@@ -1213,16 +1214,16 @@ class _LegendRow extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: 6),
         Expanded(
           child: Text(label,
-              style: const TextStyle(fontSize: 11, color: kTextLight)),
+              style: TextStyle(fontSize: 11, color: kTextLight(context))),
         ),
         Text(value,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: kText)),
+                color: kText(context))),
       ],
     );
   }
@@ -1242,7 +1243,7 @@ class _LiveDotState extends State<_LiveDot>
   void initState() {
     super.initState();
     _c = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900))
+        vsync: this, duration: Duration(milliseconds: 900))
       ..repeat(reverse: true);
     _a = Tween<double>(begin: 0.4, end: 1.0).animate(_c);
   }
@@ -1261,7 +1262,7 @@ class _LiveDotState extends State<_LiveDot>
         width: 7,
         height: 7,
         decoration:
-            const BoxDecoration(color: kGreen, shape: BoxShape.circle),
+            BoxDecoration(color: kGreen, shape: BoxShape.circle),
       ),
     );
   }
@@ -1273,7 +1274,7 @@ class _LiveFeedRow extends StatelessWidget {
   final String status;
   final String time;
 
-  const _LiveFeedRow({
+  _LiveFeedRow({
     required this.patientId,
     required this.scanType,
     required this.status,
@@ -1294,10 +1295,10 @@ class _LiveFeedRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: kBg,
+        color: kBg(context),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1309,22 +1310,22 @@ class _LiveFeedRow extends StatelessWidget {
               color: kPrimary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.document_scanner_outlined,
+            child: Icon(Icons.document_scanner_outlined,
                 size: 16, color: kPrimary),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(patientId,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: kText)),
+                        color: kText(context))),
                 Text(scanType,
-                    style: const TextStyle(
-                        fontSize: 11, color: kTextLight)),
+                    style: TextStyle(
+                        fontSize: 11, color: kTextLight(context))),
               ],
             ),
           ),
@@ -1333,7 +1334,7 @@ class _LiveFeedRow extends StatelessWidget {
             children: [
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -1344,10 +1345,10 @@ class _LiveFeedRow extends StatelessWidget {
                         color: statusColor,
                         fontWeight: FontWeight.w600)),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               Text(time,
-                  style: const TextStyle(
-                      fontSize: 10, color: kTextLight)),
+                  style: TextStyle(
+                      fontSize: 10, color: kTextLight(context))),
             ],
           ),
         ],
@@ -1359,15 +1360,15 @@ class _LiveFeedRow extends StatelessWidget {
 class _InsightCard extends StatelessWidget {
   final AiInsight insight;
 
-  const _InsightCard({required this.insight});
+  _InsightCard({required this.insight});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      margin: EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: kCard,
+        color: kCard(context),
         borderRadius: BorderRadius.circular(16),
         border: Border(
           left: BorderSide(color: insight.severityColor, width: 3),
@@ -1376,7 +1377,7 @@ class _InsightCard extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
-            offset: const Offset(0, 2),
+            offset: Offset(0, 2),
           ),
         ],
       ),
@@ -1390,20 +1391,20 @@ class _InsightCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(insight.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: kText)),
-                const SizedBox(height: 2),
+                        color: kText(context))),
+                SizedBox(height: 2),
                 Text(insight.description,
-                    style: const TextStyle(
-                        fontSize: 11, color: kTextLight)),
+                    style: TextStyle(
+                        fontSize: 11, color: kTextLight(context))),
               ],
             ),
           ),
@@ -1419,7 +1420,7 @@ class _TrendRow extends StatefulWidget {
   final String delta;
   final Color color;
 
-  const _TrendRow({
+  _TrendRow({
     required this.label,
     required this.value,
     required this.delta,
@@ -1439,11 +1440,11 @@ class _TrendRowState extends State<_TrendRow>
   void initState() {
     super.initState();
     _ctrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
+        vsync: this, duration: Duration(milliseconds: 900));
     _anim = Tween<double>(begin: 0, end: widget.value).animate(
       CurvedAnimation(parent: _ctrl, curve: Curves.easeOut),
     );
-    Future.delayed(const Duration(milliseconds: 300), () {
+    Future.delayed(Duration(milliseconds: 300), () {
       if (mounted) _ctrl.forward();
     });
   }
@@ -1461,7 +1462,7 @@ class _TrendRowState extends State<_TrendRow>
         SizedBox(
           width: 70,
           child: Text(widget.label,
-              style: const TextStyle(fontSize: 12, color: kText)),
+              style: TextStyle(fontSize: 12, color: kText(context))),
         ),
         Expanded(
           child: AnimatedBuilder(
@@ -1471,13 +1472,13 @@ class _TrendRowState extends State<_TrendRow>
               child: LinearProgressIndicator(
                 value: _anim.value,
                 minHeight: 8,
-                backgroundColor: kBg,
+                backgroundColor: kBg(context),
                 valueColor: AlwaysStoppedAnimation(widget.color),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         Text(widget.delta,
             style: TextStyle(
                 fontSize: 11,
@@ -1493,7 +1494,7 @@ class _ExportOption extends StatelessWidget {
   final String label;
   final Color color;
 
-  const _ExportOption(
+  _ExportOption(
       {required this.icon, required this.label, required this.color});
 
   @override
@@ -1501,20 +1502,20 @@ class _ExportOption extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: kBg,
+          color: kBg(context),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
             Icon(icon, color: color, size: 20),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Text(label,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: kText)),
+                    color: kText(context))),
           ],
         ),
       ),
@@ -1526,8 +1527,8 @@ class _ShimmerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: const Color(0xFFE8EDF2),
-      highlightColor: const Color(0xFFF5F7FA),
+      baseColor: Color(0xFFE8EDF2),
+      highlightColor: Color(0xFFF5F7FA),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -1537,3 +1538,4 @@ class _ShimmerCard extends StatelessWidget {
     );
   }
 }
+

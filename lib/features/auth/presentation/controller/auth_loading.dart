@@ -138,7 +138,7 @@ class _AuthLoadingState extends State<AuthLoading> {
 
     // 2️⃣ Logged in → check role (future admin support)
     try {
-      final isAdmin = await _authService.isAdmin();
+      await _authService.isAdmin();
 
       if (!mounted) return;
 

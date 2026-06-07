@@ -101,10 +101,13 @@ abstract final class AppColors {
   static const Color legacyDarkText = Color(0xFF1A1A1A);     // 👈 لون عنوان Create Account الأصلي
   static const Color mediumText = Color(0xFF475569);         // النصوص المتوسطة وشرح العناوين
   static const Color lightText = Color(0xFF94A3B8);          // نصوص الـ Hint Text داخل الحقول
-
-  static const Color background = Color(0xFFFBFCFD);
-  static const Color surface = Colors.white;
-  static const Color inputFill = Color(0xFFF1F5F9);
+  static const Color textPrimary = Color(0xFF0F172A);        // alias for darkText
+  static const Color textSecondary = Color(0xFF475569);      // alias for mediumText
+  static const Color textHint = Color(0xFF94A3B8);           // alias for lightText
+  static const Color border = Color(0xFFE2E8F0);             // الحدود
+  static const Color divider = Color(0xFFE2E8F0);
+  static const Color inputSuffixIcon = Color(0xFF94A3B8);    // alias for lightText
+  static const Color inputFill = Color(0xFFF1F5F9);          // alias for inputBackground
 
   // ==========================================
   // 🔮 Glow & Translucent Effects (الألوان الفوسفورية بـ Alpha)
@@ -148,14 +151,14 @@ abstract final class AppColors {
   static const Color loadingGlowPurple = Color(0xFF7C3AED);
 
   // ─── Scan / Progress Tracking ──────────────────────────
-  static const Color scanCyan = Color(0xFF00D4FF);
-  static const Color scanViolet = Color(0xFF7B61FF);
-  static const Color scanMint = Color(0xFF00F5C4);
-  static const Color scanCardDark = Color(0xFF0E1620);
-  static const Color scanLineBlue = Color(0xFF5B8BBD);
-  static const Color scanIconBlue = Color(0xFF5B8DEF);
-  static const Color scanCardSurface = Color(0xFF1E2A3A);
-  static const Color scanProgressActive = Color(0xFFE05A7A);
+  static const Color scanCyan = Color(0xFFBB86FC);
+  static const Color scanViolet = Color(0xFF9B6FFF);
+  static const Color scanMint = Color(0xFFE040FB);
+  static const Color scanCardDark = Color(0xFF0E0E1E);
+  static const Color scanLineBlue = Color(0xFF9B6FFF);
+  static const Color scanIconBlue = Color(0xFFB388FF);
+  static const Color scanCardSurface = Color(0xFF1A1A2E);
+  static const Color scanProgressActive = Color(0xFFCF94FF);
 
   // ─── Personalization ────────────────────────────────────
   static const Color personalizationBg       = Color(0xFFF2F3F7);
@@ -210,14 +213,14 @@ class AppColorsDark {
   static const Color loadingGlowBlue = Color(0xFF38BDF8);
   static const Color loadingGlowPurple = Color(0xFF7C3AED);
 
-  static const Color scanCyan = Color(0xFF00D4FF);
-  static const Color scanViolet = Color(0xFF9B7BFF);
-  static const Color scanMint = Color(0xFF00F5C4);
-  static const Color scanCardDark = Color(0xFF080D14);
-  static const Color scanLineBlue = Color(0xFF5B8BBD);
-  static const Color scanIconBlue = Color(0xFF5B8DEF);
-  static const Color scanCardSurface = Color(0xFF1E2A3A);
-  static const Color scanProgressActive = Color(0xFFE05A7A);
+  static const Color scanCyan = Color(0xFF9B6FFF);
+  static const Color scanViolet = Color(0xFFBB86FC);
+  static const Color scanMint = Color(0xFFCE93D8);
+  static const Color scanCardDark = Color(0xFF0A0A14);
+  static const Color scanLineBlue = Color(0xFF7C4DFF);
+  static const Color scanIconBlue = Color(0xFF9B6FFF);
+  static const Color scanCardSurface = Color(0xFF12122A);
+  static const Color scanProgressActive = Color(0xFFB388FF);
 
   static const Color personalizationBg       = Color(0xFF1A1F2E);
   static const Color personalizationCard     = Color(0xFF252B3D);

@@ -58,7 +58,7 @@ class _OtpFormState extends State<OtpForm> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.inputBackground.withOpacity(0.7),
+              color: AppColors.inputBackground.withValues(alpha: 0.7),
               borderRadius: AppRadius.mdRadius,
               border: Border.all(
                 color: AppColors.border,

@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:finalproject/features/auth/presentation/controller/personalization_controller.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 import '../../widgets/personalization_header.dart';
 import '../../widgets/goal_card_widget.dart';
 import 'personalization_step2_page.dart';
 
-class PersonalizationStep1Page extends StatefulWidget {
+class PersonalizationStep1Page extends BasePageStateful {
   const PersonalizationStep1Page({super.key});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get usePageAnimation => false;
 
   @override
   State<PersonalizationStep1Page> createState() => _PersonalizationStep1PageState();
 }
 
-class _PersonalizationStep1PageState extends State<PersonalizationStep1Page> {
+class _PersonalizationStep1PageState extends BasePageState<PersonalizationStep1Page> {
   final _controller = PersonalizationController();
 
   void _onContinue() {
@@ -24,7 +30,7 @@ class _PersonalizationStep1PageState extends State<PersonalizationStep1Page> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildBody(BuildContext context) {
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {

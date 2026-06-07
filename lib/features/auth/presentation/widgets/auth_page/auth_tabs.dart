@@ -57,13 +57,7 @@ class AuthTabs extends StatelessWidget {
           child: Text(
             text,
             style: AppTextStyles.instance.labelLarge.copyWith(
-<<<<<<< HEAD
               color: isSelected ? cs.onSurface : cs.onSurfaceVariant,
-=======
-              color: isSelected
-                  ? AppColors.darkText // الأسود الداكن المعتمد للهوية
-                  : AppColors.mediumText, // الرمادي الفرعي للحالات غير النشطة
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d
             ),
           ),
         ),

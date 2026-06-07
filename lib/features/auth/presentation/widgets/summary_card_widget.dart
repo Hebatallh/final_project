@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
@@ -22,7 +21,6 @@ class SummaryCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     Widget body;
     if (child != null) {
@@ -34,7 +32,7 @@ class SummaryCardWidget extends StatelessWidget {
           Text(
             'Your personalized plan:',
             style: AppTextStyles.instance.bodyMedium.copyWith(
-              color: isDark ? AppColorsDark.summaryLabelBlue : AppColors.summaryLabelBlue,
+              color: cs.primary,
               fontSize: 14,
             ),
           ),
@@ -42,7 +40,7 @@ class SummaryCardWidget extends StatelessWidget {
           Text(
             summaryText ?? '',
             style: AppTextStyles.instance.bodyMedium.copyWith(
-              color: isDark ? AppColorsDark.summaryTextBlue : AppColors.summaryTextBlue,
+              color: cs.onSurface,
               fontWeight: FontWeight.w600,
               fontSize: 16,
             ),
@@ -55,8 +53,8 @@ class SummaryCardWidget extends StatelessWidget {
     final Gradient? effectiveGradient = gradient ?? (useFallbackGradient
         ? LinearGradient(
             colors: [
-              isDark ? AppColorsDark.summaryBlue : AppColors.summaryBlue,
-              isDark ? AppColorsDark.summaryCyan : AppColors.summaryCyan,
+              cs.primaryContainer,
+              cs.tertiaryContainer,
             ],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,

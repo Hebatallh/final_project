@@ -155,7 +155,7 @@
 //           ),
 //           child: const Center(
 //           child: Icon(
-//               Symbols.person_add, // أيقونة إضافة مستخدم جديد
+//               Icons.person_add, // أيقونة إضافة مستخدم جديد
 //               size: 38,
 //               color: Colors.white,
 //             ),
@@ -290,7 +290,7 @@
 //           child: TextFormField(
 //             decoration: const InputDecoration(
 //               hintText: "Enter your username",
-//               prefixIcon: Icon(Symbols.person, size: 22, color: Color(0xFF64748B)),
+//               prefixIcon: Icon(Icons.person, size: 22, color: Color(0xFF64748B)),
 //               border: InputBorder.none,
 //               contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
 //               hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
@@ -325,7 +325,7 @@
 //           child: TextFormField(
 //             decoration: const InputDecoration(
 //               hintText: "Enter your email",
-//               prefixIcon: Icon(Symbols.mail, size: 22, color: Color(0xFF64748B)),
+//               prefixIcon: Icon(Icons.mail, size: 22, color: Color(0xFF64748B)),
 //               border: InputBorder.none,
 //               contentPadding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
 //               hintStyle: TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
@@ -360,9 +360,9 @@
 //             obscureText: obscurePassword,
 //             decoration: InputDecoration(
 //               hintText: "Create a password",
-//               prefixIcon: const Icon(Symbols.lock, size: 22, color: Color(0xFF64748B)),
+//               prefixIcon: const Icon(Icons.lock, size: 22, color: Color(0xFF64748B)),
 //               suffixIcon: IconButton(
-//                 icon: Icon(obscurePassword ? Symbols.visibility : Symbols.
+//                 icon: Icon(obscurePassword ? Icons.visibility : Icons.
 //                visibility_off, size: 22, color: const Color(0xFF64748B)),
 //                 onPressed: () => setState(() => obscurePassword = !obscurePassword),
 //               ),
@@ -401,9 +401,9 @@
 //             obscureText: obscureConfirmPassword,
 //             decoration: InputDecoration(
 //               hintText: "Confirm your password",
-//               prefixIcon: const Icon(Symbols.lock, size: 22, color: Color(0xFF64748B)),
+//               prefixIcon: const Icon(Icons.lock, size: 22, color: Color(0xFF64748B)),
 //               suffixIcon: IconButton(
-//                 icon: Icon(obscureConfirmPassword ? Symbols.visibility : Symbols.visibility_off, size: 22, color: const Color(0xFF64748B)),
+//                 icon: Icon(obscureConfirmPassword ? Icons.visibility : Icons.visibility_off, size: 22, color: const Color(0xFF64748B)),
 //                 onPressed: () => setState(() => obscureConfirmPassword = !obscureConfirmPassword),
 //               ),
 //               border: InputBorder.none,
@@ -562,39 +562,16 @@
 //         ),
 //       ],
 //     ).animate(delay: 800.ms).fadeIn(duration: 500.ms);
-//   }
-// }
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
-<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
 import '../login_page/login_page.dart';
 import '../intro/intro_page.dart';
-=======
-
-
-import 'package:finalproject/core/theme/app_colors.dart';
-import 'package:finalproject/core/theme/app_spacing.dart';
-import 'package:finalproject/core/theme/app_animations.dart';
-import 'package:finalproject/core/theme/text_styles.dart';
-
-import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
-
-import 'package:finalproject/features/auth/presentation/widgets/auth_logo.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_page/auth_tabs.dart';
-import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
-import 'package:finalproject/features/auth/presentation/widgets/register_form.dart';
-
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
-import '../email/EmailVerificationPage.dart';
-
-
-
-import '../../controller/auth_results.dart';
-
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/Register_page/SignUp.dart
+import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/core/theme/app_animations.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -605,8 +582,9 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   late final RegisterController controller;
+  bool obscurePassword = true;
+  bool obscureConfirmPassword = true;
 
-<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
   // العودة لصفحة تسجيل الدخول بالأنيميشن العكسي
 void _navigateToSignIn() {
     if (Navigator.of(context).canPop()) {
@@ -628,45 +606,6 @@ void _navigateToSignIn() {
             );
           },
           transitionDuration: const Duration(milliseconds: 600),
-=======
-  @override
-  void initState() {
-    super.initState();
-    controller = RegisterController();
-    controller.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _handleSignUp() async {
-    await controller.register();
-
-    final state = controller.state;
-
-    if (!mounted) return;
-
-    // ✅ التعامل مع حالة النجاح أو الحاجة للتحقق
-    if (state is AuthEmailVerificationRequired || state is AuthSuccess) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const VerifyEmailPage(),
-        ),
-      );
-    }
-
-    // ✅ التعامل مع حالة الفشل
-    if (state is AuthFailure) {
-      final failure = state as AuthFailure;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(failure.message),
-          backgroundColor: Colors.redAccent,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/Register_page/SignUp.dart
         ),
       );
     }
@@ -674,7 +613,6 @@ void _navigateToSignIn() {
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
     final cs = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -695,26 +633,6 @@ void _navigateToSignIn() {
                 // 2. العناوين الترحيبية لإنشاء الحساب
                 _buildHeaderTexts(),
                 const SizedBox(height: 25),
-=======
-    final state = controller.state;
-    final isLoading = state is AuthLoading;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lgValue,
-              vertical: AppSpacing.mdValue,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // الشعار
-                const AuthLogo(),
-                AppSpacing.instance.verticalLG,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/Register_page/SignUp.dart
 
                 // العنوان
                 AppAnimations.slideInX(
@@ -739,7 +657,6 @@ void _navigateToSignIn() {
                   ),
                 ),
 
-<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
                 const SizedBox(height: 11),
                 
                 // 3. حقول الإدخال الأربعة (تأثير الشلال صعوداً من الأسفل للأعلى)
@@ -757,49 +674,11 @@ void _navigateToSignIn() {
                   onTap: _navigateToSignIn,
                 ).animate(delay: 800.ms).fadeIn(duration: 500.ms),
             ],
-=======
-                AppSpacing.instance.verticalXL,
-
-                // التبويبات
-                AuthTabs(
-                  selectedIndex: 1,
-                  onChanged: (index) {
-                    if (index == 0) {
-                      Navigator.of(context).pop();
-                    }
-                  },
-                ),
-
-                AppSpacing.instance.verticalXL,
- // النموذج
-                SignUpForm(controller: controller),
-
-                AppSpacing.instance.verticalXL,
-
-                // الزر
-                PrimaryButton(
-                  text: isLoading ? 'Creating Account...' : 'Sign Up',
-                  icon: Icons.arrow_forward_ios_rounded,
-                  onPressed: isLoading ? null : _handleSignUp,
-                ),
-
-                AppSpacing.instance.verticalXL,
-
-                // التذييل
-                AuthFooter(
-                  text: "Already have an account? ",
-                  actionText: "Sign In",
-                  onTap: () => Navigator.of(context).pop(),
-                ),
-              ],
-            ),
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/Register_page/SignUp.dart
           ),
         ),
       ),
     );
   }
-<<<<<<< HEAD:lib/features/auth/presentation/pages/Register_page/sign_up.dart
 
   // MARK: - بناء الأجزاء البرمجية للواجهة (UI Components)
 
@@ -854,7 +733,7 @@ void _navigateToSignIn() {
           ),
           child: Center(
           child: Icon(
-              Symbols.person_add, // أيقونة إضافة مستخدم جديد
+              Icons.person_add, // أيقونة إضافة مستخدم جديد
               size: 38,
               color: cs.onPrimary,
             ),
@@ -992,7 +871,7 @@ void _navigateToSignIn() {
           child: TextFormField(
             decoration: InputDecoration(
               hintText: "Enter your username",
-              prefixIcon: Icon(Symbols.person, size: 22, color: iconColor),
+              prefixIcon: Icon(Icons.person, size: 22, color: iconColor),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
               hintStyle: TextStyle(color: hintColor, fontSize: 14),
@@ -1016,7 +895,7 @@ void _navigateToSignIn() {
           child: TextFormField(
             decoration: InputDecoration(
               hintText: "Enter your email",
-              prefixIcon: Icon(Symbols.mail, size: 22, color: iconColor),
+              prefixIcon: Icon(Icons.mail, size: 22, color: iconColor),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
               hintStyle: TextStyle(color: hintColor, fontSize: 14),
@@ -1041,9 +920,9 @@ void _navigateToSignIn() {
             obscureText: obscurePassword,
             decoration: InputDecoration(
               hintText: "Create a password",
-              prefixIcon: Icon(Symbols.lock, size: 22, color: iconColor),
+              prefixIcon: Icon(Icons.lock, size: 22, color: iconColor),
               suffixIcon: IconButton(
-                icon: Icon(obscurePassword ? Symbols.visibility : Symbols.visibility_off, size: 22, color: iconColor),
+                icon: Icon(obscurePassword ? Icons.visibility : Icons.visibility_off, size: 22, color: iconColor),
                 onPressed: () => setState(() => obscurePassword = !obscurePassword),
               ),
               border: InputBorder.none,
@@ -1071,9 +950,9 @@ void _navigateToSignIn() {
             obscureText: obscureConfirmPassword,
             decoration: InputDecoration(
               hintText: "Confirm your password",
-              prefixIcon: Icon(Symbols.lock, size: 22, color: iconColor),
+              prefixIcon: Icon(Icons.lock, size: 22, color: iconColor),
               suffixIcon: IconButton(
-                icon: Icon(obscureConfirmPassword ? Symbols.visibility : Symbols.visibility_off, size: 22, color: iconColor),
+                icon: Icon(obscureConfirmPassword ? Icons.visibility : Icons.visibility_off, size: 22, color: iconColor),
                 onPressed: () => setState(() => obscureConfirmPassword = !obscureConfirmPassword),
               ),
               border: InputBorder.none,
@@ -1117,7 +996,4 @@ void _navigateToSignIn() {
         .slideY(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutBack)
         .fadeIn(duration: 500.ms);
   }
-
-=======
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/Register_page/SignUp.dart
 }

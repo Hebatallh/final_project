@@ -9,7 +9,6 @@ class BaseIntroPageWidget extends StatelessWidget {
   final String label;
   final IconData icon;
   final LinearGradient gradient;
-  final LinearGradient backgroundGradient;
 
   const BaseIntroPageWidget({
     super.key,
@@ -18,7 +17,6 @@ class BaseIntroPageWidget extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.gradient,
-    required this.backgroundGradient,
   });
 
   Widget _buildGlow() {
@@ -127,14 +125,15 @@ Widget _buildCentralIcon() {
         .fadeIn(duration: const Duration(milliseconds: 500));
   }
 
-  Widget _buildTitle() {
+  Widget _buildTitle(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Text(
       title,
       textAlign: TextAlign.center,
       style: GoogleFonts.urbanist(
         fontSize: 28,
         fontWeight: FontWeight.w900,
-        color: const Color(0xFF1A1A1A),
+        color: cs.onSurface,
         height: 1.35,
         letterSpacing: -0.5,
       ),
@@ -149,7 +148,8 @@ Widget _buildCentralIcon() {
         .fadeIn(duration: const Duration(milliseconds: 600));
   }
 
-  Widget _buildDescription() {
+  Widget _buildDescription(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Text(
@@ -157,7 +157,7 @@ Widget _buildCentralIcon() {
         textAlign: TextAlign.center,
         style: GoogleFonts.urbanist(
           fontSize: 16,
-          color: Colors.grey.shade700,
+          color: cs.onSurface.withValues(alpha: 0.6),
           height: 1.8,
           fontWeight: FontWeight.w500,
           letterSpacing: 0.2,
@@ -179,9 +179,7 @@ Widget _buildCentralIcon() {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: BoxDecoration(
-          gradient: backgroundGradient,
-        ),
+      color: Theme.of(context).colorScheme.surface,
       
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -195,14 +193,14 @@ Widget _buildCentralIcon() {
                 top: 20,
                 left: 110,
                 size: 18,
-                color: const Color(0xFF26D4E4),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
                 delay: 0.ms,
               ),
               _buildSparkle(
                 top: 150,
                 left: 35,
                 size: 14,
-                color: const Color(0xFF7C4DFF),
+                color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.6),
                 delay: 300.ms,
               ),
             ],
@@ -210,9 +208,9 @@ Widget _buildCentralIcon() {
           const SizedBox(height: 45),
           _buildBadge(),
           const SizedBox(height: 24),
-          _buildTitle(),
+          _buildTitle(context),
           const SizedBox(height: 18),
-          _buildDescription(),
+          _buildDescription(context),
         ],
       ),
     );

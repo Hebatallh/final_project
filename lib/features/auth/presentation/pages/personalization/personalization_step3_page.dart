@@ -4,11 +4,19 @@ import '../../widgets/personalization_header.dart';
 import '../../widgets/frequency_item_widget.dart';
 import '../../widgets/summary_card_widget.dart';
 import 'package:finalproject/shared/widgets/navigation/main_shell.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 
-class PersonalizationStep3Page extends StatelessWidget {
+class PersonalizationStep3Page extends BasePage {
   final PersonalizationController controller;
 
   const PersonalizationStep3Page({super.key, required this.controller});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get usePageAnimation => false;
+  @override
+  bool get useSafeArea => false;
 
   void _onFinish(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -23,7 +31,7 @@ class PersonalizationStep3Page extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget buildBody(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {

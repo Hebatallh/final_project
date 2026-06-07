@@ -3,6 +3,7 @@ import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
 import 'package:finalproject/features/auth/presentation/pages/recommendations_screen.dart';
 import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
 import 'package:finalproject/features/auth/presentation/pages/profile_screen.dart';
+import 'package:finalproject/features/scan/camera_page.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -15,7 +16,7 @@ class _MainShellState extends State<MainShell> {
   int _currentIndex = 0;
 
   final _pages = <Widget>[
-    const HomePage(),
+    const HomeScreen(),
     const RecommendationsScreen(),
     ProgressTrackingScreen(key: const ValueKey('scan_tab'), autoOpenCamera: true),
     ProgressTrackingScreen(key: const ValueKey('progress_tab')),
@@ -71,7 +72,7 @@ class _BottomNav extends StatelessWidget {
             _NavItem(icon: Icons.auto_awesome_rounded, label: 'For You', isActive: activeIndex == 1, onTap: () => onTap(1)),
             const Spacer(),
             GestureDetector(
-              onTap: () => onTap(2),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CameraScreen())),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -84,7 +85,7 @@ class _BottomNav extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(17),
                       gradient: LinearGradient(
-                        colors: [cs.primary, cs.secondary],
+                        colors: [cs.primary, cs.secondaryContainer],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),

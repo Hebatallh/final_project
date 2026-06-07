@@ -2,24 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-<<<<<<< HEAD:lib/features/auth/presentation/pages/email/email_verification_page.dart
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
 import 'package:finalproject/features/auth/presentation/widgets/auth_footer.dart';
-=======
-import 'package:firebase_auth/firebase_auth.dart';
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/email/EmailVerificationPage.dart
-
-import 'package:finalproject/core/theme/app_colors.dart';
-import 'package:finalproject/core/theme/app_spacing.dart';
-import 'package:finalproject/core/theme/app_animations.dart';
-import 'package:finalproject/core/theme/text_styles.dart';
-
-import 'package:finalproject/features/auth/presentation/widgets/auth_logo.dart';
-import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
 
 import 'package:finalproject/features/auth/presentation/controller/VerifyEmailController.dart';
-import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
 
@@ -38,37 +25,37 @@ class VerifyEmailPage extends StatefulWidget {
 class _VerifyEmailPageState extends State<VerifyEmailPage>
     with WidgetsBindingObserver {
   late final VerifyEmailController controller;
-
-<<<<<<< HEAD:lib/features/auth/presentation/pages/email/email_verification_page.dart
-=======
-  bool _showSuccessOverlay = false;
   bool _navigationTriggered = false;
+  late final List<TextEditingController> _controllers;
+  late final List<FocusNode> _focusNodes;
 
   @override
   void initState() {
     super.initState();
-
-    WidgetsBinding.instance.addObserver(this);
-
     controller = VerifyEmailController();
-
+    _controllers = List.generate(4, (_) => TextEditingController());
+    _focusNodes = List.generate(4, (_) => FocusNode());
     controller.addListener(_onStateChanged);
-
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
-  await _openEmailApp();
-});
-
-controller.resendVerification();
+    WidgetsBinding.instance.addObserver(this);
   }
 
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/email/EmailVerificationPage.dart
+  void _onOtpChanged(String value, int index) {
+    if (value.length == 1 && index < 3) {
+      _focusNodes[index + 1].requestFocus();
+    }
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-
     controller.removeListener(_onStateChanged);
     controller.dispose();
-
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    for (final f in _focusNodes) {
+      f.dispose();
+    }
     super.dispose();
   }
 
@@ -104,10 +91,6 @@ controller.resendVerification();
         if (_navigationTriggered) return;
 
         _navigationTriggered = true;
-
-        setState(() {
-          _showSuccessOverlay = true;
-        });
 
         await Future.delayed(
           const Duration(seconds: 2),
@@ -163,7 +146,6 @@ Future<void> _openEmailApp() async {
     final bgColor = cs.surface;
 
     return Scaffold(
-<<<<<<< HEAD:lib/features/auth/presentation/pages/email/email_verification_page.dart
       backgroundColor: bgColor,
       body: Container(
         width: double.infinity,
@@ -310,23 +292,14 @@ Future<void> _openEmailApp() async {
                     color: cs.onSurface,
                     fontWeight: FontWeight.w700,
                   ),
-=======
-      backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lgValue,
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/email/EmailVerificationPage.dart
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    AppSpacing.instance.verticalXXL,
-
-<<<<<<< HEAD:lib/features/auth/presentation/pages/email/email_verification_page.dart
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
   Widget _buildOtpFields() {
     final cs = Theme.of(context).colorScheme;
     return Row(
@@ -385,145 +358,4 @@ Future<void> _openEmailApp() async {
         .slideY(begin: 0.4, end: 0, duration: 700.ms, curve: Curves.easeOutBack)
         .fadeIn(duration: 500.ms);
   }
-
-=======
-                    const AuthLogo(),
-
-                    AppSpacing.instance.verticalLG,
-
-                    AppAnimations.slideInY(
-                       begin: 0.3,
-                      delay: 150.ms,
-                      child: Column(
-                        children: [
-                          Text(
-                            'Check Your Email',
-                            style: AppTextStyles.instance.displayMedium.copyWith(
-                              color: AppColors.darkText,
-                            ),
-                          ),
-
-                          AppSpacing.instance.verticalSM,
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Text(
-                              "We've sent a verification link to:\n${widget.email ?? 'your email'}",
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.instance.bodyMedium.copyWith(
-                                color: AppColors.mediumText,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    AppSpacing.instance.verticalXL,
-
-                    const Icon(
-                      Icons.mark_email_read_rounded,
-                      size: 90,
-                      color: AppColors.primary,
-                    )
-                        .animate()
-                        .fadeIn()
-                        .scale(),
-
-                    AppSpacing.instance.verticalXL,
-
-                    PrimaryButton(
-                      text: 'Open Email App',
-                      icon: Icons.mark_email_unread_rounded,
-                      onPressed: _openEmailApp,
-                    ),
-
-                    AppSpacing.instance.verticalLG,
-
-                    _buildResendSection(),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          if (_showSuccessOverlay)
-            _buildSuccessOverlay(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResendSection() {
-    return AppAnimations.fadeIn(
-      delay: 500.ms,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            "Didn't receive the link? ",
-            style: AppTextStyles.instance.bodyMedium,
-          ),
-          GestureDetector(
-            onTap: controller.isResending
-                ? null
-                : _resendVerification,
-            child: Text(
-              controller.isResending
-                  ? 'Sending...'
-                  : 'Resend',
-              style: AppTextStyles.instance.bodyMedium.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSuccessOverlay() {
-    return Positioned.fill(
-      child: Container(
-        color: Colors.black.withOpacity(0.55),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(24),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.green,
-                  size: 110,
-                ),
-              )
-                  .animate()
-                  .scale(
-                    duration: 500.ms,
-                  )
-                  .fadeIn(),
-
-              const SizedBox(height: 20),
-
-              const Text(
-                'Email Verified',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                ),
-              ).animate().fadeIn(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
->>>>>>> 1f7e4471e8e45ca867a43aef840df14cbd3d7f3d:lib/features/auth/presentation/pages/email/EmailVerificationPage.dart
 }

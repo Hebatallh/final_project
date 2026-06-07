@@ -1,27 +1,32 @@
-import 'dart:io';
-
-import 'package:finalproject/core/theme/mixins/loading_guard.dart';
-import 'package:finalproject/features/auth/presentation/pages/intro/intro_page.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart'; // ✅ أضف هذا الاستيراد
-import 'package:finalproject/features/auth/presentation/pages/loading_page.dart';
+import 'package:provider/provider.dart';
 import 'firebase_options.dart';
 import 'core/theme/theme_controller.dart';
+import 'core/theme/app_theme.dart';
+import 'core/theme/theme_ripple_switcher.dart';
 
 import 'package:finalproject/features/auth/presentation/controller/auth_controller.dart';
 import 'package:finalproject/features/auth/presentation/controller/login_controller.dart';
-import 'package:finalproject/features/scan/presentation/pages/camera_page.dart';
+import 'package:finalproject/features/auth/presentation/pages/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  // Firebase connected successfully
 
-  await ThemeController.init();
+  final themeCtrl = ThemeController();
+  await themeCtrl.init();
 
-  runApp(const SpineAIApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: themeCtrl),
+        ChangeNotifierProvider(create: (_) => AuthController()),
+        ChangeNotifierProvider(create: (_) => LoginController()),
+      ],
+      child: const SpineAIApp(),
+    ),
+  );
 }
 
 class SpineAIApp extends StatelessWidget {
@@ -29,14 +34,16 @@ class SpineAIApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-      providers: [
-        ChangeNotifierProvider(create: (_) => AuthController()),
-        ChangeNotifierProvider(create: (_) => LoginController()),
-      ],
-      child: const MaterialApp(
+    final themeCtrl = context.watch<ThemeController>();
+
+    return ThemeRippleSwitcher(
+      child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Spine AI',
-        home: CameraPage(),
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeCtrl.themeMode,
+        home: const SplashScreen(),
       ),
     );
   }
