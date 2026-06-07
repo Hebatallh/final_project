@@ -3,18 +3,20 @@ import 'dart:async';
 import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
+
 
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/app_animations.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
 import 'package:finalproject/features/auth/presentation/widgets/auth_logo.dart';
 import 'package:finalproject/shared/widgets/buttons/app_bottom_nav.dart';
 
 import 'package:finalproject/features/auth/presentation/controller/VerifyEmailController.dart';
-import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
 
@@ -22,7 +24,7 @@ import 'package:android_intent_plus/flag.dart';
 import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
 import 'package:finalproject/features/scan/presentation/pages/camera_view_screen.dart'; // حيث يوجد PendingAnalysis — عدّل المسار
 
-class VerifyEmailPage extends StatefulWidget {
+class VerifyEmailPage extends BasePageStateful {
   final String? email;
 
   const VerifyEmailPage({
@@ -31,10 +33,17 @@ class VerifyEmailPage extends StatefulWidget {
   });
 
   @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get useSafeArea => false;
+  @override
+  bool get usePageAnimation => true;
+
+  @override
   State<VerifyEmailPage> createState() => _VerifyEmailPageState();
 }
 
-class _VerifyEmailPageState extends State<VerifyEmailPage>
+class _VerifyEmailPageState extends BasePageState<VerifyEmailPage>
     with WidgetsBindingObserver {
   late final VerifyEmailController controller;
 
@@ -107,17 +116,13 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
 
         if (!mounted) return;
 
-        // ✅ بعد تأكيد الإيميل → هل عنده صور منتظرة للتحليل؟
         if (PendingAnalysis.hasPending) {
-          // Navigator.pushReplacementNamed(context, '/progress');
-          // أو استخدم MaterialPageRoute مباشرة:
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => const ProgressTrackingScreen()),
           );
         } else {
-          // Navigator.pushReplacementNamed(context, '/intro');
-                    Navigator.pushReplacement(
+          Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => const HomeScreen()),
           );
@@ -161,10 +166,10 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Stack(
+  Widget buildBody(BuildContext context) {
+    return Container(
+      color: AppColors.background,
+      child: Stack(
         children: [
           SafeArea(
             child: SingleChildScrollView(
@@ -208,7 +213,6 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
 
                           AppSpacing.instance.verticalSM,
 
-                          // ✅ رسالة تحفيزية إذا كان عنده تحليل منتظر
                           if (PendingAnalysis.hasPending)
                             Container(
                               margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -218,7 +222,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
                               ),
                               decoration: BoxDecoration(
                                 color: Colors.blue[50],
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: AppRadius.smRadius,
                                 border: Border.all(color: Colors.blue[200]!),
                               ),
                               child: Row(
@@ -308,9 +312,9 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lgValue),
                 decoration: const BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -325,7 +329,7 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
               const Text(
                 'Email Verified',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),

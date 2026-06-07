@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:camera/camera.dart';
-import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
-import 'services/services.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/features/scan/services/services.dart';
 import 'posture_services.dart';
-import 'pose_painter.dart';
 import 'camera_view_screen.dart';
 import 'gallery_view_screen.dart';
 
@@ -140,18 +140,6 @@ class _CameraScreenState extends State<CameraScreen> with TickerProviderStateMix
     }
   }
 
-  // ==========================================
-  // 🟢 زر "From Gallery" - اختيار 3 صور متسلسلة
-  // ==========================================
-  void _startGallerySelection() {
-    setState(() {
-      _galleryStep = GalleryStep.front;
-      _galleryImages = [null, null, null];
-      isProcessing = true;
-    });
-    _pickNextGalleryImage();
-  }
-
   Future<void> _pickNextGalleryImage() async {
     if (_galleryStep == GalleryStep.complete) return;
 
@@ -207,17 +195,17 @@ class _CameraScreenState extends State<CameraScreen> with TickerProviderStateMix
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.green[100],
+                color: AppColors.scanSuccessBg,
               ),
               padding: const EdgeInsets.all(12),
-              child: Icon(Icons.check, size: 40, color: Colors.green[700]),
+              child: Icon(Icons.check, size: 40, color: AppColors.scanSuccessIcon),
             ),
             const SizedBox(height: 20),
             Text(
@@ -232,10 +220,10 @@ class _CameraScreenState extends State<CameraScreen> with TickerProviderStateMix
               _getGalleryStepDescription(),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: AppColors.scanHintGrey,
                   ),
             ),
-            const SizedBox(height: 24),
+            AppSpacing.instance.verticalLG,
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -244,16 +232,16 @@ class _CameraScreenState extends State<CameraScreen> with TickerProviderStateMix
                   _moveToNextGalleryStep();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue[600],
+                  backgroundColor: AppColors.scanButtonBlue,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.smRadius,
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 child: Text(
                   _getGalleryNextButtonText(),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -353,7 +341,7 @@ String _getGalleryNextButtonText() {
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         title: Text(
           'Analysis Results',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -382,7 +370,7 @@ String _getGalleryNextButtonText() {
                             fontWeight: FontWeight.bold,
                           ),
                     ),
-                    const SizedBox(height: 8),
+                    AppSpacing.instance.verticalSM,
                     Text(
                       result['recommendations'] ?? 'N/A',
                       style: Theme.of(context).textTheme.bodySmall,
@@ -429,7 +417,7 @@ String _getGalleryNextButtonText() {
     return SlideTransition(
       position: _pageSlideAnimation,
       child: Scaffold(
-        backgroundColor: Colors.grey[50],
+        backgroundColor: AppColors.scanGrey50,
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -449,24 +437,24 @@ String _getGalleryNextButtonText() {
                               fontSize: 28,
                             ),
                       ),
-                      const SizedBox(height: 8),
+                      AppSpacing.instance.verticalSM,
                       Text(
                         'Capture images from multiple angles',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: Colors.grey[600],
+                              color: AppColors.scanHintGrey,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
+              AppSpacing.instance.verticalXL,
               // Upload Area
               SlideTransition(
                 position: _elementAnimations[1],
                 child: _buildUploadArea(context),
               ),
-              const SizedBox(height: 32),
+              AppSpacing.instance.verticalXL,
               // Action Buttons
               SlideTransition(
                 position: _elementAnimations[2],
@@ -484,7 +472,7 @@ String _getGalleryNextButtonText() {
                           isLoading: !cameraInitialized,
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      AppSpacing.instance.horizontalMD,
                       Expanded(
                         child: _buildActionButton(
                           context,
@@ -498,7 +486,7 @@ String _getGalleryNextButtonText() {
                   ),
                 ),
               ),
-              const SizedBox(height: 32),
+              AppSpacing.instance.verticalXL,
               // How it works section
               SlideTransition(
                 position: _elementAnimations[3],
@@ -507,7 +495,7 @@ String _getGalleryNextButtonText() {
                   child: _buildHowItWorksSection(context),
                 ),
               ),
-              const SizedBox(height: 32),
+              AppSpacing.instance.verticalXL,
               // Features section
               SlideTransition(
                 position: _elementAnimations[4],
@@ -516,7 +504,7 @@ String _getGalleryNextButtonText() {
                   child: _buildFeaturesSection(context),
                 ),
               ),
-              const SizedBox(height: 32),
+              AppSpacing.instance.verticalXL,
             ],
           ),
         ),
@@ -530,12 +518,12 @@ String _getGalleryNextButtonText() {
       child: Container(
         decoration: BoxDecoration(
           border: Border.all(
-            color: Colors.blue[200]!,
+            color: AppColors.scanBlueBorder,
             width: 2,
             style: BorderStyle.solid,
           ),
           borderRadius: BorderRadius.circular(20),
-          color: Colors.blue[50],
+          color: AppColors.scanBlueLight,
         ),
         child: Padding(
           padding: const EdgeInsets.all(40),
@@ -545,13 +533,13 @@ String _getGalleryNextButtonText() {
               Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.blue[100],
+                  color: AppColors.scanBlueMid,
                 ),
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(AppSpacing.mdValue),
                 child: Icon(
                   Icons.cloud_upload,
                   size: 48,
-                  color: Colors.blue[600],
+                  color: AppColors.scanButtonBlue,
                 ),
               ),
               const SizedBox(height: 20),
@@ -567,7 +555,7 @@ String _getGalleryNextButtonText() {
                 'Tap to select an X-ray or MRI\nimage from your device',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.grey[600],
+                      color: AppColors.scanHintGrey,
                       height: 1.4,
                     ),
               ),
@@ -575,7 +563,7 @@ String _getGalleryNextButtonText() {
               Text(
                 'Supported: JPEG, PNG, DICOM',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[500],
+                      color: AppColors.scanGrey500,
                     ),
               ),
             ],
@@ -597,15 +585,15 @@ String _getGalleryNextButtonText() {
       color: Colors.transparent,
       child: InkWell(
         onTap: isLoading ? null : onPressed,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         child: Container(
           decoration: BoxDecoration(
             border: Border.all(
-              color: Colors.grey[300]!,
+              color: AppColors.scanGrey300,
               width: 1.5,
             ),
-            borderRadius: BorderRadius.circular(16),
-            color: Colors.white,
+            borderRadius: AppRadius.mdRadius,
+            color: AppColors.surface,
           ),
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -617,14 +605,14 @@ String _getGalleryNextButtonText() {
                   height: 36,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.scanButtonBlue),
                   ),
                 )
               else
                 Icon(
                   icon,
                   size: 36,
-                  color: Colors.blue[600],
+                  color: AppColors.scanButtonBlue,
                 ),
               const SizedBox(height: 12),
               Text(
@@ -634,12 +622,12 @@ String _getGalleryNextButtonText() {
                       fontSize: 16,
                     ),
               ),
-              const SizedBox(height: 4),
+              AppSpacing.instance.verticalXS,
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.grey[600],
+                      color: AppColors.scanHintGrey,
                       fontSize: 12,
                     ),
               ),
@@ -659,10 +647,10 @@ String _getGalleryNextButtonText() {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: AppColors.surface,
+        borderRadius: AppRadius.mdRadius,
         border: Border.all(
-          color: Colors.grey[200]!,
+          color: AppColors.scanGrey200,
           width: 1.5,
         ),
       ),
@@ -676,7 +664,7 @@ String _getGalleryNextButtonText() {
                   fontWeight: FontWeight.bold,
                 ),
           ),
-          const SizedBox(height: 16),
+          AppSpacing.instance.verticalMD,
           Column(
             children: List.generate(
               steps.length,
@@ -692,13 +680,13 @@ String _getGalleryNextButtonText() {
                       height: 28,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.blue[600],
+                        color: AppColors.scanButtonBlue,
                       ),
                       child: Center(
                         child: Text(
                           '${index + 1}',
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -712,7 +700,7 @@ String _getGalleryNextButtonText() {
                         child: Text(
                           steps[index],
                           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: Colors.grey[700],
+                                color: AppColors.scanGrey700,
                           ),
                         ),
                       ),
@@ -743,7 +731,7 @@ String _getGalleryNextButtonText() {
                 fontWeight: FontWeight.bold,
               ),
         ),
-        const SizedBox(height: 16),
+        AppSpacing.instance.verticalMD,
         Column(
           children: List.generate(
             features.length,
@@ -756,13 +744,13 @@ String _getGalleryNextButtonText() {
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.blue[100],
+                      color: AppColors.scanBlueMid,
                     ),
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(AppSpacing.smValue),
                     child: Icon(
                       features[index]['icon'] as IconData,
                       size: 20,
-                      color: Colors.blue[600],
+                      color: AppColors.scanButtonBlue,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -779,7 +767,7 @@ String _getGalleryNextButtonText() {
                         Text(
                           features[index]['desc'] as String,
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Colors.grey[600],
+                                color: AppColors.scanHintGrey,
                               ),
                         ),
                       ],

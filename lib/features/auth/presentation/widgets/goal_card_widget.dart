@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
 class GoalCardWidget extends StatelessWidget {
@@ -53,7 +54,7 @@ class GoalCardWidget extends StatelessWidget {
               ),
               child: Icon(icon, color: iconColor, size: 32),
             ),
-            const SizedBox(height: 16),
+            AppSpacing.instance.verticalMD,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(

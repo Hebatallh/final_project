@@ -1,68 +1,3 @@
-// import 'package:flutter/material.dart';
-
-// class AppColors {
-//   AppColors._();
-
-//   static const Color primaryBlue = Color(0xFF4A8DF4);
-//   static const Color primary = primaryBlue;
-//   static const Color buttonGradientStart = Color(0xFF7CB6FF);
-//   static const Color buttonGradientEnd = Color(0xFF4A8DF4);
-//   static const Color spineGlow = Color(0xFF00E5FF);
-
-
-//   static const Color black = Color(0xFF000000);
-
-//   static const Color introBackground = Color(0xFFFFD7E8);
-//   static const Color introSweepStart = Color(0xFFFF3FB7);
-//   static const Color introSweepOrange = Color(0xFFFF9A45);
-//   static const Color introSweepPeach = Color(0xFFFFD3B4);
-//   static const Color introSweepPurple = Color(0xFF8C4DFF);
-//   static const Color introSweepCyan = Color(0xFF20B9FF);
-//   static const Color introGlowPink = Color(0x8CFF4FC8);
-//   static const Color introGlowOrange = Color(0x85FFA24E);
-//   static const Color introGlowPurple = Color(0x808A5CFF);
-//   static const Color introGlowCyan = Color(0x8F28BCFF);
-//   static const Color introOverlayPurple = Color(0xFF7B61FF);
-//   static const Color introOverlayBlue = Color(0xFFEAF7FF);
-
-//   static const Color white = Color(0xFFFFFFFF);
-//   static const Color iceBackground = Color(0xFFF8FAFC);
-//   static const Color darkText = Color(0xFF0F172A);
-//   static const Color mediumGray = Color(0xFF64748B);
-//   static const Color icon = Color(0xFF94A3B8);
-//   static const Color inputFill = Color(0xFFF1F5F9);
-//   static const Color border = Color(0xFFE2E8F0);
-//   static const Color divider = Color(0xFFE2E8F0);
-
-//   static const Color heatRed = Color(0xFFEF4444);
-//   static const Color warningOrange = Color(0xFFF59E0B);
-
-//   static const Color mildBlue = Color(0xFFBFDBFE);
-//   static const Color glassOverlayStart = Color(0x1AFFFFFF);
-//   static const Color glassOverlayEnd = Color(0x3DFFFFFF);
-//   static const Color neonCyan = Color(0xFF00E5FF);
-//   static const Color neonPurple = Color(0xFF7C4DFF);
-
-//   static const Color glassDefaultBg = Color(0x33BFDBFE);
-//   static const Color glassDefaultBorder = Color(0x26FFFFFF);
-
-//   static const Color premiumGlassBg = Color(0x42FFFFFF);
-//   static const Color premiumGlassBorder = Color(0xADFFFFFF);
-//   static const Color premiumShadowDark = Color(0xFF151A42);
-//   static const Color premiumShadowPurple = Color(0xFF8F5BFF);
-//   static const Color premiumShadowCyan = Color(0xFF43C6FF);
-
-// static const Color loadingDarkBlue = Color(0xFF003366);
-// static const Color loadingMediumBlue = Color(0xFF005B96);
-// static const Color loadingTextWhite = Color(0xFFFFFFFF);
-// static const Color loadingTextLight = Color(0xCCFFFFFF);
-// static const Color loadingTextFaint = Color(0x66FFFFFF);
-// static const Color loadingProgressTrack = Color(0x3DFFFFFF); // حلقة التحميل الخلفية
-// static const Color loadingProgressValue = Color(0xFFFFFFFF); // قيمة التحميل
-
-// }
-
-
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
@@ -116,13 +51,8 @@ abstract final class AppColors {
   static const Color glowSecondary = Color(0x667C4DFF);
   static const Color glowBlue = Color(0x5538BDF8);
 
-  static const Color success = Color(0xFF26A69A);
-static const Color error = Color(0xFFEF5350);
-static const Color intelGradStart = Color(0xFF1565C0);
-static const Color gradTeal = Color(0xFF00BCD4);
-static const Color gradCyan = Color(0xFF1976D2);
-static const Color warning = Color(0xFFFFA726);
-
+  static const Color intelGradStart = Color(0xFF1565C0);
+  static const Color gradTeal = Color(0xFF00BCD4);
 
   // =========================
   // Navigation
@@ -166,6 +96,38 @@ static const Color warning = Color(0xFFFFA726);
   static const Color scanIconBlue = Color(0xFFB388FF);
   static const Color scanCardSurface = Color(0xFF1A1A2E);
   static const Color scanProgressActive = Color(0xFFCF94FF);
+  static const Color scanSuccessBg = Color(0xFFC8E6C9);
+  static const Color scanSuccessIcon = Color(0xFF388E3C);
+  static const Color scanHintGrey = Color(0xFF757575);
+  static const Color scanButtonBlue = Color(0xFF1E88E5);
+  static const Color scanGrey500 = Color(0xFF9E9E9E);
+  static const Color scanGrey700 = Color(0xFF616161);
+  static const Color scanGrey200 = Color(0xFFEEEEEE);
+  static const Color scanGrey300 = Color(0xFFE0E0E0);
+  static const Color scanGrey50 = Color(0xFFFAFAFA);
+  static const Color scanBlueLight = Color(0xFFE3F2FD);
+  static const Color scanBlueMid = Color(0xFFBBDEFB);
+  static const Color scanBlueBorder = Color(0xFF90CAF9);
+  static const Color scanGreen = Color(0xFF4CAF50);
+  static const Color scanGreen200 = Color(0xFFA5D6A7);
+  static const Color scanGreen600 = Color(0xFF43A047);
+  static const Color scanRed = Color(0xFFF44336);
+  static const Color scanRed200 = Color(0xFFEF9A9A);
+  static const Color scanRed600 = Color(0xFFE53935);
+  static const Color scanRed700 = Color(0xFFD32F2F);
+  static const Color scanRed800 = Color(0xFFC62828);
+  static const Color scanGreen800 = Color(0xFF2E7D32);
+  static const Color pureBlack = Color(0xFF000000);
+  static const Color pureWhite70 = Color(0xB3FFFFFF);
+  static const Color pureWhite54 = Color(0x8AFFFFFF);
+  static const Color pureWhite38 = Color(0x61FFFFFF);
+  static const Color pureWhite30 = Color(0x4DFFFFFF);
+  static const Color pureWhite24 = Color(0x3DFFFFFF);
+  static const Color pureWhite15 = Color(0x26FFFFFF);
+  static const Color pureWhite12 = Color(0x1FFFFFFF);
+  static const Color pureWhite10 = Color(0x1AFFFFFF);
+  static const Color pureWhite05 = Color(0x0DFFFFFF);
+  static const Color pureBlack54 = Color(0x8A000000);
 
   // ─── Personalization ────────────────────────────────────
   static const Color personalizationBg       = Color(0xFFF2F3F7);
@@ -199,10 +161,6 @@ class AppColorsDark {
 
   static const Color tabActive = primary;
   static const Color tabInactive = Color(0xFF475569);
-
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
 
   static const Color premiumGlassBg = Color(0x331E293B);
   static const Color premiumGlassBorder = Color(0x4AA0AEC0);

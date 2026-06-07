@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 import '../auth_logo.dart';
 import '../../pages/login_page/auth_header_login.dart';
 import 'auth_tabs.dart';
@@ -33,7 +34,7 @@ class AuthShell extends StatelessWidget {
           title: title,
           subtitle: subtitle,
         ),
-        const SizedBox(height: 24), // معيرة الفراغ العلوي للتبويبات
+        AppSpacing.instance.verticalLG,
 
         // 3. أزرار تبديل الشاشات التفاعلية
         AuthTabs(

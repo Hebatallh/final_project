@@ -4,21 +4,25 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 
 import '../../controller/dashboard_sate_controller.dart';
 import 'animated_stat_card.dart';
 
 // ─── Colors ────────────────────────────────────────────────
 const kPrimary       = Color(0xFF1976D2);
-const kAccent        = Color(0xFF00BCD4);
+const kAccent        = AppColors.gradTeal;
 const kBg            = Color(0xFFF0F4F8);
 const kRed           = Color(0xFFEF5350);
 const kGreen         = Color(0xFF26A69A);
-const kGradientStart = Color(0xFF1565C0);
-const kGradientEnd   = Color(0xFF00BCD4);
+const kGradientStart = AppColors.intelGradStart;
+const kGradientEnd   = AppColors.gradTeal;
 const kCardShadow    = Color(0x0D000000);
-const kTextPrimary   = Color(0xFF1A1A2E);
-const kTextSecondary = Color(0xFF9E9E9E);
+const kTextPrimary   = AppColors.scanCardSurface;
+const kTextSecondary = AppColors.scanGrey500;
 
 // ─── Model ────────────────────────────────────────────────
 class ClinicStats {
@@ -83,8 +87,15 @@ String formatNumber(int n) {
 }
 
 // ─── Screen ────────────────────────────────────────────────
-class IntelligenceCenterScreen extends StatefulWidget {
+class IntelligenceCenterScreen extends BasePageStateful {
   const IntelligenceCenterScreen({super.key});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get useSafeArea => false;
+  @override
+  bool get usePageAnimation => true;
 
   @override
   State<IntelligenceCenterScreen> createState() =>
@@ -92,7 +103,7 @@ class IntelligenceCenterScreen extends StatefulWidget {
 }
 
 class _IntelligenceCenterScreenState
-    extends State<IntelligenceCenterScreen> {
+    extends BasePageState<IntelligenceCenterScreen> {
   final DashboardStateController _diffController =
       DashboardStateController();
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -113,67 +124,64 @@ class _IntelligenceCenterScreenState
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kBg,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: StreamBuilder<DocumentSnapshot>(
-                stream: _db
-                    .collection('clinic_stats')
-                    .doc('overview')
-                    .snapshots(),
-                builder: (context, snap) {
-                  final stats = snap.hasData && snap.data!.exists
-                      ? ClinicStats.fromFirestore(
-                          snap.data!.data() as Map<String, dynamic>)
-                      : ClinicStats.demo();
+  Widget buildBody(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        children: [
+          _buildHeader(),
+          Expanded(
+            child: StreamBuilder<DocumentSnapshot>(
+              stream: _db
+                  .collection('clinic_stats')
+                  .doc('overview')
+                  .snapshots(),
+              builder: (context, snap) {
+                final stats = snap.hasData && snap.data!.exists
+                    ? ClinicStats.fromFirestore(
+                        snap.data!.data() as Map<String, dynamic>)
+                    : ClinicStats.demo();
 
-                  final isLoading =
-                      snap.connectionState == ConnectionState.waiting;
+                final isLoading =
+                    snap.connectionState == ConnectionState.waiting;
 
-                  _diffController.update(DashboardDiff(
-                    scansToday:      stats.scansToday,
-                    flaggedCases:    stats.flaggedCases,
-                    aiAccuracy:      stats.aiAccuracy,
-                    totalScans:      stats.totalScans,
-                    globalCountries: stats.globalCountries,
-                  ));
+                _diffController.update(DashboardDiff(
+                  scansToday:      stats.scansToday,
+                  flaggedCases:    stats.flaggedCases,
+                  aiAccuracy:      stats.aiAccuracy,
+                  totalScans:      stats.totalScans,
+                  globalCountries: stats.globalCountries,
+                ));
 
-                  return RefreshIndicator(
-                    onRefresh: () async {},
-                    color: kPrimary,
-                    child: ListView(
-                      padding:
-                          const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                      children: [
-                        _buildStatsGrid(stats, isLoading),
-                        const SizedBox(height: 14),
-                        _buildActivityCard(),
-                        const SizedBox(height: 14),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(child: _buildConditionsCard()),
-                            const SizedBox(width: 12),
-                            Expanded(child: _buildRegionsCard()),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        _buildInsightsSection(),
-                        const SizedBox(height: 14),
-                        _buildGlobalBanner(stats),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                return RefreshIndicator(
+                  onRefresh: () async {},
+                  color: kPrimary,
+                  child: ListView(
+                    padding:
+                        const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                    children: [
+                      _buildStatsGrid(stats, isLoading),
+                      const SizedBox(height: 14),
+                      _buildActivityCard(),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: _buildConditionsCard()),
+                          const SizedBox(width: 12),
+                          Expanded(child: _buildRegionsCard()),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      _buildInsightsSection(),
+                      const SizedBox(height: 14),
+                      _buildGlobalBanner(stats),
+                    ],
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -192,7 +200,7 @@ class _IntelligenceCenterScreenState
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white,
+                  color: AppColors.surface,
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
@@ -711,12 +719,12 @@ class _IntelligenceCenterScreenState
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       color: kPrimary.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: AppRadius.xsRadius,
                     ),
                     child: const Icon(Icons.lightbulb_outline_rounded,
                         size: 16, color: kPrimary),
                   ),
-                  const SizedBox(width: 8),
+                  AppSpacing.instance.horizontalSM,
                   const Text(
                     'AI Insights',
                     style: TextStyle(
@@ -771,11 +779,11 @@ class _IntelligenceCenterScreenState
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color:     Colors.white.withOpacity(0.2),
+              color:     AppColors.surface.withOpacity(0.2),
               shape: BoxShape.circle,
             ),
             child: const Icon(Icons.language_rounded,
-                color: Colors.white, size: 22),
+                color: AppColors.surface, size: 22),
           ),
           const SizedBox(width: 14),
           Column(
@@ -784,7 +792,7 @@ class _IntelligenceCenterScreenState
               const Text(
                 'Global Coverage',
                 style: TextStyle(
-                  color:       Colors.white70,
+                  color:       AppColors.pureWhite70,
                   fontSize:    11,
                   fontWeight:  FontWeight.w500,
                   letterSpacing: 0.3,
@@ -794,7 +802,7 @@ class _IntelligenceCenterScreenState
               Text(
                 '${stats.globalCountries} Countries · ${formatNumber(stats.totalScans)} Scans',
                 style: const TextStyle(
-                  color:      Colors.white,
+                  color:      AppColors.surface,
                   fontSize:   16,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
@@ -820,9 +828,9 @@ class _CardShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(AppSpacing.mdValue),
       decoration: BoxDecoration(
-        color:        Colors.white,
+        color:        AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
@@ -932,8 +940,8 @@ class _InsightCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color:        Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color:        AppColors.surface,
+        borderRadius: AppRadius.mdRadius,
         border: Border(
       left: BorderSide(
         color: _dotColor,
@@ -994,11 +1002,11 @@ class _ShimmerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor:      Colors.grey[200]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor:      AppColors.scanGrey200,
+      highlightColor: AppColors.inputBackground,
       child: Container(
         decoration: BoxDecoration(
-          color:        Colors.white,
+          color:        AppColors.surface,
           borderRadius: BorderRadius.circular(20),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/shared/widgets/buttons/app_button.dart';
@@ -159,7 +160,7 @@ class PersonalizationHeader extends StatelessWidget {
                         child: Text(
                           '$stepNum',
                           style: TextStyle(
-                            color: isActive || isCompleted ? Colors.white : cs.onSurfaceVariant,
+                            color: isActive || isCompleted ? AppColors.surface : cs.onSurfaceVariant,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -214,7 +215,7 @@ class PersonalizationStepScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final sp = AppSpacing.instance;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
@@ -229,7 +230,7 @@ class PersonalizationStepScaffold extends StatelessWidget {
               ),
               sp.verticalLG,
               Expanded(child: content),
-              ?bottom,
+              if (bottom != null) bottom!,
               sp.verticalMD,
               AppButton(
                 text: 'Continue',

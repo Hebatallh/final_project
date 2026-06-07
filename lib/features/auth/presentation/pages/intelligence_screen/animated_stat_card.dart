@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 
 class AnimatedStatCard extends StatefulWidget {
   final String title;
@@ -104,7 +106,7 @@ class _AnimatedStatCardState extends State<AnimatedStatCard>
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
@@ -196,7 +198,7 @@ class _AnimatedStatCardState extends State<AnimatedStatCard>
                       ),
                     ),
                     if (widget.delta != null && widget.delta != 0) ...[
-                      const SizedBox(width: 4),
+                      AppSpacing.instance.horizontalXS,
                       _buildDeltaBadge(widget.delta!),
                     ],
                   ],

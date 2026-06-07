@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:finalproject/core/theme/text_styles.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -42,7 +43,7 @@ class AppButton extends StatelessWidget {
           gradient: gradient,
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.18),
+            color: AppColors.surface.withValues(alpha: 0.18),
             width: 1,
           ),
           boxShadow: [
@@ -65,7 +66,7 @@ class AppButton extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Colors.white.withValues(alpha: 0.22),
+                        AppColors.surface.withValues(alpha: 0.22),
                         Colors.transparent,
                       ],
                     ),
@@ -81,8 +82,8 @@ class AppButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.white.withValues(alpha: 0.15),
-                        Colors.white.withValues(alpha: 0.04),
+                        AppColors.surface.withValues(alpha: 0.15),
+                        AppColors.surface.withValues(alpha: 0.04),
                         Colors.transparent,
                       ],
                     ),
@@ -96,7 +97,7 @@ class AppButton extends StatelessWidget {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: AppColors.surface,
                     ),
                   ),
                 )
@@ -107,16 +108,11 @@ class AppButton extends StatelessWidget {
                     children: [
                       Text(
                         text,
-                        style: GoogleFonts.urbanist(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.4,
-                        ),
+                        style: AppTextStyles.instance.button.copyWith(fontSize: 17),
                       ),
                       if (icon != null) ...[
                         const SizedBox(width: 10),
-                        Icon(icon, color: Colors.white, size: 22),
+                        Icon(icon, color: AppColors.surface, size: 22),
                       ],
                     ],
                   ),
@@ -126,8 +122,8 @@ class AppButton extends StatelessWidget {
                   color: Colors.transparent,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(borderRadius),
-                    splashColor: Colors.white.withValues(alpha: 0.10),
-                    highlightColor: Colors.white.withValues(alpha: 0.05),
+                    splashColor: AppColors.surface.withValues(alpha: 0.10),
+                    highlightColor: AppColors.surface.withValues(alpha: 0.05),
                     onTap: interactive ? onTap : null,
                   ),
                 ),

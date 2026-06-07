@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
-import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'services/services.dart';
 import 'posture_services.dart';
-import 'pose_painter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 
 enum CaptureStep { front, right, left, complete }
 
@@ -52,8 +51,6 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     },
   };
 
-  final ImagePicker _picker = ImagePicker();
-
   @override
   void initState() {
     super.initState();
@@ -83,50 +80,6 @@ class _CameraViewScreenState extends State<CameraViewScreen>
         );
 
     _instructionAnimationController.forward();
-  }
-
-  // ==========================================
-  // 🟢 وظيفة رفع الصور من المعرض (Gallery)
-  // ==========================================
-  Future<void> _pickFromGallery() async {
-    if (isProcessing) return;
-
-    try {
-      final XFile? pickedFile = await _picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 80,
-      );
-
-      if (pickedFile == null) return;
-
-      final imageFile = File(pickedFile.path);
-
-      if (mounted) {
-        setState(() {
-          switch (currentStep) {
-            case CaptureStep.front:
-              capturedImages[0] = imageFile;
-              break;
-            case CaptureStep.right:
-              capturedImages[1] = imageFile;
-              break;
-            case CaptureStep.left:
-              capturedImages[2] = imageFile;
-              break;
-            case CaptureStep.complete:
-              break;
-          }
-          capturedCount++;
-        });
-
-        _showCaptureSuccess();
-      }
-    } catch (e) {
-      debugPrint('Error picking image from gallery: $e');
-      if (mounted) {
-        _showError('Failed to pick image: $e');
-      }
-    }
   }
 
   // ==========================================
@@ -190,10 +143,10 @@ class _CameraViewScreenState extends State<CameraViewScreen>
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.green[100],
+                color: AppColors.scanSuccessBg,
               ),
               padding: const EdgeInsets.all(12),
-              child: Icon(Icons.check, size: 40, color: Colors.green[700]),
+              child: Icon(Icons.check, size: 40, color: AppColors.scanSuccessIcon),
             ),
             const SizedBox(height: 20),
             Text(
@@ -209,7 +162,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.scanHintGrey),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -220,7 +173,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                   _moveToNextStep();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue[600],
+                  backgroundColor: AppColors.scanButtonBlue,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -463,7 +416,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.scanRed,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -478,7 +431,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.pureBlack,
       body: Stack(
         children: [
           if (widget.appServices.controller != null &&
@@ -504,7 +457,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
           else
             Positioned.fill(
               child: Container(
-                color: Colors.black,
+                color: AppColors.pureBlack,
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -569,7 +522,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                   shape: BoxShape.circle,
                   color: Colors.black.withValues(alpha: 0.6),
                 ),
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(AppSpacing.smValue),
                 child: const Icon(Icons.close, color: Colors.white, size: 24),
               ),
             ),
@@ -628,7 +581,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
           Text(
             instruction?['description'] ?? '',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: const TextStyle(color: AppColors.pureWhite70, fontSize: 14),
           ),
         ],
       ),
@@ -656,10 +609,10 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
                       color: index < currentIndex
-                          ? Colors.green
+                          ? AppColors.scanGreen
                           : index == currentIndex
                           ? Colors.blue
-                          : Colors.white30,
+                          : AppColors.pureWhite30,
                     ),
                   ),
                 ),
@@ -686,53 +639,26 @@ class _CameraViewScreenState extends State<CameraViewScreen>
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isProcessing ? Colors.grey : Colors.blue[600],
+          color: isProcessing ? AppColors.scanGrey500 : AppColors.scanButtonBlue,
           boxShadow: [
             BoxShadow(
-              color: (Colors.blue[600] ?? Colors.blue).withValues(alpha: 0.4),
+              color: AppColors.scanButtonBlue.withValues(alpha: 0.4),
               blurRadius: 10,
               spreadRadius: 2,
             ),
           ],
         ),
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(AppSpacing.xsValue),
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isProcessing ? Colors.grey[600] : Colors.blue[500],
+            color: isProcessing ? AppColors.scanHintGrey : Colors.blue[500],
           ),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpacing.mdValue),
           child: const Icon(Icons.camera, color: Colors.white, size: 32),
         ),
       ),
     );
   }
 
-  Widget _buildGalleryButton() {
-    return GestureDetector(
-      onTap: isProcessing ? null : _pickFromGallery,
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: isProcessing ? Colors.grey : Colors.green[600],
-          boxShadow: [
-            BoxShadow(
-              color: (Colors.green[600] ?? Colors.green).withValues(alpha: 0.4),
-              blurRadius: 10,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(4),
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isProcessing ? Colors.grey[600] : Colors.green[500],
-          ),
-          padding: const EdgeInsets.all(16),
-          child: const Icon(Icons.photo_library, color: Colors.white, size: 32),
-        ),
-      ),
-    );
-  }
 }

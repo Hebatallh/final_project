@@ -436,7 +436,7 @@ class _AchievementCard extends StatelessWidget {
               color: context.screenColors.dark,
             ),
           ),
-          const SizedBox(height: 4),
+          AppSpacing.instance.verticalXS,
           Text(
             item.desc,
             style: GoogleFonts.urbanist(fontSize: 10, color: context.screenColors.muted),
@@ -676,7 +676,7 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 4),
+                AppSpacing.instance.verticalXS,
 
                 Text(
                   '${xp % (level * 100)} / ${level * 100} XP',
@@ -687,7 +687,7 @@ class _AppleFitnessLevelCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 8),
+                AppSpacing.instance.verticalSM,
 
                 ClipRRect(
                   borderRadius: AppRadius.xsRadius,
@@ -827,7 +827,7 @@ class _ReminderCard extends StatelessWidget {
         children: [
           const Icon(
             Icons.notifications_active_rounded,
-            color: Colors.white,
+            color: AppColors.surface,
             size: 30,
           ),
 
@@ -840,18 +840,18 @@ class _ReminderCard extends StatelessWidget {
                 Text(
                   "Don't break your streak!",
                   style: GoogleFonts.urbanist(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
 
-                const SizedBox(height: 4),
+                AppSpacing.instance.verticalXS,
 
                 Text(
                   "You still have exercises today",
                   style: GoogleFonts.urbanist(
-                    color: Colors.white.withValues(alpha: 0.85),
+                    color: AppColors.surface.withValues(alpha: 0.85),
                     fontSize: 11,
                   ),
                 ),
@@ -867,7 +867,7 @@ class _ReminderCard extends StatelessWidget {
                 vertical: 6,
               ),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(100),
               ),
               child: Text(
@@ -1021,11 +1021,11 @@ class _DailyChallengeCard extends StatelessWidget {
                 height: 42,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.18),
+                  color: AppColors.surface.withValues(alpha: 0.18),
                 ),
                 child: const Icon(
                   Icons.emoji_events_rounded,
-                  color: Colors.white,
+                  color: AppColors.surface,
                   size: 28,
                 ),
               ),
@@ -1039,18 +1039,18 @@ class _DailyChallengeCard extends StatelessWidget {
                     Text(
                       'Daily Challenge',
                       style: GoogleFonts.urbanist(
-                        color: Colors.white,
+                        color: AppColors.surface,
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
 
-                    const SizedBox(height: 4),
+                    AppSpacing.instance.verticalXS,
 
                     Text(
                       'Complete 3 exercises today',
                       style: GoogleFonts.urbanist(
-                        color: Colors.white.withValues(alpha: 0.85),
+                        color: AppColors.surface.withValues(alpha: 0.85),
                         fontSize: 10,
                         fontWeight: FontWeight.w500,
                       ),
@@ -1066,7 +1066,7 @@ class _DailyChallengeCard extends StatelessWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(100),
                   ),
                   child: Row(
@@ -1097,10 +1097,10 @@ class _DailyChallengeCard extends StatelessWidget {
 
           _ProgressBar(
             value: progress,
-            color: Colors.white,
+            color: AppColors.surface,
             height: 10,
             solid: true,
-            trackColor: Colors.white.withValues(alpha: 0.18),
+            trackColor: AppColors.surface.withValues(alpha: 0.18),
           ),
 
           const SizedBox(height: 10),
@@ -1111,7 +1111,7 @@ class _DailyChallengeCard extends StatelessWidget {
               Text(
                 '${(progress * 100).toInt()}% completed',
                 style: GoogleFonts.urbanist(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1120,7 +1120,7 @@ class _DailyChallengeCard extends StatelessWidget {
               Text(
                 '+50 XP Reward',
                 style: GoogleFonts.urbanist(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                 ),
@@ -1327,7 +1327,7 @@ class _ExerciseCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(height: 8),
+                AppSpacing.instance.verticalSM,
 
                 Row(
                   children: [

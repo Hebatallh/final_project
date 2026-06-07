@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'auth_controller.dart';
 import 'auth_results.dart';
 import 'auth_validators.dart';
-import '../../../auth/presentation/controller/auth_services.dart'; // تأكد من المسار الصحيح
 
 class LoginController extends AuthController {
   // Controllers الخاصة بالنموذج
@@ -14,7 +13,7 @@ class LoginController extends AuthController {
   bool _isObscured = true;
 
   bool get isObscured => _isObscured;
-
+ bool get isLoading => state is AuthLoading<User?>;
   /// تبديل إظهار/إخفاء كلمة المرور
   void togglePassword() {
     _isObscured = !_isObscured;

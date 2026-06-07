@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'dart:io';
-import 'services/services.dart';
-import 'posture_services.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/features/scan/services/services.dart';
+import 'posture_services.dart';
 import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
-import 'package:finalproject/features/auth/presentation/pages/Register_page/SignUp.dart';
-
-import '../../../auth/presentation/pages/progress_tracking_screen.dart';
+import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
 
 // مخزن مؤقت عالمي للصور — يُحفظ هنا لحين تسجيل المستخدم
 class PendingAnalysis {
@@ -152,17 +151,17 @@ class _CameraViewScreenState extends State<CameraViewScreen>
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.green[100],
+                color: AppColors.scanSuccessBg,
               ),
               padding: const EdgeInsets.all(12),
-              child: Icon(Icons.check, size: 40, color: Colors.green[700]),
+              child: Icon(Icons.check, size: 40, color: AppColors.scanSuccessIcon),
             ),
             const SizedBox(height: 20),
             Text(
@@ -178,9 +177,9 @@ class _CameraViewScreenState extends State<CameraViewScreen>
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+              ).textTheme.bodyMedium?.copyWith(color: AppColors.scanHintGrey),
             ),
-            const SizedBox(height: 24),
+            AppSpacing.instance.verticalLG,
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -189,16 +188,16 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                   _moveToNextStep();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue[600],
+                  backgroundColor: AppColors.scanButtonBlue,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.smRadius,
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 child: Text(
                   _getNextButtonText(),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -258,7 +257,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SignInPage()),
+        MaterialPageRoute(builder: (_) => SignInPage()),
       );
     }
   }
@@ -285,7 +284,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.scanRed,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -300,7 +299,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.pureBlack,
       body: Stack(
         children: [
           if (widget.appServices.controller != null &&
@@ -326,20 +325,20 @@ class _CameraViewScreenState extends State<CameraViewScreen>
           else
             Positioned.fill(
               child: Container(
-                color: Colors.black,
+                color: AppColors.pureBlack,
                 child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.surface),
                       ),
-                      const SizedBox(height: 16),
+                      AppSpacing.instance.verticalMD,
                       Text(
                         'Initializing Camera...',
                         style: Theme.of(
                           context,
-                        ).textTheme.titleMedium?.copyWith(color: Colors.white),
+                        ).textTheme.titleMedium?.copyWith(color: AppColors.surface),
                       ),
                     ],
                   ),
@@ -388,8 +387,8 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                   shape: BoxShape.circle,
                   color: Colors.black.withValues(alpha: 0.6),
                 ),
-                padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.close, color: Colors.white, size: 24),
+                padding: const EdgeInsets.all(AppSpacing.smValue),
+                child: const Icon(Icons.close, color: AppColors.surface, size: 24),
               ),
             ),
           ),
@@ -400,7 +399,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                 color: Colors.black.withValues(alpha: 0.5),
                 child: const Center(
                   child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.surface),
                   ),
                 ),
               ),
@@ -438,16 +437,16 @@ class _CameraViewScreenState extends State<CameraViewScreen>
           Text(
             instruction?['title'] ?? '',
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.surface,
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.instance.verticalSM,
           Text(
             instruction?['description'] ?? '',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: const TextStyle(color: AppColors.pureWhite70, fontSize: 14),
           ),
         ],
       ),
@@ -475,10 +474,10 @@ class _CameraViewScreenState extends State<CameraViewScreen>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
                       color: index < currentIndex
-                          ? Colors.green
+                          ? AppColors.scanGreen
                           : index == currentIndex
                           ? Colors.blue
-                          : Colors.white30,
+                          : AppColors.pureWhite30,
                     ),
                   ),
                 ),
@@ -490,7 +489,7 @@ class _CameraViewScreenState extends State<CameraViewScreen>
         Text(
           '${currentIndex + 1} of $totalSteps',
           style: const TextStyle(
-            color: Colors.white,
+            color: AppColors.surface,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -505,23 +504,23 @@ class _CameraViewScreenState extends State<CameraViewScreen>
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isProcessing ? Colors.grey : Colors.blue[600],
+          color: isProcessing ? AppColors.scanGrey500 : AppColors.scanButtonBlue,
           boxShadow: [
             BoxShadow(
-              color: (Colors.blue[600] ?? Colors.blue).withValues(alpha: 0.4),
+              color: AppColors.scanButtonBlue.withValues(alpha: 0.4),
               blurRadius: 10,
               spreadRadius: 2,
             ),
           ],
         ),
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(AppSpacing.xsValue),
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isProcessing ? Colors.grey[600] : Colors.blue[500],
+            color: isProcessing ? AppColors.scanHintGrey : Colors.blue[500],
           ),
-          padding: const EdgeInsets.all(16),
-          child: const Icon(Icons.camera, color: Colors.white, size: 32),
+          padding: const EdgeInsets.all(AppSpacing.mdValue),
+          child: const Icon(Icons.camera, color: AppColors.surface, size: 32),
         ),
       ),
     );

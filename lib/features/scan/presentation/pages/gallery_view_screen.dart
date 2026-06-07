@@ -2,15 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'posture_services.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
-import 'package:finalproject/features/auth/presentation/pages/Register_page/SignUp.dart';
 import '../../../auth/presentation/pages/progress_tracking_screen.dart';
 
 // ✅ نفس PendingAnalysis المستخدمة في CameraViewScreen
 import 'camera_view_screen.dart' show PendingAnalysis;
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
 
 enum GalleryPickStep { front, right, left, complete }
 
@@ -157,17 +158,17 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.green[100],
+                color: AppColors.scanSuccessBg,
               ),
               padding: const EdgeInsets.all(12),
-              child: Icon(Icons.check, size: 40, color: Colors.green[700]),
+              child: Icon(Icons.check, size: 40, color: AppColors.scanSuccessIcon),
             ),
             const SizedBox(height: 20),
             Text(
@@ -182,10 +183,10 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
               _getStepDescription(),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey[600],
+                    color: AppColors.scanHintGrey,
                   ),
             ),
-            const SizedBox(height: 24),
+            AppSpacing.instance.verticalLG,
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -194,16 +195,16 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
                   _moveToNextStep();
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue[600],
+                  backgroundColor: AppColors.scanButtonBlue,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: AppRadius.smRadius,
                   ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 child: Text(
                   _getNextButtonText(),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -294,170 +295,8 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
       // ❌ غير مسجل → ينتقل إلى صفحة تسجيل الدخول مباشرة
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SignInPage()),
+        MaterialPageRoute(builder: (_) =>  SignInPage()),
       );
-    }
-  }
-
-  // ==========================================
-  // 🔐 Dialog التسجيل (مطابق لـ CameraViewScreen)
-  // ==========================================
-  void _showRegistrationPrompt() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        backgroundColor: Colors.white,
-        contentPadding: const EdgeInsets.all(28),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.blue[50],
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Icon(
-                Icons.lock_outline_rounded,
-                size: 48,
-                color: Colors.blue[600],
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Almost There!',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Colors.grey[900],
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Your photos are ready for analysis.\nCreate a free account to unlock your posture results.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey[600],
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SignUpPage()),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue[600],
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: const Text(
-                  'Create Account',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SignInPage()),
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: Colors.blue[300]!),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                child: Text(
-                  'I Already Have an Account',
-                  style: TextStyle(
-                    color: Colors.blue[600],
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ==========================================
-  // ─── Firestore (مطابق لـ CameraViewScreen) ─
-  // ==========================================
-  Future<void> _updateFirestoreAnalytics(Map<String, dynamic> result) async {
-    final fs = FirebaseFirestore.instance;
-    final dateId = DateTime.now().toString().split(' ')[0];
-    final status = result['posture_status'] as String? ?? 'Normal';
-
-    await fs.collection('clinic_stats').doc('overview').update({
-      'scansToday': FieldValue.increment(1),
-      'totalScans': FieldValue.increment(1),
-    });
-
-    await fs.collection('scan_activity').doc(dateId).update({
-      'count': FieldValue.increment(1),
-    }).catchError((e) async {
-      await fs.collection('scan_activity').doc(dateId).set({
-        'count': 1,
-        'date': dateId,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    });
-
-    final conditionField =
-        status == 'Normal' ? 'normal' : (status == 'Mild' ? 'mild' : 'severe');
-    await fs.collection('conditions_daily').doc(dateId).update({
-      conditionField: FieldValue.increment(1),
-    }).catchError((e) async {
-      final Map<String, dynamic> newData = {
-        'normal': 0,
-        'mild': 0,
-        'severe': 0,
-        'date': dateId,
-      };
-      newData[conditionField] = 1;
-      await fs.collection('conditions_daily').doc(dateId).set(newData);
-    });
-
-    await fs.collection('live_scans').add({
-      'patientId': 'P-${DateTime.now().millisecondsSinceEpoch}',
-      'scanType': 'Spine Scan',
-      'status': status,
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-
-    if (status == 'Severe') {
-      await fs.collection('ai_insights').add({
-        'title': 'Severe case detected',
-        'description': 'Patient needs immediate attention',
-        'severity': 'high',
-        'timestamp': FieldValue.serverTimestamp(),
-      });
     }
   }
 
@@ -465,7 +304,7 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.scanRed,
         duration: const Duration(seconds: 3),
       ),
     );
@@ -483,7 +322,7 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.pureBlack,
       body: Stack(
         children: [
           // خلفية بدلاً من preview الكاميرا
@@ -496,7 +335,7 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
                   colors: [
                     Colors.grey[900]!,
                     Colors.grey[850]!,
-                    Colors.black,
+                    AppColors.pureBlack,
                   ],
                 ),
               ),
@@ -559,8 +398,8 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
                   shape: BoxShape.circle,
                   color: Colors.black.withValues(alpha: 0.6),
                 ),
-                padding: const EdgeInsets.all(8),
-                child: const Icon(Icons.close, color: Colors.white, size: 24),
+                padding: const EdgeInsets.all(AppSpacing.smValue),
+                child: const Icon(Icons.close, color: AppColors.surface, size: 24),
               ),
             ),
           ),
@@ -572,7 +411,7 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
                 color: Colors.black.withValues(alpha: 0.5),
                 child: const Center(
                   child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.surface),
                   ),
                 ),
               ),
@@ -586,7 +425,7 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
   Widget _buildSelectedImagesPreview() {
     final labels = ['Front', 'Right', 'Left'];
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lgValue),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: List.generate(3, (index) {
@@ -600,9 +439,9 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
                   Container(
                     height: 90,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.smRadius,
                       border: Border.all(
-                        color: img != null ? Colors.green : Colors.white30,
+                        color: img != null ? AppColors.scanGreen : AppColors.pureWhite30,
                         width: 2,
                       ),
                       color: Colors.white10,
@@ -667,16 +506,16 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
           Text(
             instruction?['title'] ?? '',
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.surface,
               fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
+          AppSpacing.instance.verticalSM,
           Text(
             instruction?['description'] ?? '',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white70, fontSize: 14),
+            style: const TextStyle(color: AppColors.pureWhite70, fontSize: 14),
           ),
         ],
       ),
@@ -705,10 +544,10 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
                       color: index < currentIndex
-                          ? Colors.green
+                          ? AppColors.scanGreen
                           : index == currentIndex
                               ? Colors.blue
-                              : Colors.white30,
+                              : AppColors.pureWhite30,
                     ),
                   ),
                 ),
@@ -720,7 +559,7 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
         Text(
           '${currentIndex + 1} of $totalSteps',
           style: const TextStyle(
-            color: Colors.white,
+            color: AppColors.surface,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -736,23 +575,23 @@ class _GalleryViewScreenState extends State<GalleryViewScreen>
       child: Container(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: isProcessing ? Colors.grey : Colors.blue[600],
+          color: isProcessing ? AppColors.scanGrey500 : AppColors.scanButtonBlue,
           boxShadow: [
             BoxShadow(
-              color: (Colors.blue[600] ?? Colors.blue).withValues(alpha: 0.4),
+              color: AppColors.scanButtonBlue.withValues(alpha: 0.4),
               blurRadius: 10,
               spreadRadius: 2,
             ),
           ],
         ),
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(AppSpacing.xsValue),
         child: Container(
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isProcessing ? Colors.grey[600] : Colors.blue[500],
+            color: isProcessing ? AppColors.scanHintGrey : Colors.blue[500],
           ),
-          padding: const EdgeInsets.all(16),
-          child: const Icon(Icons.photo_library, color: Colors.white, size: 32),
+          padding: const EdgeInsets.all(AppSpacing.mdValue),
+          child: const Icon(Icons.photo_library, color: AppColors.surface, size: 32),
         ),
       ),
     );

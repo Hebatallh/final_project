@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 import 'package:finalproject/core/theme/app_colors.dart';
-
+import 'package:finalproject/core/theme/app_spacing.dart';
 
 class AuthFooter extends StatelessWidget {
   final String text;
@@ -29,7 +29,7 @@ class AuthFooter extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(width: 4), // الفراغ الأفقي الدقيق والمثالي بين النصين
+        AppSpacing.instance.horizontalXS,
 
         // النص التفاعلي القابل للضغط (مثل: Sign Up)
         TextButton(

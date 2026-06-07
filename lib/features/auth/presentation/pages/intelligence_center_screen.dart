@@ -52,20 +52,24 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 import 'dart:math' as math;
 
 // ─── Color Palette ───────────────────────────────────────────
 const kGreen = Color(0xFF26A69A);
 const kRed = Color(0xFFEF5350);
-const kPrimary = Color(0xFF7C4DFF);
-const kAccent = Color(0xFFBB86FC);
-const kGradientStart = Color(0xFF7C4DFF);
-const kGradientEnd = Color(0xFFBB86FC);
+const kPrimary = AppColors.secondary;
+const kAccent = AppColors.scanCyan;
+const kGradientStart = AppColors.secondary;
+const kGradientEnd = AppColors.scanCyan;
 
 Color kText(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFFE8E8F0) : const Color(0xFF1A2332);
 Color kTextLight(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF9E9EBE) : const Color(0xFF8899AA);
 Color kBg(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF12121F) : const Color(0xFFF0F4F8);
-Color kCard(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF1E1E2E) : Colors.white;
+Color kCard(BuildContext c) => Theme.of(c).brightness == Brightness.dark ? const Color(0xFF1E1E2E) : AppColors.surface;
 
 // ─── Data Models ─────────────────────────────────────────────
 class ClinicStats {
@@ -161,15 +165,22 @@ class AiInsight {
 }
 
 // ─── Main Screen ─────────────────────────────────────────────
-class IntelligenceCenterScreen extends StatefulWidget {
+class IntelligenceCenterScreen extends BasePageStateful {
   IntelligenceCenterScreen({super.key});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get useSafeArea => false;
+  @override
+  bool get usePageAnimation => true;
 
   @override
   State<IntelligenceCenterScreen> createState() =>
       _IntelligenceCenterScreenState();
 }
 
-class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
+class _IntelligenceCenterScreenState extends BasePageState<IntelligenceCenterScreen>
     with TickerProviderStateMixin {
   late AnimationController _entranceController;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -219,73 +230,70 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kBg(context),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: StreamBuilder<DocumentSnapshot>(
-                stream: _statsStream,
-                builder: (context, statsSnap) {
-                  final stats = statsSnap.hasData && statsSnap.data!.exists
-                      ? ClinicStats.fromFirestore(
-                          statsSnap.data!.data() as Map<String, dynamic>)
-                      : ClinicStats.demo();
-                  final isLoading =
-                      statsSnap.connectionState == ConnectionState.waiting;
+  Widget buildBody(BuildContext context) {
+    return SafeArea(
+      child: Column(
+        children: [
+          _buildHeader(),
+          Expanded(
+            child: StreamBuilder<DocumentSnapshot>(
+              stream: _statsStream,
+              builder: (context, statsSnap) {
+                final stats = statsSnap.hasData && statsSnap.data!.exists
+                    ? ClinicStats.fromFirestore(
+                        statsSnap.data!.data() as Map<String, dynamic>)
+                    : ClinicStats.demo();
+                final isLoading =
+                    statsSnap.connectionState == ConnectionState.waiting;
 
-                  return RefreshIndicator(
-                    color: kPrimary,
-                    onRefresh: () async {
-                      await Future.delayed(Duration(seconds: 1));
-                    },
-                    child: ListView(
-                      padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
-                      children: [
-                        // ── Stats Grid ──
-                        _buildStatsGrid(stats, isLoading),
-                        SizedBox(height: 16),
+                return RefreshIndicator(
+                  color: kPrimary,
+                  onRefresh: () async {
+                    await Future.delayed(Duration(seconds: 1));
+                  },
+                  child: ListView(
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    children: [
+                      // ── Stats Grid ──
+                      _buildStatsGrid(stats, isLoading),
+                      AppSpacing.instance.verticalMD,
 
-                        // ── Scan Activity Chart ──
-                        _buildActivityCard(),
-                        SizedBox(height: 16),
+                      // ── Scan Activity Chart ──
+                      _buildActivityCard(),
+                      AppSpacing.instance.verticalMD,
 
-                        // ── Conditions + Region Row ──
-                        Row(
-                          children: [
-                            Expanded(child: _buildConditionsCard()),
-                            SizedBox(width: 12),
-                            Expanded(child: _buildRegionsCard()),
-                          ],
-                        ),
-                        SizedBox(height: 16),
+                      // ── Conditions + Region Row ──
+                      Row(
+                        children: [
+                          Expanded(child: _buildConditionsCard()),
+                          SizedBox(width: 12),
+                          Expanded(child: _buildRegionsCard()),
+                        ],
+                      ),
+                      AppSpacing.instance.verticalMD,
 
-                        // ── NEW: Live Feed ──
-                        _buildLiveFeedCard(),
-                        SizedBox(height: 16),
+                      // ── NEW: Live Feed ──
+                      _buildLiveFeedCard(),
+                      AppSpacing.instance.verticalMD,
 
-                        // ── AI Insights ──
-                        _buildInsightsSection(),
-                        SizedBox(height: 16),
+                      // ── AI Insights ──
+                      _buildInsightsSection(),
+                      AppSpacing.instance.verticalMD,
 
-                        // ── NEW: Top Conditions Trend ──
-                        _buildTrendCard(),
-                        SizedBox(height: 16),
+                      // ── NEW: Top Conditions Trend ──
+                      _buildTrendCard(),
+                      AppSpacing.instance.verticalMD,
 
-                        // ── Global Footer Banner ──
-                        _buildGlobalBanner(stats),
-                        SizedBox(height: 8),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      // ── Global Footer Banner ──
+                      _buildGlobalBanner(stats),
+                      AppSpacing.instance.verticalSM,
+                    ],
+                  ),
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -354,7 +362,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               ],
             ),
           ),
-          SizedBox(width: 8),
+          AppSpacing.instance.horizontalSM,
           // Export button (NEW)
           GestureDetector(
             onTap: _showExportSheet,
@@ -489,18 +497,18 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                               horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: sel ? kPrimary : Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: AppRadius.smRadius,
                           ),
                           child: Text(r,
                               style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: sel ? Colors.white : kTextLight(context))),
+                                  color: sel ? AppColors.surface : kTextLight(context))),
                         ),
                       );
                     }).toList(),
                   ),
-                  SizedBox(width: 8),
+                  AppSpacing.instance.horizontalSM,
                   Text('+${growth.toInt()}%',
                       style: TextStyle(
                           color: kGreen,
@@ -508,7 +516,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                           fontWeight: FontWeight.w700)),
                 ],
               ),
-              SizedBox(height: 16),
+              AppSpacing.instance.verticalMD,
               SizedBox(
                 height: 110,
                 child: LineChart(
@@ -563,7 +571,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                             radius: 3.5,
                             color: kPrimary,
                             strokeWidth: 2,
-                            strokeColor: Colors.white,
+                            strokeColor: AppColors.surface,
                           ),
                         ),
                         belowBarData: BarAreaData(
@@ -586,7 +594,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                             .map((s) => LineTooltipItem(
                                   '${s.y.toInt()} scans',
                                   TextStyle(
-                                      color: Colors.white,
+                                      color: AppColors.surface,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600),
                                 ))
@@ -653,9 +661,9 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               ),
               SizedBox(height: 10),
               _LegendRow(color: kPrimary, label: 'Normal', value: '$normal%'),
-              SizedBox(height: 4),
+              AppSpacing.instance.verticalXS,
               _LegendRow(color: kAccent, label: 'Mild', value: '$mild%'),
-              SizedBox(height: 4),
+              AppSpacing.instance.verticalXS,
               _LegendRow(color: kRed, label: 'Severe', value: '$severe%'),
             ],
           ),
@@ -826,12 +834,12 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                         colors: [kGradientStart, kGradientEnd]),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: AppRadius.xsRadius,
                   ),
                   child: Icon(Icons.psychology_rounded,
-                      size: 16, color: Colors.white),
+                      size: 16, color: AppColors.surface),
                 ),
-                SizedBox(width: 8),
+                AppSpacing.instance.horizontalSM,
                 Text('AI Insights',
                     style: TextStyle(
                         fontSize: 15,
@@ -867,10 +875,10 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: kText(context))),
-          SizedBox(height: 4),
+          AppSpacing.instance.verticalXS,
           Text('Comparison vs last week',
               style: TextStyle(fontSize: 12, color: kTextLight(context))),
-          SizedBox(height: 16),
+          AppSpacing.instance.verticalMD,
           _TrendRow(label: 'Lumbar', value: 0.72, delta: '+8%', color: kRed),
           SizedBox(height: 10),
           _TrendRow(label: 'Cervical', value: 0.45, delta: '+3%', color: kPrimary),
@@ -908,11 +916,11 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
+              color: AppColors.surface.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
             child: Icon(Icons.language_rounded,
-                color: Colors.white, size: 22),
+                color: AppColors.surface, size: 22),
           ),
           SizedBox(width: 14),
           Column(
@@ -920,13 +928,13 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
             children: [
               Text('Global Coverage',
                   style: TextStyle(
-                      color: Colors.white70,
+                      color: AppColors.pureWhite70,
                       fontSize: 11,
                       fontWeight: FontWeight.w500)),
               Text(
                 '${stats.globalCountries} Countries · ${_formatNumber(stats.totalScans)} Scans',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     fontSize: 16,
                     fontWeight: FontWeight.w700),
               ),
@@ -934,7 +942,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
           ),
           Spacer(),
           Icon(Icons.arrow_forward_ios_rounded,
-              color: Colors.white54, size: 14),
+              color: AppColors.pureWhite54, size: 14),
         ],
       ),
     );
@@ -993,10 +1001,10 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        padding: EdgeInsets.all(24),
+        padding: EdgeInsets.all(AppSpacing.lgValue),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1004,7 +1012,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
               width: 40, height: 4,
               margin: EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: AppColors.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -1019,7 +1027,7 @@ class _IntelligenceCenterScreenState extends State<IntelligenceCenterScreen>
             _ExportOption(icon: Icons.table_chart_rounded, label: 'Export as CSV', color: kGreen),
             SizedBox(height: 12),
             _ExportOption(icon: Icons.share_rounded, label: 'Share Summary', color: kPrimary),
-            SizedBox(height: 8),
+            AppSpacing.instance.verticalSM,
           ],
         ),
       ),
@@ -1107,7 +1115,7 @@ class _StatCardContent extends StatelessWidget {
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: kCard(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -1180,7 +1188,7 @@ class _SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: EdgeInsets.all(AppSpacing.mdValue),
       decoration: BoxDecoration(
         color: kCard(context),
         borderRadius: BorderRadius.circular(20),
@@ -1299,7 +1307,7 @@ class _LiveFeedRow extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: kBg(context),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.smRadius,
       ),
       child: Row(
         children: [
@@ -1337,7 +1345,7 @@ class _LiveFeedRow extends StatelessWidget {
                     EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: AppRadius.xsRadius,
                 ),
                 child: Text(status,
                     style: TextStyle(
@@ -1369,7 +1377,7 @@ class _InsightCard extends StatelessWidget {
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: kCard(context),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: AppRadius.mdRadius,
         border: Border(
           left: BorderSide(color: insight.severityColor, width: 3),
         ),
@@ -1502,10 +1510,10 @@ class _ExportOption extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.mdValue, vertical: 14),
         decoration: BoxDecoration(
           color: kBg(context),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: AppRadius.smdRadius,
         ),
         child: Row(
           children: [
@@ -1531,8 +1539,8 @@ class _ShimmerCard extends StatelessWidget {
       highlightColor: Color(0xFFF5F7FA),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.surface,
+          borderRadius: AppRadius.mdRadius,
         ),
       ),
     );

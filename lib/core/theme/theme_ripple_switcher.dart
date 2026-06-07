@@ -37,16 +37,14 @@ class ThemeRippleSwitcherState extends State<ThemeRippleSwitcher>
     super.dispose();
   }
 
-  Future<void> animateThemeChange(
-    Offset origin,
-    VoidCallback onSwitch,
-  ) async {
+  Future<void> animateThemeChange(Offset origin, VoidCallback onSwitch) async {
     if (_animating) return;
     _animating = true;
     _rippleOrigin = origin;
 
-    final boundary = _repaintKey.currentContext?.findRenderObject()
-        as RenderRepaintBoundary?;
+    final boundary =
+        _repaintKey.currentContext?.findRenderObject()
+            as RenderRepaintBoundary?;
     if (boundary == null) {
       onSwitch();
       _animating = false;
@@ -76,10 +74,7 @@ class ThemeRippleSwitcherState extends State<ThemeRippleSwitcher>
       textDirection: TextDirection.ltr,
       child: Stack(
         children: [
-          RepaintBoundary(
-            key: _repaintKey,
-            child: widget.child,
-          ),
+          RepaintBoundary(key: _repaintKey, child: widget.child),
           if (_snapshot != null)
             AnimatedBuilder(
               animation: _ctrl,
@@ -131,8 +126,7 @@ class _CircleClipper extends CustomClipper<Path> {
       ..addOval(Rect.fromCircle(center: center, radius: radius));
     if (!invert) return circle;
 
-    final full = Path()
-      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+    final full = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
     return Path.combine(PathOperation.difference, full, circle);
   }
 

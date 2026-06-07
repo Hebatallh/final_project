@@ -9,7 +9,7 @@ class RegisterController extends ChangeNotifier {
   final IAuthService _authService;
 
   RegisterController({IAuthService? authService})
-      : _authService = authService ?? FirebaseAuthService();
+    : _authService = authService ?? FirebaseAuthService();
 
   // ==========================================================
   // 📊 State
@@ -19,18 +19,17 @@ class RegisterController extends ChangeNotifier {
 
   AuthResult<User?> get state => _state;
 
+  bool get isLoading => _state is AuthLoading<User?>;
+
   // ==========================================================
   // 📝 Controllers
   // ==========================================================
 
-  final TextEditingController usernameController =
-      TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
 
-  final TextEditingController emailController =
-      TextEditingController();
+  final TextEditingController emailController = TextEditingController();
 
-  final TextEditingController passwordController =
-      TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
   final TextEditingController confirmPasswordController =
       TextEditingController();
@@ -43,8 +42,7 @@ class RegisterController extends ChangeNotifier {
   bool _confirmPasswordObscured = true;
 
   bool get passwordObscured => _passwordObscured;
-  bool get confirmPasswordObscured =>
-      _confirmPasswordObscured;
+  bool get confirmPasswordObscured => _confirmPasswordObscured;
 
   void togglePassword() {
     _passwordObscured = !_passwordObscured;
@@ -52,8 +50,7 @@ class RegisterController extends ChangeNotifier {
   }
 
   void toggleConfirmPassword() {
-    _confirmPasswordObscured =
-        !_confirmPasswordObscured;
+    _confirmPasswordObscured = !_confirmPasswordObscured;
     notifyListeners();
   }
 
@@ -65,12 +62,10 @@ class RegisterController extends ChangeNotifier {
     final username = usernameController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text;
-    final confirmPassword =
-        confirmPasswordController.text;
+    final confirmPassword = confirmPasswordController.text;
 
     // Validation
-    final usernameError =
-        AuthValidators.username(username);
+    final usernameError = AuthValidators.username(username);
     if (usernameError != null) {
       _state = AuthFailure(usernameError);
       notifyListeners();
@@ -84,8 +79,7 @@ class RegisterController extends ChangeNotifier {
       return;
     }
 
-    final passwordError =
-        AuthValidators.password(password);
+    final passwordError = AuthValidators.password(password);
     if (passwordError != null) {
       _state = AuthFailure(passwordError);
       notifyListeners();
@@ -93,8 +87,7 @@ class RegisterController extends ChangeNotifier {
     }
 
     if (password != confirmPassword) {
-      _state =
-          const AuthFailure('Passwords do not match.');
+      _state = const AuthFailure('Passwords do not match.');
       notifyListeners();
       return;
     }
@@ -104,8 +97,7 @@ class RegisterController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result =
-          await _authService.signUpWithEmail(
+      final result = await _authService.signUpWithEmail(
         username,
         email,
         password,
@@ -114,9 +106,7 @@ class RegisterController extends ChangeNotifier {
 
       _state = result;
     } catch (e) {
-      _state = AuthFailure(
-        'Unexpected error: ${e.toString()}',
-      );
+      _state = AuthFailure('Unexpected error: ${e.toString()}');
     }
 
     notifyListeners();

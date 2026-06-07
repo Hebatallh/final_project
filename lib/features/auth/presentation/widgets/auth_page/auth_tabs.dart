@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:finalproject/core/theme/app_raduis.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
 import 'package:finalproject/core/theme/text_styles.dart';
 
 class AuthTabs extends StatelessWidget {
@@ -17,7 +18,7 @@ class AuthTabs extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Container(
       height: 52,
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(AppSpacing.xsValue),
       decoration: BoxDecoration(
         color: cs.outlineVariant.withValues(alpha: 0.6),
         borderRadius: AppRadius.mdRadius,
@@ -43,7 +44,7 @@ class AuthTabs extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? cs.surface : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: AppRadius.smRadius,
             boxShadow: isSelected
                 ? [
                     BoxShadow(

@@ -1,17 +1,27 @@
 import 'dart:async';
+import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:finalproject/core/theme/app_theme.dart';
-import 'package:finalproject/features/auth/presentation/pages/login_page/login_page.dart';
+import 'package:finalproject/core/theme/app_colors.dart';
+import 'package:finalproject/core/theme/app_spacing.dart';
+import 'package:finalproject/core/theme/app_theme.dart' as theme;
+import 'package:finalproject/shared/widgets/pages/base_page.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends BasePageStateful {
   const SplashScreen({super.key});
+
+  @override
+  bool get useBackgroundGradient => false;
+  @override
+  bool get useSafeArea => false;
+  @override
+  bool get usePageAnimation => false;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends BasePageState<SplashScreen>
     with TickerProviderStateMixin {
   // ── Controllers ───────────────────────────────────────────
   late AnimationController _pulseController;
@@ -153,13 +163,12 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final appColors = Theme.of(context).extension<AppColors>()!;
+  Widget buildBody(BuildContext context) {
+    final appColors = Theme.of(context).extension<theme.AppColors>()!;
 
-    return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -189,7 +198,7 @@ class _SplashScreenState extends State<SplashScreen>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.white.withValues(
+                      color: AppColors.surface.withValues(
                         alpha: 0.06 + _glowAnimation.value * 0.07,
                       ),
                       blurRadius: 80 + _glowAnimation.value * 30,
@@ -226,7 +235,7 @@ class _SplashScreenState extends State<SplashScreen>
                   ),
                 ),
 
-                const SizedBox(height: 32),
+                AppSpacing.instance.verticalXL,
 
                 // النص
                 SlideTransition(
@@ -245,12 +254,11 @@ class _SplashScreenState extends State<SplashScreen>
                   child: _buildDotsIndicator(),
                 ),
 
-                const SizedBox(height: 48),
+                AppSpacing.instance.verticalXXL,
               ],
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -260,10 +268,10 @@ class _SplashScreenState extends State<SplashScreen>
       width: 92,
       height: 92,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.20),
+        color: AppColors.surface.withValues(alpha: 0.20),
         borderRadius: BorderRadius.circular(26),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.28),
+          color: AppColors.surface.withValues(alpha: 0.28),
           width: 1.0,
         ),
         boxShadow: [
@@ -274,7 +282,7 @@ class _SplashScreenState extends State<SplashScreen>
             offset: const Offset(0, 12),
           ),
           BoxShadow(
-            color: Colors.white.withValues(alpha: 0.10),
+            color: AppColors.surface.withValues(alpha: 0.10),
             blurRadius: 40,
             spreadRadius: 5,
           ),
@@ -298,18 +306,18 @@ class _SplashScreenState extends State<SplashScreen>
           style: TextStyle(
             fontSize: 34,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: AppColors.surface,
             letterSpacing: 0.5,
             height: 1.1,
           ),
         ),
-        const SizedBox(height: 8),
+        AppSpacing.instance.verticalSM,
         Text(
           'Intelligent Spine Health',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w400,
-            color: Colors.white.withValues(alpha: 0.82),
+            color: AppColors.surface.withValues(alpha: 0.82),
             letterSpacing: 0.3,
           ),
         ),
@@ -331,8 +339,8 @@ class _SplashScreenState extends State<SplashScreen>
           height: 8,
           decoration: BoxDecoration(
             color: isActive
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.4),
+                ? AppColors.surface
+                : AppColors.surface.withValues(alpha: 0.4),
             borderRadius: BorderRadius.circular(4),
           ),
         );
@@ -353,7 +361,7 @@ class _SplashScreenState extends State<SplashScreen>
             height: 260,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.surface.withValues(alpha: 0.05),
             ),
           ),
         ),
@@ -365,7 +373,7 @@ class _SplashScreenState extends State<SplashScreen>
             height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.05),
+              color: AppColors.surface.withValues(alpha: 0.05),
             ),
           ),
         ),
@@ -374,7 +382,7 @@ class _SplashScreenState extends State<SplashScreen>
           height: 360,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.03),
+            color: AppColors.surface.withValues(alpha: 0.03),
           ),
         ),
       ],
@@ -399,7 +407,7 @@ class _SplashScreenState extends State<SplashScreen>
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: Colors.white.withValues(alpha: opacity),
+              color: AppColors.surface.withValues(alpha: opacity),
               width: 1.5,
             ),
           ),
@@ -414,7 +422,7 @@ class _PulseWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white
+      ..color = AppColors.surface
       ..strokeWidth = 2.8
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
