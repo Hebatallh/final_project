@@ -3,10 +3,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class PostureService {
-  final String url = "http://10.0.2.2:5000/predict_posture";
+  // 🔥 تأكد من أن الرابط ينتهي بـ /analyze
+  final String url = "http://10.0.2.2:5000/predict";
 
   Future<Map<String, dynamic>?> sendImages(
-      File front, File right, File left) async {
+    File front,
+    File right,
+    File left,
+  ) async {
     try {
       var req = http.MultipartRequest("POST", Uri.parse(url));
 
@@ -14,35 +18,21 @@ class PostureService {
       req.files.add(await http.MultipartFile.fromPath("right", right.path));
       req.files.add(await http.MultipartFile.fromPath("left", left.path));
 
-      final response = await req.send();
-      final res = await http.Response.fromStream(response);
+      // ✅ تعيين المهلة الزمنية هنا (لا يمكن تعيينها مباشرة على `req`)
+      // 🔥 الطريقة الصحيحة: استخدم timeout() بعد send()
+      final streamedResponse = await req.send().timeout(
+        const Duration(seconds: 120),
+      );
 
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        return data;
+      final response = await http.Response.fromStream(streamedResponse);
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
       }
 
       return null;
     } catch (e) {
       print('PostureService Error: $e');
-      return null;
-    }
-  }
-
-  Future<Map<String, dynamic>?> analyzePosture(File image) async {
-    try {
-      var req = http.MultipartRequest("POST", Uri.parse("$url/analyze"));
-      req.files.add(await http.MultipartFile.fromPath("image", image.path));
-
-      final response = await req.send();
-      final res = await http.Response.fromStream(response);
-
-      if (res.statusCode == 200) {
-        return jsonDecode(res.body);
-      }
-      return null;
-    } catch (e) {
-      print('Error analyzing posture: $e');
       return null;
     }
   }

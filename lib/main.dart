@@ -12,11 +12,19 @@ import 'firebase_options.dart';
 import 'package:finalproject/features/auth/presentation/controller/auth_controller.dart';
 import 'package:finalproject/features/auth/presentation/controller/login_controller.dart';
 import 'package:finalproject/features/scan/presentation/pages/camera_page.dart';
+import 'package:finalproject/features/auth/presentation/pages/intelligence_screen/intelligence_center_screen.dart';
+import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
+// import 'package:finalproject/div/seed_database.dart';
+import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
+import 'package:finalproject/features/auth/presentation/pages/profile_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   print("Firebase connected successfully");
+
+  // await seedDatabase();
+
   runApp(const SpineAIApp());
 }
 
@@ -33,7 +41,7 @@ class SpineAIApp extends StatelessWidget {
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Spine AI',
-        home: CameraPage(),
+        home: const ProfileScreen(),
       ),
     );
   }

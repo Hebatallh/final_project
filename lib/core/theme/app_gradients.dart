@@ -218,4 +218,10 @@ class AppGradients {
       Color(0x0D00E5FF),
     ],
   );
+
+  static const LinearGradient sectionCardGradient = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [AppColors.intelGradStart, AppColors.gradTeal],
+);
 }

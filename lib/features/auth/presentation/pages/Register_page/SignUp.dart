@@ -564,10 +564,9 @@
 //     ).animate(delay: 800.ms).fadeIn(duration: 500.ms);
 //   }
 // }
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
-
 
 import 'package:finalproject/core/theme/app_colors.dart';
 import 'package:finalproject/core/theme/app_spacing.dart';
@@ -583,11 +582,9 @@ import 'package:finalproject/features/auth/presentation/widgets/register_form.da
 
 import 'package:finalproject/features/auth/presentation/controller/register_controller.dart';
 import '../email/EmailVerificationPage.dart';
-
-
+import '../login_page/login_page.dart';
 
 import '../../controller/auth_results.dart';
-
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -619,17 +616,14 @@ class _SignUpPageState extends State<SignUpPage> {
 
     if (!mounted) return;
 
-    // ✅ التعامل مع حالة النجاح أو الحاجة للتحقق
     if (state is AuthEmailVerificationRequired || state is AuthSuccess) {
-      Navigator.push(
+      // ✅ بعد التسجيل، ننتقل إلى صفحة تسجيل الدخول (بدلاً من VerifyEmailPage)
+      Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const VerifyEmailPage(),
-        ),
+        MaterialPageRoute(builder: (_) => const SignInPage()),
       );
     }
 
-    // ✅ التعامل مع حالة الفشل
     if (state is AuthFailure) {
       final failure = state as AuthFailure;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -698,7 +692,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 ),
 
                 AppSpacing.instance.verticalXL,
- // النموذج
+                // النموذج
                 SignUpForm(controller: controller),
 
                 AppSpacing.instance.verticalXL,

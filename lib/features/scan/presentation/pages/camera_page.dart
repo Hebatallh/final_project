@@ -1,544 +1,394 @@
-// import 'dart:io';
-// import 'package:camera/camera.dart';
-// import 'package:flutter/material.dart';
-// import 'package:flutter/foundation.dart';
-// import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
-
-// import 'Services/services.dart';         // كلاس AppServices الخاص بكِ
-// import 'pose_painter.dart';     // كلاس الرسام الخاص بكِ
-// import 'posture_services.dart';  // كلاس الخدمة للرفع للبايثون
-
-// class CameraPage extends StatefulWidget {
-//   const CameraPage({super.key});
-
-//   @override
-//   State<CameraPage> createState() => _CameraPageState();
-// }
-
-// class _CameraPageState extends State<CameraPage> {
-//   final AppServices service = AppServices();
-//   final PostureService postureApiService = PostureService();
-
-//   CameraController? controller;
-//   List<Pose> poses = [];
-
-//   int step = 0;
-//   bool ready = false;
-//   bool processing = false;
-//   bool isAiAnalyzing = false;
-//   bool isLiveCameraMode = false; // التحكم في الانتقال لبث الكاميرا
-
-//   File? frontImage;
-//   File? rightImage;
-//   File? leftImage;
-
-//   String get stepText => [
-//         "📸 Front View Picture",
-//         "➡️ Right Side Picture",
-//         "⬅️ Left Side Picture"
-//       ][step];
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _initCameraBackground();
-//   }
-
-//   Future<void> _initCameraBackground() async {
-//     controller = await service.initCamera();
-//     setState(() {});
-//   }
-
-//   void _startLiveStreaming() {
-//     setState(() => isLiveCameraMode = true);
-//     controller!.startImageStream((image) async {
-//       if (processing || isAiAnalyzing) return;
-//       processing = true;
-
-//       final input = _convert(image, controller!.description);
-//       final result = await service.processPose(input);
-
-//       if (mounted) {
-//         setState(() {
-//           poses = result;
-//           ready = service.isPoseReady(result, step);
-//         });
-//       }
-//       processing = false;
-//     });
-//   }
-
-//   // التقاط الصورة من البث الحي
-//   Future<void> _captureLivePhoto() async {
-//     if (controller == null || !controller!.value.isInitialized) return;
-//     try {
-//       await controller!.stopImageStream();
-//       final XFile photo = await controller!.takePicture();
-//       _saveImageAndAdvance(File(photo.path));
-//     } catch (e) {
-//       print("❌ Error capturing photo: $e");
-//     }
-//   }
-
-//   void _saveImageAndAdvance(File imageFile) {
-//     if (step == 0) frontImage = imageFile;
-//     if (step == 1) rightImage = imageFile;
-//     if (step == 2) leftImage = imageFile;
-
-//     if (step < 2) {
-//       setState(() {
-//         step++;
-//         ready = false;
-//         isLiveCameraMode = false; // يعود للواجهة الإرشادية للخطوة التالية
-//         poses = [];
-//       });
-//     } else {
-//       // اكتمال التقاط الـ 3 صور بنجاح -> إرسال للبايثون
-//       _sendDataToPythonBackend();
-//     }
-//   }
-
-//   Future<void> _sendDataToPythonBackend() async {
-//     setState(() => isAiAnalyzing = true);
-//     final result = await postureApiService.sendImages(frontImage!, rightImage!, leftImage!);
-//     setState(() => isAiAnalyzing = false);
-
-//     if (result != null) {
-//       _showResultDialog(result);
-//     } else {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         const SnackBar(content: Text('❌ Failed to analyze. Check Python Server.')),
-//       );
-//       _resetWorkflow();
-//     }
-//   }
-
-//   void _showResultDialog(Map<String, dynamic> result) {
-//     showDialog(
-//       context: context,
-//       barrierDismissible: false,
-//       builder: (context) => AlertDialog(
-//         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-//         title: Text("🩺 Spine Score: ${result['posture_health_score']}/100", style: const TextStyle(color: Colors.blue)),
-//         content: Column(
-//           mainAxisSize: MainAxisSize.min,
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             Text("Diagnosis: ${result['label']}", style: const TextStyle(fontWeight: FontWeight.bold)),
-//             const SizedBox(height: 8),
-//             Text("Description: ${result['description']}"),
-//             Text("Kyphosis: ${result['kyphosis_percentage']}%"),
-//           ],
-//         ),
-//         actions: [
-//           TextButton(
-//             onPressed: () {
-//               Navigator.pop(context);
-//  _resetWorkflow();
-//             },
-//             child: const Text("Done"),
-//           )
-//         ],
-//       ),
-//     );
-//   }
-
-//   void _resetWorkflow() {
-//     setState(() {
-//       step = 0;
-//       ready = false;
-//       isLiveCameraMode = false;
-//       frontImage = null;
-//       rightImage = null;
-//       leftImage = null;
-//       poses = [];
-//     });
-//   }
-
-//   InputImage _convert(CameraImage image, CameraDescription cam) {
-//     final bytes = WriteBuffer();
-//     for (final p in image.planes) {
-//       bytes.putUint8List(p.bytes);
-//     }
-//     return InputImage.fromBytes(
-//       bytes: bytes.done().buffer.asUint8List(),
-//       metadata: InputImageMetadata(
-//         size: Size(image.width.toDouble(), image.height.toDouble()),
-//         rotation: InputImageRotation.rotation0deg,
-//         format: InputImageFormat.nv21,
-//         bytesPerRow: image.planes[0].bytesPerRow,
-//       ),
-//     );
-//   }
-
-//   @override
-//   void dispose() {
-//     service.disposeCamera();
-//     service.disposePose();
-//     super.dispose();
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: const Color(0xFFF8FAFC), // لون الخلفية الأبيض الناعم من التصميم
-//       appBar: AppBar(
-//         backgroundColor: Colors.white,
-//         elevation: 0,
-//         title: const Text("AI Spine Scan", style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-//         centerTitle: true,
-//         leading: isLiveCameraMode
-//             ? IconButton(
-//                 icon: const Icon(Icons.arrow_back, color: Colors.black),
-//                 onPressed: () => setState(() => isLiveCameraMode = false),
-//               )
-//             : null,
-//       ),
-//       body: isAiAnalyzing
-//           ? const Center(child: CircularProgressIndicator())
-//           : isLiveCameraMode
-//               ? _buildLiveCameraView()
-//               : _buildDefaultScanUI(),
-
-//       bottomNavigationBar: _buildBottomNavigationBar(),
-//     );
-//   }
-
-//   // 1️⃣ الواجهة الافتراضية مع الاحتفاظ بزر الكاميرا فقط وإلغاء الاستوديو
-//   Widget _buildDefaultScanUI() {
-//     return SingleChildScrollView(
-//       padding: const EdgeInsets.all(24.0),
-//       child: Column(
-//         crossAxisAlignment: CrossAxisAlignment.center,
-//         children: [
-//           const SizedBox(height: 10),
-//           Text(
-//             "Step ${step + 1} of 3: $stepText",
-//             style: TextStyle(fontSize: 16, color: Colors.grey[600], fontWeight: FontWeight.w500),
-//           ),
-//           const SizedBox(height: 25),
-
-//           // صندوق العرض المطابق للتصميم
-//           Container(
-//             width: double.infinity,
-//             height: 260,
-//             decoration: BoxDecoration(
-//               color: Colors.white,
-//               borderRadius: BorderRadius.circular(16),
-//               border: Border.all(color: Colors.blue.withOpacity(0.3), width: 1.5),
-//               boxShadow: [
-//                 BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))
-//               ],
-//             ),
-//             child: Column(
-//               mainAxisAlignment: MainAxisAlignment.center,
-//               children: [
-//                 CircleAvatar(
-//                   radius: 30,
-//                   backgroundColor: Colors.blue[50],
-//                   child: const Icon(Icons.camera_enhance_outlined, size: 30, color: Colors.blue),
-//                 ),
-//                 const SizedBox(height: 16),
-//                 const Text("Live Posture Scan", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-//                 const SizedBox(height: 8),
-//                 Text(
-//                   "Real-time spinal alignment check using AI framework.",
-//                   textAlign: TextAlign.center,
-//                   style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-//                 ),
-//               ],
-//             ),
-//           ),
-//           const SizedBox(height: 40),
-
-//           // الزر الوحيد المتبقي: فتح الكاميرا الذكية المباشرة
-//           _buildMenuButton(
-//             icon: Icons.camera_alt_outlined,
-//             title: "Take Photo",
-//             subtitle: "Capture with live camera analysis",
-//             onTap: _startLiveStreaming,
-//           ),
-//         ],
-//       ),
-//  );
-//   }
-
-//   // 2️⃣ واجهة الكاميرا الحية المدمج بها الـ ML Kit والـ Paint
-//   Widget _buildLiveCameraView() {
-//     if (controller == null || !controller!.value.isInitialized) {
-//       return const Center(child: CircularProgressIndicator());
-//     }
-//     return Stack(
-//       children: [
-//         CameraPreview(controller!),
-//         CustomPaint(
-//           painter: PosePainter(poses),
-//           child: Container(),
-//         ),
-//         Positioned(
-//           top: 20,
-//           left: 20,
-//           right: 20,
-//           child: Container(
-//             padding: const EdgeInsets.all(12),
-//             decoration: BoxDecoration(
-//               color: Colors.black12,
-//               borderRadius: BorderRadius.circular(8),
-//             ),
-//             child: Text(
-//               "$stepText\n${ready ? "✅ System Ready - Stay Still" : "⚠️ Adjust Position (Align Skeleton)"}",
-//               textAlign: TextAlign.center,
-//               style: const TextStyle(color: Colors.white, fontSize: 14),
-//             ),
-//           ),
-//         ),
-//         Positioned(
-//           bottom: 40,
-//           left: 40,
-//           right: 40,
-//           child: SizedBox(
-//             height: 50,
-//             child: ElevatedButton(
-//               onPressed: ready ? _captureLivePhoto : null,
-//               style: ElevatedButton.styleFrom(
-//                 backgroundColor: ready ? Colors.green : Colors.grey,
-//                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-//               ),
-//               child: Text(ready ? "Capture Layout 📸" : "Aligning Body Structure..."),
-//             ),
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-
-//   Widget _buildMenuButton({
-//     required IconData icon,
-//     required String title,
-//     required String subtitle,
-//     required VoidCallback onTap,
-//   }) {
-//     return InkWell(
-//       onTap: onTap,
-//       borderRadius: BorderRadius.circular(12),
-//       child: Container(
-//         padding: const EdgeInsets.all(16),
-//         decoration: BoxDecoration(
-//           color: Colors.white,
-//           borderRadius: BorderRadius.circular(12),
-//           border: Border.all(color: Colors.grey[200]!),
-//         ),
-//         child: Row(
-//           children: [
-//             Icon(icon, size: 28, color: Colors.blue),
-//             const SizedBox(width: 16),
-//             Expanded(
-//               child: Column(
-//                 crossAxisAlignment: CrossAxisAlignment.start,
-//                 children: [
-//                   Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black)),
-//                   const SizedBox(height: 2),
-//                   Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey[500])),
-//                 ],
-//               ),
-//                 ),
-//             Icon(Icons.chevron_right, color: Colors.grey[400]),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-
-//   Widget _buildBottomNavigationBar() {
-//     return BottomNavigationBar(
-//       type: BottomNavigationBarType.fixed,
-//       backgroundColor: Colors.white,
-//       selectedItemColor: Colors.blue,
-//       unselectedItemColor: Colors.grey[400],
-//       currentIndex: 2,
-//       items: const [
-//         BottomNavigationBarItem(icon: Icon(Icons.home_outlined), label: "Home"),
-//         BottomNavigationBarItem(icon: Icon(Icons.lightbulb_outline), label: "Tips"),
-//         BottomNavigationBarItem(icon: CircleAvatar(radius: 22, backgroundColor: Colors.blue, child: Icon(Icons.center_focus_strong, color: Colors.white)), label: "Scan"),
-//         BottomNavigationBarItem(icon: Icon(Icons.bar_chart_outlined), label: "Progress"),
-//         BottomNavigationBarItem(icon: Icon(Icons.person_outline), label: "Profile"),
-//       ],
-//     );
-//   }
-// }
-
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:camera/camera.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart';
-import 'Services/services.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'services/services.dart';
 import 'posture_services.dart';
 import 'pose_painter.dart';
+import 'camera_view_screen.dart';
+import 'gallery_view_screen.dart';
 
-class CameraPage extends StatefulWidget {
-  const CameraPage({Key? key}) : super(key: key);
+enum GalleryStep { front, right, left, complete }
+
+class CameraScreen extends StatefulWidget {
+  const CameraScreen({super.key});
 
   @override
-  State<CameraPage> createState() => _CameraPageState();
+  State<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraPageState extends State<CameraPage> with TickerProviderStateMixin {
-  late AnimationController _pageController;
-  final AppServices _appServices = AppServices();
-  final PostureService _postureService = PostureService();
+class _CameraScreenState extends State<CameraScreen> with TickerProviderStateMixin {
+  late AppServices appServices;
+  late PostureService postureService;
+  late AnimationController _pageAnimationController;
+  late AnimationController _cascadeAnimationController;
+  late Animation<Offset> _pageSlideAnimation;
+  final List<Animation<Offset>> _elementAnimations = [];
+  
+  bool cameraInitialized = false;
+  bool isProcessing = false;
 
-  List<Pose> _poses = [];
-  bool _isProcessing = false;
-  bool _showPoseOverlay = true;
-  double _poseConfidence = 0;
+  // Gallery selection state
+  GalleryStep _galleryStep = GalleryStep.front;
+  List<File?> _galleryImages = [null, null, null]; // [front, right, left]
+  final ImagePicker _picker = ImagePicker();
 
-  // Store three photos (front, right, left)
-  File? _frontImage;
-  File? _rightImage;
-  File? _leftImage;
-  int _capturedCount = 0;
+  static const int cascadeElementsCount = 5;
 
   @override
   void initState() {
     super.initState();
-    _pageController = AnimationController(
-      duration: const Duration(milliseconds: 600),
-      vsync: this,
-    );
-    _pageController.forward();
+    appServices = AppServices();
+    postureService = PostureService();
+    _initializeAnimations();
     _initializeCamera();
   }
 
-  Future<void> _initializeCamera() async {
-    try {
-      await _appServices.initCamera();
-      setState(() {});
-      _startPoseDetection();
-    } catch (e) {
-      print('Error initializing camera: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error initializing camera: $e')),
+  void _initializeAnimations() {
+    _pageAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _pageSlideAnimation = Tween<Offset>(
+      begin: const Offset(1.0, 0.0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _pageAnimationController,
+      curve: Curves.easeOutCubic,
+    ));
+
+    _cascadeAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    for (int i = 0; i < cascadeElementsCount; i++) {
+      _elementAnimations.add(
+        Tween<Offset>(begin: const Offset(0.0, 0.3), end: Offset.zero)
+            .animate(CurvedAnimation(
+          parent: _cascadeAnimationController,
+          curve: Interval(
+            i * 0.15,
+            (i * 0.15) + 0.6,
+            curve: Curves.easeOutCubic,
+          ),
+        )),
       );
     }
-  }
 
-  void _startPoseDetection() {
-    if (_appServices.controller == null) return;
-
-    _appServices.controller!.startImageStream((image) async {
-      if (!_isProcessing) {
-        _isProcessing = true;
-
-        try {
-          final inputImage = _appServices.convert(
-            image,
-            _appServices.selectedCamera,
-          );
-
-          final poses = await _appServices.processPose(inputImage);
-
-          if (mounted) {
-            setState(() {
-              _poses = poses;
-              _poseConfidence = _appServices.getPoseConfidence(poses);
-            });
-          }
-        } catch (e) {
-          print('Error in pose detection: $e');
-        } finally {
-          _isProcessing = false;
-        }
+    _pageAnimationController.forward();
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        _cascadeAnimationController.forward();
       }
     });
   }
 
-  Future<void> _capturePhoto(String position) async {
+  Future<void> _initializeCamera() async {
     try {
-      final image = await _appServices.controller!.takePicture();
-      final file = File(image.path);
-
-      setState(() {
-        if (position == 'front') {
-          _frontImage = file;
-        } else if (position == 'right') {
-          _rightImage = file;
-        } else if (position == 'left') {
-          _leftImage = file;
-        }
-        _capturedCount++;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Photo captured from $position position'),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      // If all three photos are captured
-      if (_capturedCount == 3) {
-        await _analyzeAllPostures();
+      await appServices.initCamera();
+      if (mounted) {
+        setState(() {
+          cameraInitialized = true;
+        });
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error capturing photo: $e')),
-      );
-    }
-  }
-
-  Future<void> _analyzeAllPostures() async {
-    if (_frontImage == null || _rightImage == null || _leftImage == null) {
-      return;
-    }
-
-    _showLoadingDialog('Analyzing posture...');
-
-    try {
-      final result = await _postureService.sendImages(
-        _frontImage!,
-        _rightImage!,
-        _leftImage!,
-      );
-
+      debugPrint('Error initializing camera: $e');
       if (mounted) {
-        Navigator.pop(context); // Close loading dialog
-        if (result != null) {
-          _showAnalysisResult(result);
-          _resetCaptures();
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Analysis failed, please try again')),
-          );
-        }
-      }
-    } catch (e) {
-      if (mounted) {
-        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          const SnackBar(content: Text('Failed to initialize camera')),
         );
       }
     }
   }
 
-  void _showAnalysisResult(Map<String, dynamic> result) {
+  // ==========================================
+  // 🟢 زر "From Gallery" - يفتح GalleryViewScreen
+  // ==========================================
+  Future<void> _openGalleryView() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const GalleryViewScreen(),
+      ),
+    );
+  }
+
+  // ==========================================
+  // 🟢 زر "Take Photo" - يفتح الكاميرا فقط
+  // ==========================================
+  Future<void> _openCameraView() async {
+    if (!cameraInitialized) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Camera is initializing...')),
+      );
+      return;
+    }
+
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CameraViewScreen(
+          appServices: appServices,
+        ),
+      ),
+    );
+
+    if (result != null) {
+      debugPrint('Camera result: $result');
+    }
+  }
+
+  // ==========================================
+  // 🟢 زر "From Gallery" - اختيار 3 صور متسلسلة
+  // ==========================================
+  void _startGallerySelection() {
+    setState(() {
+      _galleryStep = GalleryStep.front;
+      _galleryImages = [null, null, null];
+      isProcessing = true;
+    });
+    _pickNextGalleryImage();
+  }
+
+  Future<void> _pickNextGalleryImage() async {
+    if (_galleryStep == GalleryStep.complete) return;
+
+    try {
+      final XFile? pickedFile = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
+      );
+
+      if (pickedFile == null) {
+        setState(() => isProcessing = false);
+        return;
+      }
+
+      final imageFile = File(pickedFile.path);
+
+      if (mounted) {
+        setState(() {
+          switch (_galleryStep) {
+            case GalleryStep.front:
+              _galleryImages[0] = imageFile;
+              _galleryStep = GalleryStep.right;
+              break;
+            case GalleryStep.right:
+              _galleryImages[1] = imageFile;
+              _galleryStep = GalleryStep.left;
+              break;
+            case GalleryStep.left:
+              _galleryImages[2] = imageFile;
+              _galleryStep = GalleryStep.complete;
+              break;
+            case GalleryStep.complete:
+              break;
+          }
+        });
+
+        _showGallerySuccessDialog();
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to pick image: $e')),
+        );
+      }
+      setState(() => isProcessing = false);
+    }
+  }
+
+  void _showGallerySuccessDialog() {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Analysis Results'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.green[100],
+              ),
+              padding: const EdgeInsets.all(12),
+              child: Icon(Icons.check, size: 40, color: Colors.green[700]),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Image Selected Successfully',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              _getGalleryStepDescription(),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  _moveToNextGalleryStep();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue[600],
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                child: Text(
+                  _getGalleryNextButtonText(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _getGalleryStepDescription() {
+    switch (_galleryStep) {
+      case GalleryStep.front:
+        return  'Front image uploaded successfully.\n\nNow upload the right-side image.';
+      case GalleryStep.right:
+        return  'Right-side image uploaded successfully.\n\nNow upload the left-side image.';
+      case GalleryStep.left:
+        return  'All required images have been uploaded.\n\nPress Analyze to continue.';
+      case GalleryStep.complete:
+        return '';
+    }
+  }
+String _getGalleryNextButtonText() {
+  switch (_galleryStep) {
+    case GalleryStep.front:
+      return 'Upload Right-Side Image';
+    case GalleryStep.right:
+      return 'Upload Left-Side Image';
+    case GalleryStep.left:
+      return 'Start Analysis';
+    case GalleryStep.complete:
+      return 'Close';
+  }
+}
+
+  void _moveToNextGalleryStep() {
+    if (_galleryStep == GalleryStep.complete) {
+      _analyzeGalleryImages();
+    } else {
+      _pickNextGalleryImage();
+    }
+  }
+
+  // ==========================================
+  // 🔍 تحليل الصور الثلاث وإرسالها إلى السيرفر
+  // ==========================================
+  Future<void> _analyzeGalleryImages() async {
+    if (_galleryImages[0] == null ||
+        _galleryImages[1] == null ||
+        _galleryImages[2] == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('All images are required')),
+      );
+      setState(() => isProcessing = false);
+      return;
+    }
+
+    setState(() => isProcessing = true);
+
+    try {
+      final result = await postureService.sendImages(
+        _galleryImages[0]!,
+        _galleryImages[1]!,
+        _galleryImages[2]!,
+      );
+
+      if (mounted) {
+        setState(() => isProcessing = false);
+
+        if (result != null) {
+          _showAnalysisResults(result);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Failed to analyze posture')),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('Error analyzing gallery images: $e');
+      if (mounted) {
+        setState(() => isProcessing = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error during analysis: $e')),
+        );
+      }
+    }
+  }
+
+  // ==========================================
+  // 📱 عرض النتائج
+  // ==========================================
+  void _showAnalysisResults(Map<String, dynamic> result) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        title: Text(
+          'Analysis Results',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
         content: SingleChildScrollView(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ...result.entries.map((e) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      '${e.key}: ${e.value}',
-                      style: const TextStyle(fontSize: 14),
+              _buildResultItem('Posture Status', result['posture_status'] ?? 'N/A'),
+              const SizedBox(height: 12),
+              _buildResultItem(
+                'Confidence',
+                '${(result['confidence'] ?? 0).toStringAsFixed(2)}%',
+              ),
+              const SizedBox(height: 12),
+              if (result['recommendations'] != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Recommendations:',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                     ),
-                  )),
+                    const SizedBox(height: 8),
+                    Text(
+                      result['recommendations'] ?? 'N/A',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
@@ -552,449 +402,258 @@ class _CameraPageState extends State<CameraPage> with TickerProviderStateMixin {
     );
   }
 
-  void _showLoadingDialog(String message) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Center(
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              Text(message),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _resetCaptures() {
-    setState(() {
-      _frontImage = null;
-      _rightImage = null;
-      _leftImage = null;
-      _capturedCount = 0;
-    });
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    _appServices.disposePose();
-    _appServices.disposeCamera();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async => true,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(
-          CurvedAnimation(parent: _pageController, curve: Curves.easeOutCubic),
-        ),
-        child: Scaffold(
-          backgroundColor: const Color(0xFFF5F7FA),
-          body: SafeArea(
-            child: _appServices.controller != null &&
-                    _appServices.controller!.value.isInitialized
-                ? Column(
-                    children: [
-                      // Header
-                      _buildHeader()
-                          .animate(onPlay: (controller) => controller.repeat())
-                          .slideX(
-                            duration: 600.ms,
-                            delay: 100.ms,
-                            begin: 1,
-                            end: 0,
-                            curve: Curves.easeOutCubic,
-                          )
-                          .fadeIn(duration: 600.ms, delay: 100.ms),
-
-                      Expanded(
-                        child: ListView(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          children: [
-                            const SizedBox(height: 20),
-
-                            // Camera Preview with Pose Overlay
-                            if (_showPoseOverlay)
-                              _buildCameraPreview()
-                                  .animate()
-                                  .slideX(
-                                    duration: 600.ms,
-                                    delay: 200.ms,
-                                    begin: 1,
-                                    end: 0,
-                                    curve: Curves.easeOutCubic,
-                                  )
-                                  .fadeIn(duration: 600.ms, delay: 200.ms),
-
-                            const SizedBox(height: 16),
-
-                            // Pose Confidence
-                            if (_poseConfidence > 0)
-                              _buildConfidenceIndicator()
-                                  .animate()
-                                  .slideX(
-                                    duration: 600.ms,
-                                    delay: 250.ms,
-                                    begin: 1,
-                                    end: 0,
-                                    curve: Curves.easeOutCubic,
-                                  )
-                                  .fadeIn(duration: 600.ms, delay: 250.ms),
-
-                            const SizedBox(height: 24),
-
-                            // Capture Buttons
-                            _buildCaptureButtons()
-                                .animate()
-                                .slideX(
-                                  duration: 600.ms,
-                                  delay: 300.ms,
-                                  begin: 1,
-                                  end: 0,
-                                  curve: Curves.easeOutCubic,
-                                )
-                                .fadeIn(duration: 600.ms, delay: 300.ms),
-
-                            const SizedBox(height: 24),
-
-                            // Status
-                            if (_capturedCount > 0)
-                              _buildCaptureStatus()
-                                  .animate()
-                                  .slideX(
-                                    duration: 600.ms,
-                                    delay: 350.ms,
-                                    begin: 1,
-                                    end: 0,
-                                    curve: Curves.easeOutCubic,
-                                  )
-                                  .fadeIn(duration: 600.ms, delay: 350.ms),
-
-                            const SizedBox(height: 24),
-
-                            // How it works Section
-                            _buildHowItWorksSection()
-                                .animate()
-                                .slideX(
-                                  duration: 600.ms,
-                                  delay: 400.ms,
-                                  begin: 1,
-                                  end: 0,
-                                  curve: Curves.easeOutCubic,
-                                )
-                                .fadeIn(duration: 600.ms, delay: 400.ms),
-
-                            const SizedBox(height: 30),
-                          ],
-                        ),
-                      ),
-
-                      // Bottom Navigation
-                      _buildBottomNav()
-                          .animate()
-                          .slideX(
-                            duration: 600.ms,
-                            delay: 500.ms,
-                            begin: 1,
-                            end: 0,
-                            curve: Curves.easeOutCubic,
-                          )
-                          .fadeIn(duration: 600.ms, delay: 500.ms),
-                    ],
-                  )
-                : const Center(
-                    child: CircularProgressIndicator(),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey[200]!),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(12),
-                onTap: () => Navigator.pop(context),
-                child: const Icon(
-                  Icons.arrow_back,
-                  color: Colors.black87,
-                  size: 20,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'AI Spine Scan',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Upload X-ray or MRI for analysis',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCameraPreview() {
-    return Container(
-      height: 300,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFB3D9F2), width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            CameraPreview(_appServices.controller!),
-            if (_poses.isNotEmpty && _showPoseOverlay)
-              CustomPaint(
-                painter: PosePainter(
-                  _poses,
-                  Size(
-                    _appServices.controller!.value.previewSize?.height ?? 0,
-                    _appServices.controller!.value.previewSize?.width ?? 0,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildConfidenceIndicator() {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Detection Confidence',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-              Text(
-                '${_poseConfidence.toStringAsFixed(1)}%',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF2196F3),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: _poseConfidence / 100,
-              minHeight: 6,
-              backgroundColor: Colors.grey[200],
-              valueColor: AlwaysStoppedAnimation<Color>(
-                _poseConfidence > 70 ? Colors.green : Colors.orange,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCaptureButtons() {
-    return Column(
+  Widget _buildResultItem(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'Capture photos from three angles',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: _captureButton(
-                'Front',
-                _frontImage != null,
-                () => _capturePhoto('front'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _captureButton(
-                'Right',
-                _rightImage != null,
-                () => _capturePhoto('right'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _captureButton(
-                'Left',
-                _leftImage != null,
-                () => _capturePhoto('left'),
-              ),
-            ),
-          ],
+        Text(label),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ],
     );
   }
 
-  Widget _captureButton(String label, bool isCapture, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isCapture ? Colors.green : const Color(0xFF2196F3),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              isCapture ? Icons.check_circle : Icons.camera_alt,
-              color: Colors.white,
-              size: 20,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  @override
+  void dispose() {
+    _pageAnimationController.dispose();
+    _cascadeAnimationController.dispose();
+    appServices.disposeCamera();
+    appServices.disposePose();
+    super.dispose();
   }
 
-  Widget _buildCaptureStatus() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue.withOpacity(0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  @override
+  Widget build(BuildContext context) {
+    return SlideTransition(
+      position: _pageSlideAnimation,
+      child: Scaffold(
+        backgroundColor: Colors.grey[50],
+        body: SingleChildScrollView(
+          child: Column(
             children: [
-              Text(
-                'Captured $_capturedCount of 3 photos',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Color(0xFF2196F3),
-                ),
-              ),
-              if (_capturedCount > 0)
-                GestureDetector(
-                  onTap: _resetCaptures,
-                  child: const Text(
-                    'Reset',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red,
-                      fontWeight: FontWeight.w600,
-                    ),
+              SizedBox(height: MediaQuery.of(context).padding.top + 16),
+              // Header
+              SlideTransition(
+                position: _elementAnimations[0],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Posture Analysis',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 28,
+                            ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Capture images from multiple angles',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+              ),
+              const SizedBox(height: 32),
+              // Upload Area
+              SlideTransition(
+                position: _elementAnimations[1],
+                child: _buildUploadArea(context),
+              ),
+              const SizedBox(height: 32),
+              // Action Buttons
+              SlideTransition(
+                position: _elementAnimations[2],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildActionButton(
+                          context,
+                          icon: Icons.camera_alt,
+                          title: 'Take Photo',
+                          subtitle: 'Capture with camera',
+                          onPressed: _openCameraView,
+                          isLoading: !cameraInitialized,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildActionButton(
+                          context,
+                          icon: Icons.image,
+                          title: 'From Gallery',
+                          subtitle: 'Select 3 images',
+                          onPressed: _openGalleryView,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 32),
+              // How it works section
+              SlideTransition(
+                position: _elementAnimations[3],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildHowItWorksSection(context),
+                ),
+              ),
+              const SizedBox(height: 32),
+              // Features section
+              SlideTransition(
+                position: _elementAnimations[4],
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _buildFeaturesSection(context),
+                ),
+              ),
+              const SizedBox(height: 32),
             ],
           ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: _capturedCount / 3,
-              minHeight: 6,
-              backgroundColor: Colors.grey[200],
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                Color(0xFF2196F3),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildHowItWorksSection() {
+  Widget _buildUploadArea(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: Colors.blue[200]!,
+            width: 2,
+            style: BorderStyle.solid,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          color: Colors.blue[50],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(40),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.blue[100],
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Icon(
+                  Icons.cloud_upload,
+                  size: 48,
+                  color: Colors.blue[600],
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Upload Your Scan',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 20,
+                    ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Tap to select an X-ray or MRI\nimage from your device',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Colors.grey[600],
+                      height: 1.4,
+                    ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Supported: JPEG, PNG, DICOM',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[500],
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButton(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onPressed,
+    bool isLoading = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: isLoading ? null : onPressed,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: Colors.grey[300]!,
+              width: 1.5,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            color: Colors.white,
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isLoading)
+                SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue[600]!),
+                  ),
+                )
+              else
+                Icon(
+                  icon,
+                  size: 36,
+                  color: Colors.blue[600],
+                ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.grey[600],
+                      fontSize: 12,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHowItWorksSection(BuildContext context) {
     final steps = [
-      'Upload your spine scan image',
-      'AI analyzes the image in seconds',
+      'Capture photos from front and side angles',
+      'AI analyzes posture landmarks in real-time',
       'Get detailed insights and recommendations',
     ];
 
@@ -1002,60 +661,65 @@ class _CameraPageState extends State<CameraPage> with TickerProviderStateMixin {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(
+          color: Colors.grey[200]!,
+          width: 1.5,
+        ),
       ),
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'How it works',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
           ),
           const SizedBox(height: 16),
-          ...List.generate(
-            steps.length,
-            (index) => Column(
-              children: [
-                Row(
+          Column(
+            children: List.generate(
+              steps.length,
+              (index) => Padding(
+                padding: EdgeInsets.only(
+                  bottom: index < steps.length - 1 ? 16 : 0,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE3F2FD),
-                        borderRadius: BorderRadius.circular(6),
+                        shape: BoxShape.circle,
+                        color: Colors.blue[600],
                       ),
                       child: Center(
                         child: Text(
                           '${index + 1}',
                           style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
                             fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF2196F3),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text(
-                        steps[index],
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey[700],
-                          height: 1.4,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          steps[index],
+                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                color: Colors.grey[700],
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                if (index < steps.length - 1) const SizedBox(height: 12),
-              ],
+              ),
             ),
           ),
         ],
@@ -1063,79 +727,70 @@ class _CameraPageState extends State<CameraPage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildBottomNav() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(
-          top: BorderSide(color: Colors.grey[200]!),
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _navItem(Icons.home_outlined, 'Home'),
-          _navItem(Icons.lightbulb_outline, 'Tips'),
-          _centerScanButton(),
-          _navItem(Icons.trending_up_outlined, 'Progress'),
-          _navItem(Icons.person_outline, 'Profile'),
-        ],
-      ),
-    );
-  }
+  Widget _buildFeaturesSection(BuildContext context) {
+    final features = [
+      {'icon': Icons.visibility, 'title': 'Real-time Detection', 'desc': 'See pose landmarks instantly'},
+      {'icon': Icons.check_circle, 'title': 'Accurate Analysis', 'desc': '33-point pose detection'},
+      {'icon': Icons.speed, 'title': 'Fast Processing', 'desc': 'Get results in seconds'},
+    ];
 
-  Widget _navItem(IconData icon, String label) {
-    return InkWell(
-      onTap: () {},
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: Colors.grey[600], size: 24),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: Colors.grey[600],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Key Features',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 16),
+        Column(
+          children: List.generate(
+            features.length,
+            (index) => Padding(
+              padding: EdgeInsets.only(
+                bottom: index < features.length - 1 ? 12 : 0,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.blue[100],
+                    ),
+                    padding: const EdgeInsets.all(8),
+                    child: Icon(
+                      features[index]['icon'] as IconData,
+                      size: 20,
+                      color: Colors.blue[600],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          features[index]['title'] as String,
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                        ),
+                        Text(
+                          features[index]['desc'] as String,
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Colors.grey[600],
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _centerScanButton() {
-    return Container(
-      width: 50,
-      height: 50,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF00BCD4), Color(0xFF2196F3)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00BCD4).withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {},
-          borderRadius: BorderRadius.circular(14),
-          child: const Icon(
-            Icons.dashboard_customize,
-            color: Colors.white,
-            size: 24,
-          ),
-        ),
-      ),
+      ],
     );
   }
 }

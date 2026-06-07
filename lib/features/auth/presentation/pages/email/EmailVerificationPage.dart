@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:finalproject/features/auth/presentation/pages/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,6 +17,10 @@ import 'package:finalproject/features/auth/presentation/controller/VerifyEmailCo
 import 'package:finalproject/features/auth/presentation/controller/auth_results.dart';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:android_intent_plus/flag.dart';
+
+// ✅ استيراد صفحة التحليل + المخزن المؤقت
+import 'package:finalproject/features/auth/presentation/pages/progress_tracking_screen.dart';
+import 'package:finalproject/features/scan/presentation/pages/camera_view_screen.dart'; // حيث يوجد PendingAnalysis — عدّل المسار
 
 class VerifyEmailPage extends StatefulWidget {
   final String? email;
@@ -46,11 +51,11 @@ class _VerifyEmailPageState extends State<VerifyEmailPage>
 
     controller.addListener(_onStateChanged);
 
-  WidgetsBinding.instance.addPostFrameCallback((_) async {
-  await _openEmailApp();
-});
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _openEmailApp();
+    });
 
-controller.resendVerification();
+    controller.resendVerification();
   }
 
   @override
@@ -64,9 +69,7 @@ controller.resendVerification();
   }
 
   @override
-  void didChangeAppLifecycleState(
-    AppLifecycleState state,
-  ) {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       controller.checkVerification();
     }
@@ -100,50 +103,59 @@ controller.resendVerification();
           _showSuccessOverlay = true;
         });
 
-        await Future.delayed(
-          const Duration(seconds: 2),
-        );
+        await Future.delayed(const Duration(seconds: 2));
 
         if (!mounted) return;
 
-        Navigator.pushReplacementNamed(
-          context,
-          '/intro',
-        );
+        // ✅ بعد تأكيد الإيميل → هل عنده صور منتظرة للتحليل؟
+        if (PendingAnalysis.hasPending) {
+          // Navigator.pushReplacementNamed(context, '/progress');
+          // أو استخدم MaterialPageRoute مباشرة:
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const ProgressTrackingScreen()),
+          );
+        } else {
+          // Navigator.pushReplacementNamed(context, '/intro');
+                    Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const HomeScreen()),
+          );
+        }
       },
     );
   }
-Future<void> _openEmailApp() async {
-  try {
-    final intent = AndroidIntent(
-      action: 'android.intent.action.MAIN',
-      category: 'android.intent.category.APP_EMAIL',
-      flags: <int>[
-        Flag.FLAG_ACTIVITY_NEW_TASK,
-      ],
-    );
 
-    await intent.launch();
-  } catch (e) {
-    if (!mounted) return;
+  Future<void> _openEmailApp() async {
+    try {
+      final intent = AndroidIntent(
+        action: 'android.intent.action.MAIN',
+        category: 'android.intent.category.APP_EMAIL',
+        flags: <int>[Flag.FLAG_ACTIVITY_NEW_TASK],
+      );
 
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Email App Not Found'),
-        content: const Text(
-          'Please open your email manually and click the verification link.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
+      await intent.launch();
+    } catch (e) {
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Email App Not Found'),
+          content: const Text(
+            'Please open your email manually and click the verification link.',
           ),
-        ],
-      ),
-    );
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    }
   }
-}
+
   Future<void> _resendVerification() async {
     await controller.resendVerification();
   }
@@ -170,7 +182,7 @@ Future<void> _openEmailApp() async {
                     AppSpacing.instance.verticalLG,
 
                     AppAnimations.slideInY(
-                       begin: 0.3,
+                      begin: 0.3,
                       delay: 150.ms,
                       child: Column(
                         children: [
@@ -193,6 +205,40 @@ Future<void> _openEmailApp() async {
                               ),
                             ),
                           ),
+
+                          AppSpacing.instance.verticalSM,
+
+                          // ✅ رسالة تحفيزية إذا كان عنده تحليل منتظر
+                          if (PendingAnalysis.hasPending)
+                            Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue[50],
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: Colors.blue[200]!),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.info_outline,
+                                      color: Colors.blue[600], size: 20),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      'Verify your email to unlock your posture analysis results!',
+                                      style: TextStyle(
+                                        color: Colors.blue[700],
+                                        fontSize: 13,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -203,10 +249,7 @@ Future<void> _openEmailApp() async {
                       Icons.mark_email_read_rounded,
                       size: 90,
                       color: AppColors.primary,
-                    )
-                        .animate()
-                        .fadeIn()
-                        .scale(),
+                    ).animate().fadeIn().scale(),
 
                     AppSpacing.instance.verticalXL,
 
@@ -225,8 +268,7 @@ Future<void> _openEmailApp() async {
             ),
           ),
 
-          if (_showSuccessOverlay)
-            _buildSuccessOverlay(),
+          if (_showSuccessOverlay) _buildSuccessOverlay(),
         ],
       ),
     );
@@ -243,13 +285,9 @@ Future<void> _openEmailApp() async {
             style: AppTextStyles.instance.bodyMedium,
           ),
           GestureDetector(
-            onTap: controller.isResending
-                ? null
-                : _resendVerification,
+            onTap: controller.isResending ? null : _resendVerification,
             child: Text(
-              controller.isResending
-                  ? 'Sending...'
-                  : 'Resend',
+              controller.isResending ? 'Sending...' : 'Resend',
               style: AppTextStyles.instance.bodyMedium.copyWith(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
@@ -280,12 +318,7 @@ Future<void> _openEmailApp() async {
                   color: Colors.green,
                   size: 110,
                 ),
-              )
-                  .animate()
-                  .scale(
-                    duration: 500.ms,
-                  )
-                  .fadeIn(),
+              ).animate().scale(duration: 500.ms).fadeIn(),
 
               const SizedBox(height: 20),
 
@@ -297,6 +330,18 @@ Future<void> _openEmailApp() async {
                   fontWeight: FontWeight.bold,
                 ),
               ).animate().fadeIn(),
+
+              // ✅ رسالة إضافية لو عنده تحليل منتظر
+              if (PendingAnalysis.hasPending) ...[
+                const SizedBox(height: 10),
+                const Text(
+                  'Loading your analysis results...',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 15,
+                  ),
+                ).animate().fadeIn(delay: 300.ms),
+              ],
             ],
           ),
         ),

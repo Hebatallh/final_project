@@ -332,4 +332,19 @@ class AppTextStyles implements TextTokens {
         fontWeight: FontWeight.w400,
         color: AppColors.darkText,
       );
+
+      static TextStyle urbanist({
+  Color? color,
+  double? fontSize,
+  FontWeight? fontWeight,
+  double? letterSpacing,
+}) {
+  return TextStyle(
+    fontFamily: 'Urbanist', // assuming you have this font
+    color: color,
+    fontSize: fontSize,
+    fontWeight: fontWeight,
+    letterSpacing: letterSpacing,
+  );
+}
 }

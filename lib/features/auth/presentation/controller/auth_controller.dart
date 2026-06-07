@@ -6,7 +6,9 @@ import 'package:finalproject/features/auth/presentation/controller/auth_validato
 
 class AuthController extends ChangeNotifier {
   final IAuthService _authService = FirebaseAuthService();
-  final FirebaseAuth _firebaseAuth = FirebaseAuth.instance; // للوصول المباشر للـ reload
+  IAuthService get authService => _authService;
+  final FirebaseAuth _firebaseAuth =
+      FirebaseAuth.instance; // للوصول المباشر للـ reload
 
   AuthResult<User?> _state = const AuthInitial();
   AuthResult<User?> get state => _state;
@@ -34,7 +36,7 @@ class AuthController extends ChangeNotifier {
       // 2. إذا نجحت العملية، نتحقق من حالة الإيميل
       if (result is AuthSuccess<User?>) {
         final user = result.data;
-        
+
         if (user != null) {
           // 🔥 المنطق الجديد: التحديث الإجباري لحالة المستخدم
           await user.reload();
@@ -45,7 +47,9 @@ class AuthController extends ChangeNotifier {
           } else {
             // إذا لم يتم التفعيل، نسجل الخروج ونعطي رسالة
             await _firebaseAuth.signOut();
-            _state = const AuthEmailVerificationRequired("يرجى تفعيل بريدك الإلكتروني قبل تسجيل الدخول.");
+            _state = const AuthEmailVerificationRequired(
+              "يرجى تفعيل بريدك الإلكتروني قبل تسجيل الدخول.",
+            );
           }
         }
       } else {
