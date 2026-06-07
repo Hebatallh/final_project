@@ -1,0 +1,803 @@
+<mxfile host="app.diagrams.net" version="21.0.0">
+  <diagram name="SpineAI – SignInPage Widget Tree" id="spineai-signin">
+    <mxGraphModel dx="1600" dy="900" grid="0" gridSize="10" guides="1" tooltips="1" connect="0" arrows="0" fold="1" page="0" pageScale="1" pageWidth="2400" pageHeight="3200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ══════════════════════════════════════════════
+             STYLES (color-coded by widget type)
+             ══════════════════════════════════════════════
+             Custom widget  : fillColor=#006064 fontColor=#fff
+             Framework/State: fillColor=#01579b fontColor=#fff
+             Layout widget  : fillColor=#4a148c fontColor=#fff
+             Basic widget   : fillColor=#f5f5f5 strokeColor=#9e9e9e fontColor=#212121
+             Structural node: fillColor=#263238 fontColor=#fff (root/app)
+        -->
+
+        <!-- ─────────── HELPER: edge style ─────────── -->
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 0 – ROOT
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n0" value="[root]"
+          style="rounded=1;arcSize=30;fillColor=#263238;fontColor=#ffffff;strokeColor=#37474f;fontStyle=1;fontSize=13;spacingTop=0;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="30" width="160" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 1 – MultiProvider
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n1" value="MultiProvider"
+          style="rounded=1;arcSize=30;fillColor=#01579b;fontColor=#ffffff;strokeColor=#003c8f;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="120" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0_1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n0" target="n1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 2 – SpineAIApp
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n2" value="SpineAIApp"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="208" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1_2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n1" target="n2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 3 – ThemeRippleSwitcher
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n3" value="ThemeRippleSwitcher"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="296" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2_3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n2" target="n3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 4 – Directionality
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n4" value="Directionality"
+          style="rounded=1;arcSize=30;fillColor=#01579b;fontColor=#ffffff;strokeColor=#003c8f;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="384" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3_4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n3" target="n4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 5 – Stack
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n5" value="Stack"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="472" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4_5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n4" target="n5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 6 – RepaintBoundary
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n6" value="RepaintBoundary"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="560" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5_6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n5" target="n6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 7 – MaterialApp
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n7" value="MaterialApp"
+          style="rounded=1;arcSize=30;fillColor=#01579b;fontColor=#ffffff;strokeColor=#003c8f;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="648" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6_7" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n6" target="n7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 8 – SignInPage
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n8" value="SignInPage"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontStyle=1;fontSize=13;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="740" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7_8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n7" target="n8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 9 – Scaffold
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n9" value="Scaffold"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="840" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8_9" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n8" target="n9" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 10 – Container
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n10" value="Container"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="928" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e9_10" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n9" target="n10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 11 – SafeArea
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n11" value="SafeArea"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="1016" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10_11" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n10" target="n11" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 12 – SingleChildScrollView
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n12" value="SingleChildScrollView"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1090" y="1104" width="180" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11_12" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n11" target="n12" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 13 – AuthShell
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n13" value="AuthShell"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontStyle=1;fontSize=13;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="1196" width="160" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12_13" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n12" target="n13" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════
+             LEVEL 14 – Column  (main child of AuthShell)
+        ══════════════════════════════════════════════ -->
+        <mxCell id="n14" value="Column"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="1296" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="e13_14" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n13" target="n14" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH A – AuthLogo
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nA0" value="AuthLogo"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="200" y="1420" width="140" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA_14_A0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nA0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nA1" value="Stack"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="200" y="1506" width="140" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA0_A1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nA0" target="nA1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Stack child 1: Container (gradient bg) -->
+        <mxCell id="nA2" value="Container&#xa;(Gradient BG)"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="80" y="1600" width="150" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA1_A2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nA1" target="nA2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Stack child 2: Container > Center > Icon -->
+        <mxCell id="nA3" value="Container"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="250" y="1600" width="130" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA1_A3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nA1" target="nA3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nA4" value="Center"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="250" y="1690" width="130" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA3_A4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nA3" target="nA4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nA5" value="Icon"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="250" y="1778" width="130" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA4_A5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nA4" target="nA5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH B – SizedBox (after AuthLogo)
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nB0" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="580" y="1420" width="140" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eB_14_B0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nB0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH C – AuthHeader
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nC0" value="AuthHeader"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="800" y="1420" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eC_14_C0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nC0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nC1" value="Column"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="800" y="1506" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eC0_C1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nC0" target="nC1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Text: "Welcome Back" -->
+        <mxCell id="nC2" value='Text: "Welcome Back"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="700" y="1600" width="170" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eC1_C2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nC1" target="nC2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- SizedBox -->
+        <mxCell id="nC3" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="880" y="1600" width="140" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eC1_C3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nC1" target="nC3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Text: "Sign in to continue..." -->
+        <mxCell id="nC4" value='Text: "Sign in to continue..."'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1034" y="1600" width="180" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eC1_C4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nC1" target="nC4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH D – SizedBox (before AuthTabs)
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nD0" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="1420" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eD_14_D0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nD0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH E – AuthTabs
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nE0" value="AuthTabs"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1360" y="1420" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE_14_E0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nE0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE1" value="Container"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1360" y="1506" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE0_E1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE0" target="nE1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE2" value="Row"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1360" y="1592" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE1_E2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE1" target="nE2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Tab 1: Sign In -->
+        <mxCell id="nE3" value="Expanded"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1240" y="1682" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE2_E3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE2" target="nE3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE4" value="GestureDetector"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1240" y="1764" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE3_E4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE3" target="nE4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE5" value="AnimatedContainer"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1240" y="1848" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE4_E5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE4" target="nE5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE6" value='Text: "Sign In"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1240" y="1932" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE5_E6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE5" target="nE6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Tab 2: Sign Up -->
+        <mxCell id="nE7" value="Expanded"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="1682" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE2_E7" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE2" target="nE7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE8" value="GestureDetector"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="1764" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE7_E8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE7" target="nE8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE9" value="AnimatedContainer"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="1848" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE8_E9" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE8" target="nE9" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nE10" value='Text: "Sign Up"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="1932" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eE9_E10" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nE9" target="nE10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH F – Column (AuthForm section)
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nF0" value="Column"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1760" y="1420" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF_14_F0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nF0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ──── AuthForm ──── -->
+        <mxCell id="nF1" value="AuthForm"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1760" y="1506" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF0_F1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF0" target="nF1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF1b" value="Column"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1760" y="1592" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1_F1b" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1" target="nF1b" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Text Email label -->
+        <mxCell id="nF2" value='Text: "Email"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1640" y="1686" width="130" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- SizedBox -->
+        <mxCell id="nF3" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1790" y="1686" width="100" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- AppTextField (Email) -->
+        <mxCell id="nF4" value="AppTextField&#xa;(Email)"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1910" y="1686" width="140" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF4a" value="TextFormField"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1910" y="1788" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF4_F4a" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF4" target="nF4a" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF4b" value="Icon (email)"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1910" y="1876" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF4a_F4b" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF4a" target="nF4b" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ──── Password section ──── -->
+        <!-- SizedBox -->
+        <mxCell id="nF5" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2070" y="1686" width="120" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Text: "Password" -->
+        <mxCell id="nF6" value='Text: "Password"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2210" y="1686" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- AppTextField (Password) -->
+        <mxCell id="nF7" value="AppTextField&#xa;(Password)"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2060" y="1788" width="160" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F7" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF7a" value="TextFormField"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2060" y="1890" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF7_F7a" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF7" target="nF7a" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF7b" value="Icon (lock)"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1980" y="1982" width="130" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF7a_F7b" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF7a" target="nF7b" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF7c" value="IconButton&#xa;(visibility toggle)"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="2130" y="1982" width="160" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF7a_F7c" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF7a" target="nF7c" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF7d" value="Icon"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2130" y="2076" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF7c_F7d" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF7c" target="nF7d" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ──── ForgotPassword ──── -->
+        <mxCell id="nF8" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2310" y="1788" width="120" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF9" value="ForgotPassword"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2310" y="1872" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF1b_F9" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF1b" target="nF9" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF9a" value="Align"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2310" y="1958" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF9_F9a" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF9" target="nF9a" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF9b" value="TextButton"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="2310" y="2042" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF9a_F9b" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF9a" target="nF9b" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nF9c" value='Text: "Forgot Password?"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="2310" y="2126" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eF9b_F9c" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nF9b" target="nF9c" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH G – SizedBox (before PrimaryButton)
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nG0" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="1420" width="160" height="36" as="geometry"/>
+        </mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH H – PrimaryButton (Sign In)
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nH0" value="PrimaryButton"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontStyle=1;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2220" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH_14_H0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nH0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH1" value="MouseRegion"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2304" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH0_H1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH0" target="nH1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH2" value="GestureDetector"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2388" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH1_H2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH1" target="nH2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH3" value="AnimatedScale"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2472" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH2_H3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH2" target="nH3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH4" value="Container"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2556" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH3_H4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH3" target="nH4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH5" value="ClipRRect"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2640" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH4_H5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH4" target="nH5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH6" value="Stack"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="160" y="2724" width="160" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH5_H6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH5" target="nH6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Stack children: Positioned(DecoratedBox), Positioned(Container), Center(Row) -->
+        <mxCell id="nH7" value="Positioned&#xa;→ DecoratedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="40" y="2820" width="140" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH6_H7" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH6" target="nH7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH8" value="Positioned&#xa;→ Container"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="200" y="2820" width="130" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH6_H8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH6" target="nH8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nH9" value="Center → Row&#xa;Text: &quot;Sign In&quot; + SizedBox + Icon"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="350" y="2820" width="200" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH6_H9" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH6" target="nH9" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Positioned → Material → InkWell -->
+        <mxCell id="nH10" value="Positioned → Material&#xa;→ InkWell"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="570" y="2820" width="160" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eH6_H10" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nH6" target="nH10" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH I – "or continue with" Row
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nI0" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="800" y="2220" width="120" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eI_14_I0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nI0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nI1" value="Row"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="800" y="2304" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eI_14_I1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nI1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nI2" value="Expanded → Divider"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="680" y="2390" width="150" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eI1_I2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nI1" target="nI2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nI3" value="Padding&#xa;Text: &quot;or continue with&quot;"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="840" y="2390" width="170" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eI1_I3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nI1" target="nI3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nI4" value="Expanded → Divider"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="1024" y="2390" width="150" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eI1_I4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nI1" target="nI4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH J – Social Login Row
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nJ0" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="2220" width="120" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ_14_J0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nJ0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nJ1" value="Row"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1100" y="2304" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ_14_J1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nJ1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Social Button Google -->
+        <mxCell id="nJ2" value="Expanded"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1020" y="2390" width="130" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ1_J2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ1" target="nJ2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nJ3" value="SocialLoginButton&#xa;(Google)"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1020" y="2474" width="130" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ2_J3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ2" target="nJ3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nJ4" value="Tooltip → Container&#xa;→ OutlinedButton&#xa;→ ImageIcon"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="1020" y="2568" width="130" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ3_J4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ3" target="nJ4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- SizedBox between social buttons -->
+        <mxCell id="nJ5" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1166" y="2390" width="100" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ1_J5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ1" target="nJ5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- Social Button Apple -->
+        <mxCell id="nJ6" value="Expanded"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1280" y="2390" width="130" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ1_J6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ1" target="nJ6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nJ7" value="SocialLoginButton&#xa;(Apple)"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1280" y="2474" width="130" height="44" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ6_J7" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ6" target="nJ7" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nJ8" value="Tooltip → Container&#xa;→ OutlinedButton&#xa;→ ImageIcon"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="1280" y="2568" width="130" height="54" as="geometry"/>
+        </mxCell>
+        <mxCell id="eJ7_J8" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nJ7" target="nJ8" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             BRANCH K – AuthFooter
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="nK0" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="2220" width="120" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK_14_K0" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nK0" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nK1" value="AuthFooter"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=12;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="2304" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK_14_K1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="n14" target="nK1" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nK2" value="Row"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1500" y="2390" width="160" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK1_K2" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nK1" target="nK2" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nK3" value='Text: "Don&apos;t have an account?"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=10;"
+          vertex="1" parent="1">
+          <mxGeometry x="1420" y="2480" width="190" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK2_K3" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nK2" target="nK3" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nK4" value="SizedBox"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1626" y="2480" width="100" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK2_K4" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nK2" target="nK4" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nK5" value="TextButton"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1738" y="2480" width="140" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK2_K5" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nK2" target="nK5" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <mxCell id="nK6" value='Text: "Sign Up"'
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="1738" y="2566" width="140" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="eK5_K6" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#78909c;" edge="1" source="nK5" target="nK6" parent="1"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+        <!-- ══════════════════════════════════════════════════════════════════
+             LEGEND
+        ══════════════════════════════════════════════════════════════════ -->
+        <mxCell id="leg_title" value="LEGEND"
+          style="text;fontStyle=1;fontSize=14;fontColor=#263238;align=left;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="30" width="200" height="26" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg1" value="Custom Widget"
+          style="rounded=1;arcSize=30;fillColor=#006064;fontColor=#ffffff;strokeColor=#00363a;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="70" width="160" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg2" value="Framework / SDK"
+          style="rounded=1;arcSize=30;fillColor=#01579b;fontColor=#ffffff;strokeColor=#003c8f;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="112" width="160" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg3" value="Layout Widget"
+          style="rounded=1;arcSize=30;fillColor=#4a148c;fontColor=#ffffff;strokeColor=#12005e;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="154" width="160" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg4" value="State / Utility"
+          style="rounded=1;arcSize=30;fillColor=#37474f;fontColor=#ffffff;strokeColor=#102027;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="196" width="160" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg5" value="Basic / Leaf Widget"
+          style="rounded=1;arcSize=30;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#212121;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="238" width="160" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="leg6" value="App Root"
+          style="rounded=1;arcSize=30;fillColor=#263238;fontColor=#ffffff;strokeColor=#37474f;fontSize=11;"
+          vertex="1" parent="1">
+          <mxGeometry x="30" y="280" width="160" height="30" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
